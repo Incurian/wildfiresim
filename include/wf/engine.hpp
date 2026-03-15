@@ -175,6 +175,7 @@ private:
         float phi0 = 0.0f;
         float grad_mag = 0.15f;
         Vec2f normal{1.0f, 0.0f};
+        bool requires_spread = true;
     };
 
     [[nodiscard]] WorldGridSpec spec() const;
@@ -210,6 +211,7 @@ private:
     void generateSpottingEvents(double dt_s);
 
     [[nodiscard]] Vec2f phiGradient(std::size_t x, std::size_t y) const;
+    [[nodiscard]] bool cellTouchesPositivePhi(std::size_t x, std::size_t y) const;
     [[nodiscard]] double localArrivalEstimate(std::size_t x, std::size_t y) const;
     [[nodiscard]] SpreadResult computeSpread(std::size_t x, std::size_t y, const Vec2f& normal) const;
 

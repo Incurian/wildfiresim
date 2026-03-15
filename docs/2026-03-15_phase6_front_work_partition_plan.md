@@ -50,15 +50,15 @@ Excluded:
 
 - phase timing instrumentation is committed at `ac46dd9`
 - the in-place `advanceFront()` and bounded `reinitializePhi()` follow-ups were both rejected after benchmark review
-- this front-work partition slice is now the leading hotspot candidate
+- this front-work partition slice is implemented and validated locally
 
 ## Implementation Checklist
 
 - [x] Create the focused plan and record it in `AGENTS.md`
-- [ ] Partition front work from interior burn-decay work
-- [ ] Add focused regression coverage for the cheaper interior burn path
-- [ ] Run build, test, and benchmark validation
-- [ ] Record the observed timing and digest impact in docs
+- [x] Partition front work from interior burn-decay work
+- [x] Add focused regression coverage for the cheaper interior burn path
+- [x] Run build, test, and benchmark validation
+- [x] Record the observed timing and digest impact in docs
 - [ ] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
@@ -71,3 +71,28 @@ Excluded:
 
 - if the edge/front classification is too narrow, the front can lag or under-spread
 - the interior-cell intensity decay approximation must not leave cells burning forever or produce unstable oscillations
+
+## Validation Evidence
+
+- `powershell -ExecutionPolicy Bypass -File scripts\configure.ps1`
+- `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases`
+- `powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug`
+- observed benchmark summaries:
+  - repeated `interactive_medium`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8693.52 wall_ms_avg=8729.49 wall_ms_max=8765.47 digest=440d6ae5947862ef`
+  - `small_smoke`: about `1102.94 ms`, digest `1497ab527cd79691`
+  - `interactive_medium`: about `8923.04 ms`, digest `440d6ae5947862ef`
+  - `acreage_stress`: about `24277.51 ms`, digest `bc061e3e4de1d55e`
+- observed phase samples from repeated `interactive_medium`:
+  - `build_front_work_ms≈515-516`
+  - `stable_dt_ms≈2556-2569`
+  - `advance_front_ms≈2780-2798`
+  - `reinit_phi_ms≈2206-2244`
+
+## Outcome
+
+- the slice earned a clear performance win in the dominant hotspot area: `interactive_medium` dropped from the `ac46dd9` baseline of about `11236.70 ms` average to about `8729.49 ms` average in repeated runs
+- the cheaper interior burn-decay path intentionally changes runtime behavior, so digest and summary changes are expected and are not treated as regressions for this slice
+- the smoke demo, full test suite, and full benchmark set all completed successfully after the change

@@ -75,6 +75,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 - several runtime fuel fields remain project heuristics because the current engine needs more than the standard catalog provides: live moisture of extinction, wind adjustment, retardant/water sensitivity, burn duration, spotting potential, and similar extension fields
 - spotting distances and rates are calibrated heuristics, not a full Albini ember transport model
 - moisture fields are spatially resolved but still use light-weight timelag relaxation instead of a full Nelson-class moisture model
+- once a burning cell is well inside the burned region and no longer touches positive `phi`, the runtime now advances it with a cheaper burn-fraction / intensity-decay path instead of re-solving full spread every step
 - landscape ingest assumes pre-aligned Arc ASCII rasters; raw GeoTIFF parsing, reprojection, and LANDFIRE download automation are not in this repo yet
 - weather ingest now supports scalar timelines and pre-aligned gridded Arc ASCII keyframes, but it still does not parse operational products, reproject weather fields, or ingest external services directly
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms

@@ -243,4 +243,20 @@ Interpretation:
 - all three benchmark scenarios improved again, with the largest gain still on `acreage_stress`
 - the hot-path win comes from scanning/filtering active tiles and deriving `phi` gradients once per step instead of once in `computeStableDt()` and again in `advanceFront()`
 
+Phase 6 front-work partition snapshot, observed locally on March 15, 2026 after restricting full spread-cost work to near-front or edge-burning cells and using a cheaper interior burn-decay path elsewhere:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11317`, `burned_cells=2849`, `burned_area_acres=1400.20`, `queued_commands=107`
+- repeated `interactive_medium`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8693.52 wall_ms_avg=8729.49 wall_ms_max=8765.47 digest=440d6ae5947862ef`
+- repeated `interactive_medium` phase sample: `build_front_work_ms≈515-516`, `stable_dt_ms≈2556-2569`, `advance_front_ms≈2780-2798`, `reinit_phi_ms≈2206-2244`
+- `small_smoke`: about `1102.94 ms`, digest `1497ab527cd79691`
+- `interactive_medium`: about `8923.04 ms`, digest `440d6ae5947862ef`
+- `acreage_stress`: about `24277.51 ms`, digest `bc061e3e4de1d55e`
+
+Interpretation:
+
+- this slice intentionally changes runtime behavior, so digest and summary changes are expected
+- the dominant hotspot costs moved materially in the intended direction, with `interactive_medium` dropping from about `11236.70 ms` average at `ac46dd9` to about `8729.49 ms` average here
+- the large-scenario wall-clock also moved down substantially, which makes this the first post-phase-timing hotspot follow-up that clearly earned a landing after the rejected `advanceFront()` and bounded-`reinitializePhi()` experiments
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

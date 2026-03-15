@@ -927,16 +927,25 @@ std::vector<WildfireEngine::ActiveFrontWorkItem> WildfireEngine::buildActiveFron
                 const auto idx = dynamic_.phi.index(x, y);
                 const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
                 const float phi0 = dynamic_.phi[idx];
-                if (std::abs(phi0) > config_.active_band_m && !burning) {
+                const bool near_front = std::abs(phi0) <= config_.active_band_m;
+                if (!near_front && !burning) {
                     continue;
                 }
 
-                const auto grad = phiGradient(x, y);
+                const bool requires_spread = near_front || cellTouchesPositivePhi(x, y);
+                Vec2f normal{1.0f, 0.0f};
+                float grad_mag = 0.15f;
+                if (requires_spread) {
+                    const auto grad = phiGradient(x, y);
+                    grad_mag = std::max(grad.length(), 0.15f);
+                    normal = normalize(grad);
+                }
                 work_items.push_back(ActiveFrontWorkItem{
                     .idx = idx,
                     .phi0 = phi0,
-                    .grad_mag = std::max(grad.length(), 0.15f),
-                    .normal = normalize(grad)
+                    .grad_mag = grad_mag,
+                    .normal = normal,
+                    .requires_spread = requires_spread
                 });
             }
         }
@@ -949,6 +958,9 @@ double WildfireEngine::computeStableDt(const std::vector<ActiveFrontWorkItem>& w
     const auto s = spec();
     float max_ros = 0.05f;
     for (const auto& item : work_items) {
+        if (!item.requires_spread) {
+            continue;
+        }
         const std::size_t x = item.idx % s.width;
         const std::size_t y = item.idx / s.width;
         max_ros = std::max(max_ros, computeSpread(x, y, item.normal).final_ros_mps);
@@ -1003,6 +1015,14 @@ Vec2f WildfireEngine::phiGradient(std::size_t x, std::size_t y) const {
         (dynamic_.phi[xp] - dynamic_.phi[xm]) * inv_2h,
         (dynamic_.phi[yp] - dynamic_.phi[ym]) * inv_2h
     };
+}
+
+bool WildfireEngine::cellTouchesPositivePhi(std::size_t x, std::size_t y) const {
+    return
+        dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) - 1, static_cast<int>(y))] > 0.0f ||
+        dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) + 1, static_cast<int>(y))] > 0.0f ||
+        dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) - 1)] > 0.0f ||
+        dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) + 1)] > 0.0f;
 }
 
 double WildfireEngine::localArrivalEstimate(std::size_t x, std::size_t y) const {
@@ -1238,12 +1258,16 @@ void WildfireEngine::advanceFront(double dt_s, const std::vector<ActiveFrontWork
         const std::size_t x = idx % s.width;
         const std::size_t y = idx / s.width;
         const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
-        const auto spread = computeSpread(x, y, item.normal);
-        const float ros = spread.final_ros_mps;
-        const float phi1 = item.phi0 - dt * ros * item.grad_mag;
+        SpreadResult spread{};
+        float phi1 = item.phi0;
+        if (item.requires_spread) {
+            spread = computeSpread(x, y, item.normal);
+            const float ros = spread.final_ros_mps;
+            phi1 = item.phi0 - dt * ros * item.grad_mag;
+        }
         next_phi[idx] = phi1;
 
-        if (item.phi0 > 0.0f && phi1 <= 0.0f) {
+        if (item.requires_spread && item.phi0 > 0.0f && phi1 <= 0.0f) {
             const float frac = item.phi0 / std::max(item.phi0 - phi1, 1.0e-5f);
             next_arrival[idx] = std::min(next_arrival[idx], sim_time_s_ + std::clamp(frac, 0.0f, 1.0f) * dt_s);
             next_state[idx] = static_cast<std::uint8_t>(CellState::Burning);
@@ -1261,7 +1285,12 @@ void WildfireEngine::advanceFront(double dt_s, const std::vector<ActiveFrontWork
         next_burn_fraction[idx] = new_burn_fraction;
 
         const float residual = 1.0f - new_burn_fraction;
-        next_intensity[idx] = spread.final_intensity_kwpm * residual;
+        if (item.requires_spread) {
+            next_intensity[idx] = spread.final_intensity_kwpm * residual;
+        } else {
+            const float prior_residual = std::max(1.0f - dynamic_.burn_fraction[idx], 1.0e-4f);
+            next_intensity[idx] = dynamic_.fireline_intensity_kwpm[idx] * (residual / prior_residual);
+        }
         next_state[idx] = residual > 0.0f ? static_cast<std::uint8_t>(CellState::Burning)
                                           : static_cast<std::uint8_t>(CellState::Burned);
     }
@@ -1297,12 +1326,7 @@ void WildfireEngine::generateSpottingEvents(double) {
                 if (dynamic_.cell_state[idx] != static_cast<std::uint8_t>(CellState::Burning)) {
                     continue;
                 }
-                const bool edge =
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) - 1, static_cast<int>(y))] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) + 1, static_cast<int>(y))] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) - 1)] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) + 1)] > 0.0f;
-                if (!edge) {
+                if (!cellTouchesPositivePhi(x, y)) {
                     continue;
                 }
 
@@ -1488,12 +1512,7 @@ std::vector<FrontSample> WildfireEngine::extractFrontSamples() const {
                 if (dynamic_.cell_state[idx] != static_cast<std::uint8_t>(CellState::Burning) || dynamic_.phi[idx] > 0.0f) {
                     continue;
                 }
-                const bool edge =
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) - 1, static_cast<int>(y))] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x) + 1, static_cast<int>(y))] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) - 1)] > 0.0f ||
-                    dynamic_.phi[dynamic_.phi.indexClamped(static_cast<int>(x), static_cast<int>(y) + 1)] > 0.0f;
-                if (edge) {
+                if (cellTouchesPositivePhi(x, y)) {
                     const auto spread = computeSpread(x, y, normalize(phiGradient(x, y)));
                     out.push_back({dynamic_.phi.cellCenter(x, y), dynamic_.fireline_intensity_kwpm[idx], spread.final_ros_mps});
                 }
