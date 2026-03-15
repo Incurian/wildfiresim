@@ -116,15 +116,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 moisture-bookkeeping optimization slice:
+Observed locally on March 15, 2026 after the Phase 6 spotting-calibration scaffold slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.34 s`, digest `644a9a0066515208`
-- `interactive_medium`: about `12.96 s`, digest `f9c0b736526503b2`
-- `acreage_stress`: about `33.19 s`, digest `ad681fb4ebd0e7fb`
+- `small_smoke`: about `1.33 s`, digest `644a9a0066515208`
+- `interactive_medium`: about `13.07 s`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33.26 s`, digest `ad681fb4ebd0e7fb`
 
-The moisture-bookkeeping optimization preserved digests while trimming some of the earlier large-scenario overhead. `interactive_medium` and `acreage_stress` both moved down versus the active-moisture baseline, although the large-domain residual is still not fully closed. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+The spotting scaffold preserves the current behavior while moving the heuristic coefficients onto explicit calibration surfaces. The benchmark digests stayed fixed and wall-clock remained in the same band, so later case-study tuning can work against named parameters instead of buried constants. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

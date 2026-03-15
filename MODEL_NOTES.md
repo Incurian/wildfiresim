@@ -35,6 +35,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - stochastic, event-based spotting
 - driven by edge intensity, wind speed, crown participation, and a fuel-specific spotting potential
 - landing ignition probability reduced by high dead fuel moisture, water, retardant, and barriers
+- spotting coefficients now live on explicit engine config surfaces so later case-study calibration can tune them without rewriting the runtime algorithm
 
 ### Reproducible ingest
 - manifest-driven Arc ASCII landscape ingest for fuel, elevation, canopy, and burnable-mask layers

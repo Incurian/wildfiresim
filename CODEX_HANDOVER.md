@@ -101,12 +101,13 @@ Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
   - active fireline length: about `34,640 m`
   - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1338.37 ms`, digest `644a9a0066515208`
-  - `interactive_medium`: about `12959.87 ms`, digest `f9c0b736526503b2`
-  - `acreage_stress`: about `33185.29 ms`, digest `ad681fb4ebd0e7fb`
+  - `small_smoke`: about `1332.04 ms`, digest `644a9a0066515208`
+  - `interactive_medium`: about `13071.29 ms`, digest `f9c0b736526503b2`
+  - `acreage_stress`: about `33263.02 ms`, digest `ad681fb4ebd0e7fb`
 - the active-moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
 - the follow-up bookkeeping optimization preserved those digests while improving `interactive_medium` and trimming some of the `acreage_stress` residual
 - ingest smoke now validates both the original scalar weather CSV fixture and the new gridded weather manifest fixture
+- spotting coefficients now live on explicit config-driven helper surfaces, and the benchmark digests stayed fixed across that refactor
 
 ## File map
 - `CMakeLists.txt`

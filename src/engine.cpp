@@ -107,6 +107,84 @@ float computeTerrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f
 
 namespace {
 
+float spottingIntensityFactor(const EngineConfig& config, float intensity_kwpm) {
+    return std::clamp(
+        (intensity_kwpm - config.spotting_min_intensity_kwpm) / std::max(1.0f, config.spotting_intensity_factor_scale_kwpm),
+        0.0f,
+        config.spotting_intensity_factor_max);
+}
+
+float spottingWindFactor(const EngineConfig& config, float wind_speed_mps) {
+    return std::clamp(
+        wind_speed_mps / std::max(1.0f, config.spotting_wind_factor_scale_mps),
+        0.0f,
+        config.spotting_wind_factor_max);
+}
+
+} // namespace
+
+float computeSpottingEventProbability(
+    const EngineConfig& config,
+    float fuel_spotting_potential,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned) {
+    const float intensity_factor = spottingIntensityFactor(config, intensity_kwpm);
+    const float wind_factor = spottingWindFactor(config, wind_speed_mps);
+    return std::clamp(
+        config.spotting_event_probability_base
+            + config.spotting_event_probability_scale * std::max(0.0f, fuel_spotting_potential)
+                * (config.spotting_event_probability_bias
+                    + intensity_factor
+                    + config.spotting_event_probability_wind_weight * wind_factor
+                    + config.spotting_event_probability_crown_weight * std::max(0.0f, crown_fraction_burned)),
+        0.0f,
+        config.spotting_event_probability_max);
+}
+
+float computeSpottingMeanDistanceM(
+    const EngineConfig& config,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned) {
+    return std::clamp(
+        config.spotting_mean_distance_base_m
+            + config.spotting_mean_distance_intensity_coeff * std::max(0.0f, intensity_kwpm)
+            + config.spotting_mean_distance_wind_coeff * std::max(0.0f, wind_speed_mps)
+            + config.spotting_mean_distance_crown_coeff * std::max(0.0f, crown_fraction_burned),
+        config.spotting_mean_distance_min_m,
+        config.spotting_max_distance_m * config.spotting_mean_distance_fraction_of_limit);
+}
+
+float computeSpottingIgnitionProbability(
+    const EngineConfig& config,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned,
+    float ignition_moisture,
+    float wetness_penalty) {
+    const float intensity_factor = spottingIntensityFactor(config, intensity_kwpm);
+    const float wind_factor = spottingWindFactor(config, wind_speed_mps);
+    return std::clamp(
+        config.spotting_ignition_probability_base
+            + config.spotting_ignition_probability_intensity_weight * intensity_factor
+            + config.spotting_ignition_probability_crown_weight * std::max(0.0f, crown_fraction_burned)
+            + config.spotting_ignition_probability_wind_weight * wind_factor
+            - config.spotting_ignition_probability_moisture_weight * std::max(0.0f, ignition_moisture)
+            - std::max(0.0f, wetness_penalty),
+        config.spotting_ignition_probability_min,
+        config.spotting_ignition_probability_max);
+}
+
+float computeSpottingAngleSigmaRad(const EngineConfig& config, float wind_speed_mps) {
+    return std::clamp(
+        config.spotting_direction_sigma_coefficient / std::max(1.0f, wind_speed_mps),
+        config.spotting_direction_sigma_min_rad,
+        config.spotting_direction_sigma_max_rad);
+}
+
+namespace {
+
 float estimateCuringFraction(bool dynamic_herbaceous, float live_herb_moisture) {
     if (!dynamic_herbaceous) {
         return 0.0f;
@@ -1023,30 +1101,36 @@ void WildfireEngine::generateSpottingEvents(double) {
 
                 const auto weather = weather_timeline_.empty() ? WeatherSample{} : weather_timeline_.sample(x, y, sim_time_s_);
                 const float wind_speed = weather.wind_mps.length();
-                if (wind_speed < 1.5f && spread.crown_fraction_burned < 0.2f) {
+                if (wind_speed < config_.spotting_min_transport_wind_mps &&
+                    spread.crown_fraction_burned < config_.spotting_low_wind_crown_threshold) {
                     continue;
                 }
 
-                const float intensity_factor = std::clamp((intensity - config_.spotting_min_intensity_kwpm) / 6000.0f, 0.0f, 1.6f);
-                const float wind_factor = std::clamp(wind_speed / 10.0f, 0.0f, 1.4f);
-                const float event_prob = std::clamp(0.02f + 0.08f * fuel.spotting_potential * (0.4f + intensity_factor + 0.8f * wind_factor + 1.2f * spread.crown_fraction_burned), 0.0f, 0.40f);
+                const float event_prob = computeSpottingEventProbability(
+                    config_,
+                    fuel.spotting_potential,
+                    intensity,
+                    wind_speed,
+                    spread.crown_fraction_burned);
 
                 const std::uint64_t key = (static_cast<std::uint64_t>(idx) << 21) ^ (time_bucket * 0x9E3779B9ull);
                 if (hashUnit(key) > event_prob) {
                     continue;
                 }
 
-                const float mean_distance = std::clamp(
-                    25.0f + 0.03f * intensity + 55.0f * wind_speed + 180.0f * spread.crown_fraction_burned,
-                    20.0f, config_.spotting_max_distance_m * 0.75f);
-                const float sigma_ln = 0.42f;
+                const float mean_distance = computeSpottingMeanDistanceM(
+                    config_,
+                    intensity,
+                    wind_speed,
+                    spread.crown_fraction_burned);
+                const float sigma_ln = config_.spotting_distance_sigma_ln;
                 const float z = approxNormal(key + 11ull, key + 31ull);
                 const float distance_m = std::clamp(
                     std::exp(std::log(std::max(1.0f, mean_distance)) - 0.5f * sigma_ln * sigma_ln + sigma_ln * z),
                     spec().cell_size_m, config_.spotting_max_distance_m);
 
                 Vec2f dir = normalize(weather.wind_mps, spread.heading);
-                const float angle_sigma = std::clamp(0.50f / std::max(1.0f, wind_speed), 0.08f, 0.45f);
+                const float angle_sigma = computeSpottingAngleSigmaRad(config_, wind_speed);
                 dir = normalize(rotateVec(dir, angle_sigma * approxNormal(key + 51ull, key + 71ull)), spread.heading);
 
                 const Vec2f source = dynamic_.phi.cellCenter(x, y);
@@ -1063,16 +1147,19 @@ void WildfireEngine::generateSpottingEvents(double) {
 
                 const float ignition_moisture = moisture_.dead_1h[lidx];
                 const float wetness_penalty = 0.45f * dynamic_.water_load[lidx] + 0.30f * dynamic_.retardant_load[lidx] + 0.50f * dynamic_.barrier_strength[lidx];
-                const float ignition_prob = std::clamp(
-                    0.15f + 0.35f * intensity_factor + 0.25f * spread.crown_fraction_burned + 0.18f * wind_factor
-                        - 0.55f * ignition_moisture - wetness_penalty,
-                    0.02f, 0.92f);
+                const float ignition_prob = computeSpottingIgnitionProbability(
+                    config_,
+                    intensity,
+                    wind_speed,
+                    spread.crown_fraction_burned,
+                    ignition_moisture,
+                    wetness_penalty);
 
                 if (hashUnit(key + 101ull) > ignition_prob) {
                     continue;
                 }
 
-                const float travel_s = distance_m / std::max(5.0f, wind_speed * 2.0f);
+                const float travel_s = distance_m / std::max(config_.spotting_min_travel_speed_mps, wind_speed * config_.spotting_travel_wind_multiplier);
                 submit(Command{
                     next_command_sequence_++,
                     IgnitePointCommand{

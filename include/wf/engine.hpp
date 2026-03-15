@@ -65,9 +65,59 @@ struct EngineConfig {
     float spotting_min_intensity_kwpm = 1800.0f;
     float spotting_max_distance_m = 1800.0f;
     std::size_t spotting_max_events_per_step = 64;
+    float spotting_min_transport_wind_mps = 1.5f;
+    float spotting_low_wind_crown_threshold = 0.2f;
+    float spotting_intensity_factor_scale_kwpm = 6000.0f;
+    float spotting_intensity_factor_max = 1.6f;
+    float spotting_wind_factor_scale_mps = 10.0f;
+    float spotting_wind_factor_max = 1.4f;
+    float spotting_event_probability_base = 0.02f;
+    float spotting_event_probability_scale = 0.08f;
+    float spotting_event_probability_bias = 0.40f;
+    float spotting_event_probability_wind_weight = 0.80f;
+    float spotting_event_probability_crown_weight = 1.20f;
+    float spotting_event_probability_max = 0.40f;
+    float spotting_mean_distance_base_m = 25.0f;
+    float spotting_mean_distance_intensity_coeff = 0.03f;
+    float spotting_mean_distance_wind_coeff = 55.0f;
+    float spotting_mean_distance_crown_coeff = 180.0f;
+    float spotting_mean_distance_min_m = 20.0f;
+    float spotting_mean_distance_fraction_of_limit = 0.75f;
+    float spotting_distance_sigma_ln = 0.42f;
+    float spotting_direction_sigma_coefficient = 0.50f;
+    float spotting_direction_sigma_min_rad = 0.08f;
+    float spotting_direction_sigma_max_rad = 0.45f;
+    float spotting_ignition_probability_base = 0.15f;
+    float spotting_ignition_probability_intensity_weight = 0.35f;
+    float spotting_ignition_probability_crown_weight = 0.25f;
+    float spotting_ignition_probability_wind_weight = 0.18f;
+    float spotting_ignition_probability_moisture_weight = 0.55f;
+    float spotting_ignition_probability_min = 0.02f;
+    float spotting_ignition_probability_max = 0.92f;
+    float spotting_min_travel_speed_mps = 5.0f;
+    float spotting_travel_wind_multiplier = 2.0f;
 };
 
 [[nodiscard]] float computeTerrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope);
+[[nodiscard]] float computeSpottingEventProbability(
+    const EngineConfig& config,
+    float fuel_spotting_potential,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned);
+[[nodiscard]] float computeSpottingMeanDistanceM(
+    const EngineConfig& config,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned);
+[[nodiscard]] float computeSpottingIgnitionProbability(
+    const EngineConfig& config,
+    float intensity_kwpm,
+    float wind_speed_mps,
+    float crown_fraction_burned,
+    float ignition_moisture,
+    float wetness_penalty);
+[[nodiscard]] float computeSpottingAngleSigmaRad(const EngineConfig& config, float wind_speed_mps);
 
 class WildfireEngine {
 public:

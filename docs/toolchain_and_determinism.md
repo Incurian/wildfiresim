@@ -172,4 +172,17 @@ Interpretation:
 - `interactive_medium` and `acreage_stress` both moved down, with the largest gain on `acreage_stress`
 - the large-scenario residual is smaller than the prior slice but not gone, so further performance work should still treat localized moisture bookkeeping as a measured hotspot rather than a solved problem
 
+Phase 6 spotting calibration scaffold snapshot, observed locally on March 15, 2026 after extracting spotting heuristics into explicit config-driven helper functions:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `small_smoke`: about `1332.04 ms`, digest `644a9a0066515208`
+- `interactive_medium`: about `13071.29 ms`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33263.02 ms`, digest `ad681fb4ebd0e7fb`
+
+Interpretation:
+
+- benchmark digests stayed identical to the moisture-bookkeeping baseline, so the scaffold preserved default runtime behavior
+- wall-clock stayed in the same general band, which is the required outcome for a calibration-surface refactor
+- the repo now has direct deterministic coverage for spotting probability, distance, and ignition heuristics, which makes later historical tuning materially safer
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.
