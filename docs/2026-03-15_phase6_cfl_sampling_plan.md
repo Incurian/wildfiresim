@@ -58,7 +58,7 @@ Excluded:
 - [x] Add deterministic CFL sampling with conservative ROS inflation
 - [x] Run build, test, and benchmark validation
 - [x] Record the observed `stable_dt` timing and behavior impact in docs
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 

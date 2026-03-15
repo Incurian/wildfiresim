@@ -310,6 +310,7 @@ For continuity on the current effort, start from:
 - Completed Phase 6 front-work partition slice: [docs/2026-03-15_phase6_front_work_partition_plan.md](docs/2026-03-15_phase6_front_work_partition_plan.md)
 - Rejected Phase 6 adaptive phi reinit cadence slice: [docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
 - Completed Phase 6 CFL sampling slice: [docs/2026-03-15_phase6_cfl_sampling_plan.md](docs/2026-03-15_phase6_cfl_sampling_plan.md)
+- Active Phase 6 in-place front advance revisit slice: [docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md](docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -328,11 +329,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted in-place `advanceFront()` follow-up, the attempted bounded `reinitializePhi()` follow-up, and the attempted adaptive phi reinit cadence follow-up were all rejected after benchmark review. The next planned slice should be chosen from the remaining measured costs on the new CFL-sampling baseline.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted first in-place `advanceFront()` follow-up, the attempted bounded `reinitializePhi()` follow-up, and the attempted adaptive phi reinit cadence follow-up were all rejected after benchmark review. The current active slice is an in-place `advanceFront()` revisit on the new CFL-sampling baseline.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 CFL sampling complete
+### 2026-03-16 - phase 6 in-place front advance revisit plan active
 
 - Branch: `master`
 - Active user instruction:
@@ -344,10 +345,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `3293c13` (`Record CFL sampling plan`)
-- Completed slice:
-  - Phase 6 deterministic CFL sampling that cuts `computeStableDt()` cost on large spread-work sets
+  - `ba64fee` (`Sample CFL scans on large front sets`)
+- Active slice:
+  - Phase 6 in-place `advanceFront()` revisit on the reduced-work baseline to see whether the remaining whole-grid copy tax now pays off
 - Plan and reference docs:
+  - [`docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md`](docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md)
   - [`docs/2026-03-15_phase6_cfl_sampling_plan.md`](docs/2026-03-15_phase6_cfl_sampling_plan.md)
   - [`docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md`](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
   - [`docs/2026-03-15_phase6_front_work_partition_plan.md`](docs/2026-03-15_phase6_front_work_partition_plan.md)
@@ -381,9 +383,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
-  - the CFL sampling slice is implemented and validated locally
-  - repeated `interactive_medium` dropped from the front-work-partition baseline average of about `8729.49 ms` to about `7402.20 ms`
-  - this slice intentionally changes runtime behavior, so new digests and scenario summaries are expected and documented
+  - the CFL sampling slice is committed at `ba64fee`
+  - the new repeated `interactive_medium` phase sample is `build_front_work_ms≈534-535`, `stable_dt_ms≈1324-1328`, `advance_front_ms≈2822-2838`, `reinit_phi_ms≈2093-2095`
+  - the active follow-up revisits in-place `advanceFront()` storage writes because the step profile is materially different from the first rejected attempt
 - Validation status:
   - `scripts\configure.ps1`
   - `scripts\build.ps1 -Configuration Debug`
@@ -400,7 +402,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - rejected bounded `reinitializePhi()` summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11682.06 wall_ms_avg=11684.75 wall_ms_max=11687.43 digest=d47c2039e4d8e966`
   - rejected adaptive cadence summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8773.70 wall_ms_avg=8847.36 wall_ms_max=8921.02 digest=e9890958bbcdb866`
 - Next gate:
-  - create the next focused hotspot plan from the new baseline, likely revisiting `advance_front` or `reinitializePhi` after the timestep cost reduction
+  - re-measure the in-place `advanceFront()` storage rewrite against the new `ba64fee` baseline
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -494,4 +496,8 @@ next immediate task: cut `computeStableDt()` cost with deterministic sampling an
 2026-03-16 00:18 America/Chicago
 phase 6 CFL sampling validated locally with a further benchmark win and intentional digest changes
 next immediate task: update docs, checkpoint the slice, then choose the next hotspot from the new baseline
+
+2026-03-16 00:34 America/Chicago
+phase 6 in-place front advance revisit plan is recorded and active
+next immediate task: retest the in-place `advanceFront()` storage rewrite against the new reduced-work baseline
 
