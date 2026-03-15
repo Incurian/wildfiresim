@@ -33,9 +33,23 @@ struct LandscapeIngestManifest {
     std::uint16_t fuel_model_id_nodata = 99;
 };
 
+struct WeatherIngestManifest {
+    std::filesystem::path manifest_path;
+    std::filesystem::path frames_csv_path;
+
+    float wind_component_scale = 1.0f;
+    float temp_c_scale = 1.0f;
+    float rh_pct_scale = 1.0f;
+    float precip_mmph_scale = 1.0f;
+};
+
 [[nodiscard]] LandscapeIngestManifest loadLandscapeManifest(const std::filesystem::path& manifest_path);
 [[nodiscard]] LandscapeStatic loadLandscapeFromManifest(const LandscapeIngestManifest& manifest);
 [[nodiscard]] LandscapeStatic loadLandscapeFromManifestPath(const std::filesystem::path& manifest_path);
+[[nodiscard]] WeatherIngestManifest loadWeatherManifest(const std::filesystem::path& manifest_path);
 [[nodiscard]] WeatherTimeline loadWeatherTimelineFromCsv(const std::filesystem::path& csv_path, const WorldGridSpec& spec);
+[[nodiscard]] WeatherTimeline loadWeatherTimelineFromManifest(const WeatherIngestManifest& manifest, const WorldGridSpec& spec);
+[[nodiscard]] WeatherTimeline loadWeatherTimelineFromManifestPath(const std::filesystem::path& manifest_path, const WorldGridSpec& spec);
+[[nodiscard]] WeatherTimeline loadWeatherTimelineFromPath(const std::filesystem::path& path, const WorldGridSpec& spec);
 
 } // namespace wf

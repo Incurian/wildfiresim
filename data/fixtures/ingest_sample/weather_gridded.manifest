@@ -1,0 +1,2 @@
+format=wf_weather_manifest_v1
+frames_csv=weather_gridded_frames.csv

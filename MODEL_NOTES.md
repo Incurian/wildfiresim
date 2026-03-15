@@ -39,6 +39,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 ### Reproducible ingest
 - manifest-driven Arc ASCII landscape ingest for fuel, elevation, canopy, and burnable-mask layers
 - scalar weather CSV ingest into the existing `WeatherTimeline` seam
+- gridded Arc ASCII weather-keyframe ingest through a repo-owned weather manifest
 - slope input via direct gradient components, slope/aspect rasters, or derivation from elevation
 - checked-in sample fixtures and a dedicated ingest smoke path for importer validation
 
@@ -74,7 +75,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 - spotting distances and rates are calibrated heuristics, not a full Albini ember transport model
 - moisture fields are spatially resolved but still use light-weight timelag relaxation instead of a full Nelson-class moisture model
 - landscape ingest assumes pre-aligned Arc ASCII rasters; raw GeoTIFF parsing, reprojection, and LANDFIRE download automation are not in this repo yet
-- weather ingest is currently a scalar timeline replicated over the imported domain, not a gridded field ingest path
+- weather ingest now supports scalar timelines and pre-aligned gridded Arc ASCII keyframes, but it still does not parse operational products, reproject weather fields, or ingest external services directly
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms
 - no ember size spectrum or explicit firebrand lofting physics
 - no fuel consumption submodel beyond burn fraction / duration and intensity decay

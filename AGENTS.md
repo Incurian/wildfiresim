@@ -296,6 +296,7 @@ For continuity on the current effort, start from:
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
 - Completed Phase 5 active moisture slice: [docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md](docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md)
+- Completed Phase 5 gridded weather ingest slice: [docs/2026-03-15_phase5_gridded_weather_ingest_plan.md](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -314,11 +315,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, and the second bounded Phase 5 active-tile-aware moisture slice is also complete locally. The next immediate task is to choose and plan the next bounded fidelity or calibration slice.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, and the third bounded Phase 5 gridded weather ingest slice is now complete locally. The next immediate task is to choose and plan the next bounded fidelity, validation, or ingest extension slice.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 5 active moisture slice complete
+### 2026-03-15 - phase 5 gridded weather ingest complete
 
 - Branch: `master`
 - Active user instruction:
@@ -330,14 +331,13 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `3a5b66f` (`Add bounded terrain wind correction`)
+  - `fb2dde6` (`Add active-tile-aware moisture updates`)
 - Completed slice:
-  - implement bounded active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback for inactive periods
+  - Phase 5 gridded weather ingest through a repo-owned weather manifest, load-from-path convenience API, checked-in raster fixtures, and dual ingest smoke coverage
 - Plan and reference docs:
-  - [`docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md`](docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md)
-  - [`docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
+  - [`docs/2026-03-15_phase5_gridded_weather_ingest_plan.md`](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
+  - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
   - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
-  - [`MODEL_NOTES.md`](MODEL_NOTES.md)
   - [`README.md`](README.md)
   - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
   - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
@@ -349,28 +349,23 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed the first bounded Phase 5 terrain wind exposure / lee-shelter correction plus deterministic regression coverage
   - completed the second bounded Phase 5 active-tile-aware moisture slice with per-cell last-update tracking, active-tile-plus-halo subset selection, deterministic catch-up coverage, and corrected cadence scheduling
+  - completed the third bounded Phase 5 gridded weather ingest slice with a weather manifest format, raster-keyframe loading, checked-in fixtures, and an ingest smoke path that accepts either scalar CSV or weather manifest input
 - Current status:
-  - the active moisture slice is complete locally and validated
-  - protocol, Unreal editor smoke, benchmark, and demo surfaces all ran successfully after the engine scheduling change
-  - the benchmark delta is mixed: `small_smoke` and `interactive_medium` stayed near the terrain baseline, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed residual
-  - the next immediate task is to choose and plan the next bounded fidelity or calibration slice
+  - the gridded weather ingest slice is complete locally and validated
+  - importer coverage now exercises scalar CSV and gridded weather manifests through the same normalized `WeatherTimeline` seam
+  - the next immediate task is to choose and plan the next bounded fidelity, validation, or ingest-extension slice
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
-  - `scripts\protocol_smoke.ps1 -Configuration Debug`
-  - `scripts\build_unreal_client.ps1 -ClientConfiguration Development`
-  - `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`
-  - `scripts\benchmark.ps1 -Configuration Debug`
-  - `scripts\smoke_demo.ps1 -Configuration Debug`
-  - protocol smoke markers: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
-  - Unreal smoke markers: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-  - benchmark snapshot: `small_smoke` `1334.37 ms` / `644a9a0066515208`, `interactive_medium` `13051.48 ms` / `f9c0b736526503b2`, `acreage_stress` `33926.14 ms` / `ad681fb4ebd0e7fb`
-  - smoke demo summary: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11347`, `burned_cells=2857`, `burned_area_acres=1403.95`, `queued_commands=107`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest`
+  - scalar ingest smoke: `burning_cells=7`, `burned_cells=1`, `burned_area_acres=1.77916`, digest `81d405f12b674029`
+  - gridded ingest smoke: `burning_cells=7`, `burned_cells=1`, `burned_area_acres=1.77916`, digest `81ab3321ce84a3af`
 - Next gate:
-  - draft the next focused plan, with spotting calibration and historical regression work as the leading candidates
+  - draft the next focused plan, with spotting calibration, historical regression work, or a further bounded ingest extension as the leading candidates
 ## Scratch Pad
 
-2026-03-15 11:20 America/Chicago
-phase 5 active-tile-aware moisture slice is complete locally and validated
+2026-03-15 12:07 America/Chicago
+phase 5 gridded weather ingest slice is complete locally and validated
 next immediate task: draft the next focused plan and checkpoint commit this slice
 

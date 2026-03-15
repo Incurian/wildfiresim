@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
 
         const wf::LandscapeStatic landscape = wf::loadLandscapeFromManifestPath(args.manifest_path);
         const auto spec = landscape.fuel_model_id.spec();
-        const wf::WeatherTimeline weather = wf::loadWeatherTimelineFromCsv(args.weather_path, spec);
+        const wf::WeatherTimeline weather = wf::loadWeatherTimelineFromPath(args.weather_path, spec);
 
         wf::EngineConfig config;
         config.cell_size_m = spec.cell_size_m;

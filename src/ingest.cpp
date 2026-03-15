@@ -450,6 +450,51 @@ void requireMatchingSpec(const WorldGridSpec& expected, const WorldGridSpec& act
     return Grid2D<float>(spec.width, spec.height, spec.cell_size_m, value, spec.origin_m);
 }
 
+void ensureUniqueFrameTimes(const std::vector<WeatherKeyframe>& frames, const std::filesystem::path& path, const char* context) {
+    if (frames.empty()) {
+        throw std::runtime_error(std::string(context) + " contains no keyframes: " + path.string());
+    }
+
+    auto sorted = frames;
+    std::sort(sorted.begin(), sorted.end(), [](const auto& lhs, const auto& rhs) {
+        return lhs.time_s < rhs.time_s;
+    });
+    for (std::size_t i = 1; i < sorted.size(); ++i) {
+        if (std::fabs(sorted[i].time_s - sorted[i - 1].time_s) <= 1.0e-9) {
+            throw std::runtime_error(std::string(context) + " contains duplicate keyframe times");
+        }
+    }
+}
+
+[[nodiscard]] Grid2D<float> loadValidatedWeatherGrid(
+    const std::filesystem::path& path,
+    const WorldGridSpec& expected_spec,
+    float scale,
+    const char* layer_name,
+    std::optional<float> min_value = std::nullopt,
+    std::optional<float> max_value = std::nullopt) {
+    const ParsedArcAscii raster = parseArcAscii(path);
+    requireMatchingSpec(expected_spec, raster.spec, layer_name);
+
+    auto grid = makeGrid<float>(raster, 0.0f);
+    for (std::size_t idx = 0; idx < raster.values.size(); ++idx) {
+        if (isNoData(raster, raster.values[idx])) {
+            throw std::runtime_error(std::string("nodata is not allowed in weather layer ") + layer_name + ": " + path.string());
+        }
+
+        const float value = static_cast<float>(raster.values[idx]) * scale;
+        if (min_value.has_value() && value < min_value.value()) {
+            throw std::runtime_error(std::string("weather layer value is below the supported range for ") + layer_name + ": " + path.string());
+        }
+        if (max_value.has_value() && value > max_value.value()) {
+            throw std::runtime_error(std::string("weather layer value is above the supported range for ") + layer_name + ": " + path.string());
+        }
+        grid[idx] = value;
+    }
+
+    return grid;
+}
+
 } // namespace
 
 LandscapeIngestManifest loadLandscapeManifest(const std::filesystem::path& manifest_path) {
@@ -585,6 +630,35 @@ LandscapeStatic loadLandscapeFromManifestPath(const std::filesystem::path& manif
     return loadLandscapeFromManifest(loadLandscapeManifest(manifest_path));
 }
 
+WeatherIngestManifest loadWeatherManifest(const std::filesystem::path& manifest_path) {
+    const auto entries = parseKeyValueFile(manifest_path);
+    const auto base_dir = manifest_path.parent_path();
+
+    const auto format_it = entries.find("format");
+    if (format_it == entries.end() || toLower(format_it->second) != "wf_weather_manifest_v1") {
+        throw std::runtime_error("unsupported or missing weather manifest format");
+    }
+
+    const auto frames_it = entries.find("frames_csv");
+    if (frames_it == entries.end()) {
+        throw std::runtime_error("missing required weather manifest key: frames_csv");
+    }
+
+    auto optional_float = [&](const char* key, float default_value) {
+        const auto it = entries.find(key);
+        return it == entries.end() ? default_value : parseFloat(it->second, key);
+    };
+
+    WeatherIngestManifest manifest;
+    manifest.manifest_path = manifest_path;
+    manifest.frames_csv_path = resolvePath(base_dir, frames_it->second);
+    manifest.wind_component_scale = optional_float("wind_component_scale", 1.0f);
+    manifest.temp_c_scale = optional_float("temp_c_scale", 1.0f);
+    manifest.rh_pct_scale = optional_float("rh_pct_scale", 1.0f);
+    manifest.precip_mmph_scale = optional_float("precip_mmph_scale", 1.0f);
+    return manifest;
+}
+
 WeatherTimeline loadWeatherTimelineFromCsv(const std::filesystem::path& csv_path, const WorldGridSpec& spec) {
     std::ifstream input(csv_path);
     if (!input) {
@@ -639,23 +713,96 @@ WeatherTimeline loadWeatherTimelineFromCsv(const std::filesystem::path& csv_path
         frames.push_back(std::move(frame));
     }
 
-    if (frames.empty()) {
-        throw std::runtime_error("weather csv contains no keyframes: " + csv_path.string());
-    }
-
-    auto sorted = frames;
-    std::sort(sorted.begin(), sorted.end(), [](const auto& lhs, const auto& rhs) {
-        return lhs.time_s < rhs.time_s;
-    });
-    for (std::size_t i = 1; i < sorted.size(); ++i) {
-        if (std::fabs(sorted[i].time_s - sorted[i - 1].time_s) <= 1.0e-9) {
-            throw std::runtime_error("weather csv contains duplicate keyframe times");
-        }
-    }
+    ensureUniqueFrameTimes(frames, csv_path, "weather csv");
 
     WeatherTimeline timeline;
     timeline.setFrames(std::move(frames));
     return timeline;
+}
+
+WeatherTimeline loadWeatherTimelineFromManifest(const WeatherIngestManifest& manifest, const WorldGridSpec& spec) {
+    std::ifstream input(manifest.frames_csv_path);
+    if (!input) {
+        throw std::runtime_error("failed to open weather frames csv: " + manifest.frames_csv_path.string());
+    }
+
+    std::string header_line;
+    if (!std::getline(input, header_line)) {
+        throw std::runtime_error("weather frames csv is empty: " + manifest.frames_csv_path.string());
+    }
+
+    const auto header = parseCsvLine(header_line);
+    const std::array<std::string, 6> expected_header{{
+        "time_s", "wind_u_mps_path", "wind_v_mps_path", "temp_c_path", "rh_pct_path", "precip_mmph_path"
+    }};
+    if (header.size() != expected_header.size() || !std::equal(header.begin(), header.end(), expected_header.begin())) {
+        throw std::runtime_error("weather frames csv header must be: time_s,wind_u_mps_path,wind_v_mps_path,temp_c_path,rh_pct_path,precip_mmph_path");
+    }
+
+    const auto base_dir = manifest.frames_csv_path.parent_path();
+    std::vector<WeatherKeyframe> frames;
+    std::string line;
+    while (std::getline(input, line)) {
+        line = trim(line);
+        if (line.empty() || line[0] == '#') {
+            continue;
+        }
+
+        const auto fields = parseCsvLine(line);
+        if (fields.size() != expected_header.size()) {
+            throw std::runtime_error("weather frames csv row has the wrong number of columns: " + manifest.frames_csv_path.string());
+        }
+
+        WeatherKeyframe frame;
+        frame.time_s = static_cast<double>(parseFloat(fields[0], "time_s"));
+        frame.wind_u_mps = loadValidatedWeatherGrid(
+            resolvePath(base_dir, fields[1]),
+            spec,
+            manifest.wind_component_scale,
+            "weather.wind_u_mps");
+        frame.wind_v_mps = loadValidatedWeatherGrid(
+            resolvePath(base_dir, fields[2]),
+            spec,
+            manifest.wind_component_scale,
+            "weather.wind_v_mps");
+        frame.temp_c = loadValidatedWeatherGrid(
+            resolvePath(base_dir, fields[3]),
+            spec,
+            manifest.temp_c_scale,
+            "weather.temp_c");
+        frame.rh_pct = loadValidatedWeatherGrid(
+            resolvePath(base_dir, fields[4]),
+            spec,
+            manifest.rh_pct_scale,
+            "weather.rh_pct",
+            0.0f,
+            100.0f);
+        frame.precip_mmph = loadValidatedWeatherGrid(
+            resolvePath(base_dir, fields[5]),
+            spec,
+            manifest.precip_mmph_scale,
+            "weather.precip_mmph",
+            0.0f);
+        frames.push_back(std::move(frame));
+    }
+
+    ensureUniqueFrameTimes(frames, manifest.frames_csv_path, "weather frames csv");
+
+    WeatherTimeline timeline;
+    timeline.setFrames(std::move(frames));
+    return timeline;
+}
+
+WeatherTimeline loadWeatherTimelineFromManifestPath(const std::filesystem::path& manifest_path, const WorldGridSpec& spec) {
+    return loadWeatherTimelineFromManifest(loadWeatherManifest(manifest_path), spec);
+}
+
+WeatherTimeline loadWeatherTimelineFromPath(const std::filesystem::path& path, const WorldGridSpec& spec) {
+    const std::string extension = toLower(path.extension().string());
+    if (extension == ".csv") {
+        return loadWeatherTimelineFromCsv(path, spec);
+    }
+    return loadWeatherTimelineFromManifestPath(path, spec);
 }
 
 } // namespace wf

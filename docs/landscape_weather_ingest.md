@@ -76,6 +76,38 @@ Rules:
 - `precip_mmph` must be nonnegative
 - the imported values are replicated across the landscape domain into uniform weather fields
 
+### Weather manifest
+
+Gridded weather input is supported through a line-based manifest plus a frame table.
+
+Manifest requirements:
+
+- `format=wf_weather_manifest_v1`
+- `frames_csv=<relative-or-absolute-path>`
+
+Optional manifest keys:
+
+- `wind_component_scale`
+- `temp_c_scale`
+- `rh_pct_scale`
+- `precip_mmph_scale`
+
+The frame table must use the exact header:
+
+```text
+time_s,wind_u_mps_path,wind_v_mps_path,temp_c_path,rh_pct_path,precip_mmph_path
+```
+
+Rules:
+
+- each referenced path must point to an Arc ASCII raster aligned to the landscape grid
+- frame-table paths resolve relative to the frame-table directory
+- `time_s` values must be unique
+- nodata is not accepted in gridded weather rasters
+- `rh_pct` raster values must stay within `[0, 100]`
+- `precip_mmph` raster values must be nonnegative
+- wind and temperature rasters are accepted as signed scalar fields
+
 ## Normalization Rules
 
 - `canopy_cover` is scaled, clamped nonnegative, then clamped to `[0, 1]`
@@ -85,6 +117,7 @@ Rules:
 - direct slope components are imported as unitless rise/run gradients after `slope_component_scale`
 - slope/aspect imports treat aspect as downslope azimuth clockwise from north and convert it into upslope `slope_x` and `slope_y` components
 - elevation-derived slope uses finite differences over the imported elevation grid
+- weather path loading now accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
 
 ## Sample Fixture And Smoke Path
 
@@ -102,12 +135,17 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 The managed smoke script runs `wildfire_ingest_smoke.exe` against the checked-in sample manifest and weather CSV.
 
+The same smoke path can also run the checked-in gridded weather fixture:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest
+```
+
 ## Current Limits
 
 - no raw GeoTIFF parsing in this repo
 - no reprojection or alignment of mismatched raster sources
 - no LANDFIRE download automation
-- no gridded weather raster ingest yet
 - no runtime parsing inside the solver loop
 
 These exclusions are intentional. They keep the ingest slice aligned with the project's realtime-first performance budget and zero-extra-dependency constraint.

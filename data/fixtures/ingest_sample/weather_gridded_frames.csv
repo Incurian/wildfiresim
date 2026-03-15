@@ -1,0 +1,3 @@
+time_s,wind_u_mps_path,wind_v_mps_path,temp_c_path,rh_pct_path,precip_mmph_path
+0,weather_frame0_wind_u.asc,weather_frame0_wind_v.asc,weather_frame0_temp.asc,weather_frame0_rh.asc,weather_frame0_precip.asc
+600,weather_frame1_wind_u.asc,weather_frame1_wind_v.asc,weather_frame1_temp.asc,weather_frame1_rh.asc,weather_frame1_precip.asc

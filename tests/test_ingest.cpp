@@ -102,6 +102,39 @@ WF_TEST(weather_csv_ingest_interpolates_scalar_timeline) {
     WF_ASSERT_NEAR(0.0f, final.precip_mmph, 1.0e-5f);
 }
 
+WF_TEST(weather_manifest_ingest_interpolates_gridded_timeline) {
+    const wf::LandscapeStatic landscape = wf::loadLandscapeFromManifestPath(fixturePath("landscape_direct.manifest"));
+    const wf::WeatherTimeline timeline = wf::loadWeatherTimelineFromManifestPath(
+        fixturePath("weather_gridded.manifest"),
+        landscape.fuel_model_id.spec());
+
+    const wf::WeatherSample midpoint = timeline.sample(2, 1, 300.0);
+    WF_ASSERT_NEAR(6.0f, midpoint.wind_mps.x, 1.0e-5f);
+    WF_ASSERT_NEAR(1.0f, midpoint.wind_mps.y, 1.0e-5f);
+    WF_ASSERT_NEAR(24.0f, midpoint.temp_c, 1.0e-5f);
+    WF_ASSERT_NEAR(40.0f, midpoint.rh_pct, 1.0e-5f);
+    WF_ASSERT_NEAR(0.2f, midpoint.precip_mmph, 1.0e-5f);
+
+    const wf::WeatherSample final = timeline.sample(0, 0, 900.0);
+    WF_ASSERT_NEAR(5.0f, final.wind_mps.x, 1.0e-5f);
+    WF_ASSERT_NEAR(0.5f, final.wind_mps.y, 1.0e-5f);
+    WF_ASSERT_NEAR(23.0f, final.temp_c, 1.0e-5f);
+    WF_ASSERT_NEAR(45.0f, final.rh_pct, 1.0e-5f);
+    WF_ASSERT_NEAR(0.1f, final.precip_mmph, 1.0e-5f);
+}
+
+WF_TEST(weather_manifest_ingest_rejects_geometry_mismatch) {
+    bool threw = false;
+    try {
+        const wf::WorldGridSpec wrong_spec{5, 3, 30.0f, {100.0f, 200.0f}};
+        static_cast<void>(wf::loadWeatherTimelineFromManifestPath(fixturePath("weather_gridded.manifest"), wrong_spec));
+    } catch (const std::runtime_error&) {
+        threw = true;
+    }
+
+    WF_ASSERT(threw);
+}
+
 WF_TEST(ingested_landscape_runs_engine_smoke) {
     const wf::LandscapeStatic landscape = wf::loadLandscapeFromManifestPath(fixturePath("landscape_direct.manifest"));
     const auto spec = landscape.fuel_model_id.spec();
@@ -118,6 +151,33 @@ WF_TEST(ingested_landscape_runs_engine_smoke) {
     engine.loadLandscape(landscape);
     engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
     engine.setWeatherTimeline(wf::loadWeatherTimelineFromCsv(fixturePath("weather.csv"), spec));
+    engine.initializeFromIgnitions({
+        wf::Ignition{findFirstBurnableCellCenter(landscape), 0.45f * spec.cell_size_m, 0.0}
+    });
+
+    engine.advanceTo(120.0);
+
+    const auto summary = engine.summary();
+    WF_ASSERT(summary.burning_cell_count > 0 || summary.burned_cell_count > 0);
+    WF_ASSERT(summary.burned_area_acres > 0.0f);
+}
+
+WF_TEST(ingested_gridded_weather_runs_engine_smoke) {
+    const wf::LandscapeStatic landscape = wf::loadLandscapeFromManifestPath(fixturePath("landscape_direct.manifest"));
+    const auto spec = landscape.fuel_model_id.spec();
+
+    wf::EngineConfig config;
+    config.cell_size_m = spec.cell_size_m;
+    config.tile_cells = 4;
+    config.active_band_m = 3.0f * spec.cell_size_m;
+    config.max_dt_s = 2.0;
+    config.enable_spotting = false;
+    config.stream_tile_payloads = false;
+
+    wf::WildfireEngine engine(config);
+    engine.loadLandscape(landscape);
+    engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
+    engine.setWeatherTimeline(wf::loadWeatherTimelineFromPath(fixturePath("weather_gridded.manifest"), spec));
     engine.initializeFromIgnitions({
         wf::Ignition{findFirstBurnableCellCenter(landscape), 0.45f * spec.cell_size_m, 0.0}
     });

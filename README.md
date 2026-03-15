@@ -15,6 +15,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - Windows CI for configure/build/test
 - a checked-in Scott/Burgan source table with provenance notes and runtime/catalog consistency tests
 - a bounded load-time ingest path for aligned Arc ASCII landscape layers and scalar weather CSV timelines
+- gridded weather ingest for preprocessed Arc ASCII keyframes via a repo-owned weather manifest
 - checked-in ingest fixtures plus a dedicated ingest smoke executable/script
 - a versioned JSON-line messaging protocol over TCP
 - an authoritative bridge runtime plus a reference CLI client
@@ -71,7 +72,7 @@ Phase 2 adds a reproducible ingest contract built around manifest-driven Arc ASC
 - contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - checked-in sample fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
 
-The ingest layer is load-time only. It normalizes preprocessed rasters into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. Raw GeoTIFF parsing, reprojection, and gridded operational weather products remain later-phase work.
+The ingest layer is load-time only. It normalizes preprocessed rasters into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. Weather input can now arrive either as the original scalar CSV or as a gridded Arc ASCII weather manifest. Raw GeoTIFF parsing, reprojection, and operational weather-product download tooling still remain later-phase work.
 
 ## Messaging Bridge
 

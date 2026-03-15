@@ -17,6 +17,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - runtime suppression overlays
 - transport-agnostic core engine seams
 - load-time landscape/weather ingest for preprocessed inputs
+- gridded Arc ASCII weather-keyframe ingest through a repo-owned weather manifest
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
@@ -39,6 +40,7 @@ Accuracy was upgraded where it still fits realtime interaction on consumer hardw
 This is materially better than the old heuristic, but it is still an operational hybrid:
 - the runtime now uses a checked-in Scott/Burgan source table plus provenance notes; see `data/fuel/scott_burgan_40_verified.csv` and `docs/fuel_catalog_provenance.md`
 - the runtime now also has a bounded ingest contract for preprocessed landscapes and weather; see `include/wf/ingest.hpp`, `src/ingest.cpp`, and `docs/landscape_weather_ingest.md`
+- weather ingest now supports both scalar CSV timelines and gridded Arc ASCII weather manifests through the same normalized `WeatherTimeline` seam
 - the repo now has a real bidirectional protocol and bridge runtime; see `include/wf/protocol.hpp`, `src/protocol.cpp`, `include/wf/bridge.hpp`, `src/bridge.cpp`, and `docs/messaging_protocol.md`
 - the repo now has a thin Unreal client that consumes the existing bridge contract rather than creating a second simulation authority; see `ue_client/` and `docs/unreal_client.md`
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
@@ -104,6 +106,7 @@ Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
   - `acreage_stress`: about `33926.14 ms`, digest `ad681fb4ebd0e7fb`
 - the active-moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
 - `small_smoke` and `interactive_medium` stayed in the prior wall-clock band, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed follow-up item for later performance work
+- ingest smoke now validates both the original scalar weather CSV fixture and the new gridded weather manifest fixture
 
 ## File map
 - `CMakeLists.txt`
