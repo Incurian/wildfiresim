@@ -27,6 +27,7 @@ constexpr float kMpsToFtMin = 196.85039f;
 constexpr float kKJKgToBtuLb = 0.42992261f;
 constexpr float kMpsToKmH = 3.6f;
 constexpr float kPi = 3.14159265359f;
+constexpr int kMoistureHaloTiles = 1;
 
 struct Node {
     float dist = 0.0f;
@@ -83,7 +84,9 @@ float interpolateWindAdjustment(const FuelModel& fuel, float canopy_cover) {
     return fuel.wind_adjustment_open * (1.0f - shelter) + fuel.wind_adjustment_sheltered * shelter;
 }
 
-float terrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope) {
+} // namespace
+
+float computeTerrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope) {
     if (!config.enable_terrain_wind_correction || config.terrain_wind_effect_scale <= 0.0f) {
         return 1.0f;
     }
@@ -101,6 +104,8 @@ float terrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_s
     const float factor = 1.0f + relief * alignment * config.terrain_wind_effect_scale;
     return std::clamp(factor, 0.70f, 1.35f);
 }
+
+namespace {
 
 float estimateCuringFraction(bool dynamic_herbaceous, float live_herb_moisture) {
     if (!dynamic_herbaceous) {
@@ -186,11 +191,13 @@ void WildfireEngine::ensureDynamicAllocated() {
     dynamic_.barrier_decay_lambda_ps = Grid2D<float>(s.width, s.height, s.cell_size_m, 0.0f, s.origin_m);
     dynamic_.cell_state = Grid2D<std::uint8_t>(s.width, s.height, s.cell_size_m, static_cast<std::uint8_t>(CellState::Unburned), s.origin_m);
     initializeMoistureFields(moisture_, s);
+    moisture_last_update_time_s_ = Grid2D<double>(s.width, s.height, s.cell_size_m, sim_time_s_, s.origin_m);
     active_tiles_.clear();
 }
 
 void WildfireEngine::initializeEmpty() {
     ensureDynamicAllocated();
+    sim_time_s_ = 0.0;
     dynamic_.phi.fill(kHugePhi);
     dynamic_.arrival_time_s.fill(kInfinityTime);
     dynamic_.burn_fraction.fill(0.0f);
@@ -203,10 +210,9 @@ void WildfireEngine::initializeEmpty() {
     dynamic_.barrier_decay_lambda_ps.fill(0.0f);
     dynamic_.cell_state.fill(static_cast<std::uint8_t>(CellState::Unburned));
     initializeMoistureFields(moisture_, spec());
+    resetMoistureTracking(0.0);
     active_tiles_.clear();
-    sim_time_s_ = 0.0;
     next_publish_time_s_ = 0.0;
-    next_moisture_update_time_s_ = 0.0;
     next_phi_reinit_time_s_ = 0.0;
     next_spotting_time_s_ = 0.0;
     recently_applied_commands_.clear();
@@ -228,6 +234,7 @@ void WildfireEngine::initializeFromPerimeter(const Perimeter& perimeter, double 
     }
 
     sim_time_s_ = sim_time_s;
+    resetMoistureTracking(sim_time_s_);
     const auto s = spec();
     for (std::size_t y = 0; y < s.height; ++y) {
         for (std::size_t x = 0; x < s.width; ++x) {
@@ -502,11 +509,106 @@ void WildfireEngine::decayOverlays(double dt_s) {
     }
 }
 
+void WildfireEngine::resetMoistureTracking(double time_s) {
+    const auto s = spec();
+    if (moisture_last_update_time_s_.empty()) {
+        moisture_last_update_time_s_ = Grid2D<double>(s.width, s.height, s.cell_size_m, time_s, s.origin_m);
+    } else {
+        requireSameGeometry(moisture_last_update_time_s_, s, "engine.moisture_last_update_time_s");
+        moisture_last_update_time_s_.fill(time_s);
+    }
+    next_moisture_update_time_s_ = time_s;
+}
+
+std::vector<std::size_t> WildfireEngine::buildMoistureUpdateIndices() const {
+    if (active_tiles_.empty()) {
+        return {};
+    }
+
+    const auto s = spec();
+    const int tiles_x = static_cast<int>((s.width + config_.tile_cells - 1) / config_.tile_cells);
+    const int tiles_y = static_cast<int>((s.height + config_.tile_cells - 1) / config_.tile_cells);
+
+    std::vector<std::size_t> indices;
+    indices.reserve(active_tiles_.size() * config_.tile_cells * config_.tile_cells);
+
+    for (const auto& tile : active_tiles_) {
+        const int min_ty = std::max(0, tile.y - kMoistureHaloTiles);
+        const int max_ty = std::min(tiles_y - 1, tile.y + kMoistureHaloTiles);
+        const int min_tx = std::max(0, tile.x - kMoistureHaloTiles);
+        const int max_tx = std::min(tiles_x - 1, tile.x + kMoistureHaloTiles);
+
+        for (int ty = min_ty; ty <= max_ty; ++ty) {
+            for (int tx = min_tx; tx <= max_tx; ++tx) {
+                const std::size_t x0 = static_cast<std::size_t>(tx) * config_.tile_cells;
+                const std::size_t y0 = static_cast<std::size_t>(ty) * config_.tile_cells;
+                const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
+                const std::size_t y1 = std::min(s.height, y0 + config_.tile_cells);
+
+                for (std::size_t y = y0; y < y1; ++y) {
+                    for (std::size_t x = x0; x < x1; ++x) {
+                        const auto idx = dynamic_.phi.index(x, y);
+                        if (landscape_.burnable_mask[idx] != 0U) {
+                            indices.push_back(idx);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    std::sort(indices.begin(), indices.end());
+    indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+    return indices;
+}
+
+void WildfireEngine::catchUpMoistureTo(double target_time_s, const std::vector<std::size_t>& indices) {
+    if (indices.empty()) {
+        catchUpMoistureFields(
+            moisture_,
+            moisture_last_update_time_s_,
+            weather_timeline_,
+            target_time_s,
+            config_.moisture_update_interval_s);
+        return;
+    }
+
+    catchUpMoistureFields(
+        moisture_,
+        moisture_last_update_time_s_,
+        weather_timeline_,
+        target_time_s,
+        config_.moisture_update_interval_s,
+        indices);
+}
+
 void WildfireEngine::updateMoistureIfDue(double dt_s) {
-    if (sim_time_s_ + dt_s + 1.0e-9 >= next_moisture_update_time_s_) {
-        const double delta = next_moisture_update_time_s_ <= sim_time_s_ ? dt_s : next_moisture_update_time_s_ - sim_time_s_;
-        updateMoistureFields(moisture_, weather_timeline_, sim_time_s_, delta);
-        next_moisture_update_time_s_ = sim_time_s_ + config_.moisture_update_interval_s;
+    if (moisture_.dead_1h.empty()) {
+        return;
+    }
+
+    const double interval_s = std::max(config_.moisture_update_interval_s, 1.0e-6);
+    const double step_end_time_s = sim_time_s_ + dt_s;
+
+    if (next_moisture_update_time_s_ <= sim_time_s_ + 1.0e-9) {
+        const auto indices = buildMoistureUpdateIndices();
+        catchUpMoistureTo(step_end_time_s, indices);
+        next_moisture_update_time_s_ = sim_time_s_ + interval_s;
+        while (next_moisture_update_time_s_ <= step_end_time_s + 1.0e-9) {
+            catchUpMoistureTo(next_moisture_update_time_s_, indices);
+            next_moisture_update_time_s_ += interval_s;
+        }
+        return;
+    }
+
+    if (step_end_time_s + 1.0e-9 < next_moisture_update_time_s_) {
+        return;
+    }
+
+    const auto indices = buildMoistureUpdateIndices();
+    while (next_moisture_update_time_s_ <= step_end_time_s + 1.0e-9) {
+        catchUpMoistureTo(next_moisture_update_time_s_, indices);
+        next_moisture_update_time_s_ += interval_s;
     }
 }
 
@@ -607,7 +709,7 @@ WildfireEngine::SpreadResult WildfireEngine::computeSpread(std::size_t x, std::s
     const Vec2f topo_slope{landscape_.slope_x[idx], landscape_.slope_y[idx]};
     const float canopy_cover = std::clamp(landscape_.canopy_cover[idx], 0.0f, 1.0f);
     const float wind_adj = std::clamp(interpolateWindAdjustment(fuel, canopy_cover), 0.05f, 1.0f);
-    const float terrain_wind_factor = terrainWindFactor(config_, weather.wind_mps, topo_slope);
+    const float terrain_wind_factor = computeTerrainWindFactor(config_, weather.wind_mps, topo_slope);
     const Vec2f midflame_wind = weather.wind_mps * (wind_adj * terrain_wind_factor);
     const float wind_speed_mps = midflame_wind.length();
     const Vec2f wind_dir = normalize(midflame_wind, normal);

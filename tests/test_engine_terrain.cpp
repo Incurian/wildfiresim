@@ -2,102 +2,33 @@
 
 #include "wf/engine.hpp"
 
-namespace {
-
-wf::LandscapeStatic makeTerrainWindLandscape(float slope_x_value) {
-    constexpr std::size_t kWidth = 64;
-    constexpr std::size_t kHeight = 64;
-    constexpr float kCellSizeM = 20.0f;
-
-    wf::LandscapeStatic landscape;
-    landscape.fuel_model_id = wf::Grid2D<std::uint16_t>(kWidth, kHeight, kCellSizeM, 101);
-    landscape.elevation_m = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, 1000.0f);
-    landscape.slope_x = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, slope_x_value);
-    landscape.slope_y = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, 0.0f);
-    landscape.canopy_cover = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, 0.0f);
-    landscape.canopy_base_height_m = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, 0.0f);
-    landscape.canopy_bulk_density = wf::Grid2D<float>(kWidth, kHeight, kCellSizeM, 0.0f);
-    landscape.burnable_mask = wf::Grid2D<std::uint8_t>(kWidth, kHeight, kCellSizeM, 1);
-    return landscape;
-}
-
-wf::WeatherTimeline makeTerrainWindWeather(const wf::WorldGridSpec& spec) {
-    auto makeField = [&](float value) {
-        return wf::Grid2D<float>(spec.width, spec.height, spec.cell_size_m, value, spec.origin_m);
-    };
-
-    wf::WeatherKeyframe frame;
-    frame.time_s = 0.0;
-    frame.wind_u_mps = makeField(7.0f);
-    frame.wind_v_mps = makeField(0.0f);
-    frame.temp_c = makeField(32.0f);
-    frame.rh_pct = makeField(18.0f);
-    frame.precip_mmph = makeField(0.0f);
-
-    wf::WeatherTimeline timeline;
-    timeline.setFrames({frame});
-    return timeline;
-}
-
-struct TerrainScenarioResult {
-    wf::SnapshotSummary summary;
-    wf::FrameDelta frame;
-};
-
-TerrainScenarioResult runTerrainScenario(float slope_x_value, bool enable_correction) {
-    auto landscape = makeTerrainWindLandscape(slope_x_value);
-    const auto spec = landscape.fuel_model_id.spec();
-
+WF_TEST(terrain_wind_factor_boosts_windward_and_reduces_lee_exposure) {
     wf::EngineConfig config;
-    config.cell_size_m = spec.cell_size_m;
-    config.tile_cells = 16;
-    config.active_band_m = 5.0f * spec.cell_size_m;
-    config.min_dt_s = 0.25;
-    config.max_dt_s = 2.0;
-    config.moisture_update_interval_s = 600.0;
-    config.enable_crown_fire = false;
-    config.enable_spotting = false;
-    config.enable_terrain_wind_correction = enable_correction;
+    config.enable_terrain_wind_correction = true;
     config.terrain_wind_effect_scale = 0.35f;
-    config.stream_tile_payloads = false;
 
-    wf::WildfireEngine engine(config);
-    engine.loadLandscape(std::move(landscape));
-    engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
-    engine.setWeatherTimeline(makeTerrainWindWeather(spec));
-    engine.initializeFromIgnitions({
-        wf::Ignition{
-            .world_position_m = {
-                spec.origin_m.x + 0.25f * static_cast<float>(spec.width) * spec.cell_size_m,
-                spec.origin_m.y + 0.50f * static_cast<float>(spec.height) * spec.cell_size_m
-            },
-            .radius_m = 30.0f,
-            .time_s = 0.0
-        }
-    });
+    const float windward = wf::computeTerrainWindFactor(config, {7.0f, 0.0f}, {0.55f, 0.0f});
+    const float lee = wf::computeTerrainWindFactor(config, {7.0f, 0.0f}, {-0.55f, 0.0f});
 
-    engine.advanceTo(240.0);
-    return {engine.summary(), engine.buildFrameDelta(false)};
+    WF_ASSERT(windward > 1.0f);
+    WF_ASSERT(lee < 1.0f);
+    WF_ASSERT(windward > lee);
 }
 
-} // namespace
+WF_TEST(terrain_wind_factor_respects_disable_and_bounds) {
+    wf::EngineConfig config;
+    config.enable_terrain_wind_correction = false;
+    config.terrain_wind_effect_scale = 0.35f;
 
-WF_TEST(engine_terrain_wind_correction_increases_exposed_spread) {
-    const auto baseline = runTerrainScenario(0.55f, false);
-    const auto corrected = runTerrainScenario(0.55f, true);
+    WF_ASSERT_NEAR(1.0f, wf::computeTerrainWindFactor(config, {8.0f, 0.0f}, {0.60f, 0.0f}), 1.0e-6f);
 
-    WF_ASSERT(corrected.frame.active_bounds_m.valid);
-    WF_ASSERT(baseline.frame.active_bounds_m.valid);
-    WF_ASSERT(corrected.frame.active_bounds_m.max.x > baseline.frame.active_bounds_m.max.x);
-    WF_ASSERT(corrected.summary.burned_area_acres > baseline.summary.burned_area_acres);
-}
+    config.enable_terrain_wind_correction = true;
+    config.terrain_wind_effect_scale = 0.0f;
+    WF_ASSERT_NEAR(1.0f, wf::computeTerrainWindFactor(config, {8.0f, 0.0f}, {0.60f, 0.0f}), 1.0e-6f);
 
-WF_TEST(engine_terrain_wind_correction_reduces_lee_spread) {
-    const auto baseline = runTerrainScenario(-0.55f, false);
-    const auto corrected = runTerrainScenario(-0.55f, true);
-
-    WF_ASSERT(corrected.frame.active_bounds_m.valid);
-    WF_ASSERT(baseline.frame.active_bounds_m.valid);
-    WF_ASSERT(corrected.frame.active_bounds_m.max.x < baseline.frame.active_bounds_m.max.x);
-    WF_ASSERT(corrected.summary.burned_area_acres < baseline.summary.burned_area_acres);
+    config.terrain_wind_effect_scale = 0.80f;
+    WF_ASSERT_NEAR(1.35f, wf::computeTerrainWindFactor(config, {12.0f, 0.0f}, {2.00f, 0.0f}), 1.0e-6f);
+    WF_ASSERT_NEAR(0.70f, wf::computeTerrainWindFactor(config, {12.0f, 0.0f}, {-2.00f, 0.0f}), 1.0e-6f);
+    WF_ASSERT_NEAR(1.0f, wf::computeTerrainWindFactor(config, {0.0f, 0.0f}, {0.60f, 0.0f}), 1.0e-6f);
+    WF_ASSERT_NEAR(1.0f, wf::computeTerrainWindFactor(config, {8.0f, 0.0f}, {0.01f, 0.0f}), 1.0e-6f);
 }

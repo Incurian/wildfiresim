@@ -20,6 +20,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - an authoritative bridge runtime plus a reference CLI client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
+- active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
 - the original `wildfire_demo` smoke surface
 
 The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The next major systems step is Phase 5: calibration and bounded fidelity upgrades.
@@ -114,15 +115,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the first Phase 5 terrain-wind slice:
+Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.33 s`, digest `700cad20b5fb37c4`
-- `interactive_medium`: about `12.97 s`, digest `d651a8c404d14c8d`
-- `acreage_stress`: about `31.76 s`, digest `b84a1b5a219f1bac`
+- `small_smoke`: about `1.33 s`, digest `644a9a0066515208`
+- `interactive_medium`: about `13.05 s`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33.93 s`, digest `ad681fb4ebd0e7fb`
 
-The Phase 5 terrain correction changes simulation behavior, so the benchmark digests moved as expected while wall-clock stayed in the same general band as the previous baseline. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+The active-moisture slice changes moisture scheduling and state catch-up behavior, so digest changes are expected. Small and medium scenarios stayed in the prior wall-clock band, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed follow-up item rather than a claimed optimization win. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

@@ -2,6 +2,8 @@
 
 #include "wf/grid.hpp"
 
+#include <cstddef>
+#include <span>
 #include <vector>
 
 namespace wf {
@@ -43,5 +45,24 @@ struct FuelMoistureFields {
 
 void initializeMoistureFields(FuelMoistureFields& fields, const WorldGridSpec& spec);
 void updateMoistureFields(FuelMoistureFields& fields, const WeatherTimeline& weather, double time_s, double dt_s);
+void updateMoistureFieldsSubset(
+    FuelMoistureFields& fields,
+    const WeatherTimeline& weather,
+    double time_s,
+    double dt_s,
+    std::span<const std::size_t> indices);
+void catchUpMoistureFields(
+    FuelMoistureFields& fields,
+    Grid2D<double>& last_update_time_s,
+    const WeatherTimeline& weather,
+    double target_time_s,
+    double max_step_s);
+void catchUpMoistureFields(
+    FuelMoistureFields& fields,
+    Grid2D<double>& last_update_time_s,
+    const WeatherTimeline& weather,
+    double target_time_s,
+    double max_step_s,
+    std::span<const std::size_t> indices);
 
 } // namespace wf

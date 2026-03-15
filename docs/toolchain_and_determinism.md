@@ -139,4 +139,22 @@ Interpretation:
 - wall-clock stayed close to the prior baseline, which is the required outcome for a bounded realtime-focused fidelity upgrade
 - the Unreal smoke remained green after the model change, confirming that the authoritative bridge and thin client stayed compatible with the updated spread kernel
 
+Phase 5 active moisture snapshot, observed locally on March 15, 2026 after landing active-tile-aware moisture updates with per-cell catch-up:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\protocol_smoke.ps1 -Configuration Debug`: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+- `scripts\build_unreal_client.ps1 -ClientConfiguration Development`: `WildfireUEClientEditor` build succeeded
+- `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11347`, `burned_cells=2857`, `burned_area_acres=1403.95`, `queued_commands=107`
+- `small_smoke`: about `1334.37 ms`, digest `644a9a0066515208`
+- `interactive_medium`: about `13051.48 ms`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33926.14 ms`, digest `ad681fb4ebd0e7fb`
+
+Interpretation:
+
+- the moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
+- `small_smoke` and `interactive_medium` remained in the same general wall-clock band as the terrain-slice baseline
+- `acreage_stress` moved higher in this Debug snapshot, so the slice should be treated as a correctness-and-locality improvement with a reviewed large-scenario performance residual rather than as a measured large-domain speedup
+- the protocol and Unreal smoke paths remained green after the engine scheduling change, confirming that the authoritative bridge and thin UE client stayed compatible with the updated runtime
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

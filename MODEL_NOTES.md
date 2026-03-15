@@ -18,6 +18,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - wetting/drying equilibrium relaxation
 - rain as a saturating wetting pulse
 - dynamic herbaceous curing into the dead pool
+- active-tile-aware cadence updates with per-cell catch-up and a full-grid fallback when no active region exists
 
 ### Crown linkage
 - Van Wagner-style crown initiation threshold
@@ -82,7 +83,6 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 1. calibrate spotting distance/rate distributions against observed case studies
 2. add historical-perimeter regression fixtures and case-study validation
-3. make moisture updating active-tile aware for very large domains
-4. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
-5. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+3. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
+4. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
 

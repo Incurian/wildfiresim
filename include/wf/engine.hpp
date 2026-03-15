@@ -67,6 +67,8 @@ struct EngineConfig {
     std::size_t spotting_max_events_per_step = 64;
 };
 
+[[nodiscard]] float computeTerrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope);
+
 class WildfireEngine {
 public:
     explicit WildfireEngine(EngineConfig config = {});
@@ -116,6 +118,9 @@ private:
     void paintWater(const HoseLineCommand& cmd);
 
     void decayOverlays(double dt_s);
+    void resetMoistureTracking(double time_s);
+    [[nodiscard]] std::vector<std::size_t> buildMoistureUpdateIndices() const;
+    void catchUpMoistureTo(double target_time_s, const std::vector<std::size_t>& indices);
     void updateMoistureIfDue(double dt_s);
 
     [[nodiscard]] double computeStableDt() const;
@@ -137,6 +142,7 @@ private:
     LandscapeStatic landscape_{};
     DynamicFields dynamic_{};
     FuelMoistureFields moisture_{};
+    Grid2D<double> moisture_last_update_time_s_{};
 
     std::vector<TileCoord> active_tiles_{};
     std::deque<Command> command_queue_{};

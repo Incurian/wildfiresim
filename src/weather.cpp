@@ -54,6 +54,73 @@ float applyRainWettings(float current, float rain_mm, float strength, float satu
     return current + gain;
 }
 
+void updateMoistureCell(
+    FuelMoistureFields& fields,
+    const WeatherTimeline& weather,
+    std::size_t idx,
+    double time_s,
+    double dt_s) {
+    const float dt_h = static_cast<float>(dt_s / 3600.0);
+    const auto sample = weather.sample(idx, time_s);
+    const float wet_emc = 0.01f * std::clamp(equilibriumMoisturePercentWetting(sample.temp_c, sample.rh_pct), 1.0f, 60.0f);
+    const float dry_emc = 0.01f * std::clamp(equilibriumMoisturePercentDrying(sample.temp_c, sample.rh_pct), 1.0f, 60.0f);
+    const float rain_mm = std::max(0.0f, sample.precip_mmph) * dt_h;
+
+    auto relax_component = [&](float current, float tau_h, float rain_strength, float saturation) {
+        const float target = current < wet_emc ? wet_emc : dry_emc;
+        float next = relaxTimeLag(current, target, tau_h, dt_h);
+        next = applyRainWettings(next, rain_mm, rain_strength, saturation);
+        return next;
+    };
+
+    fields.dead_1h[idx] = std::clamp(relax_component(fields.dead_1h[idx], 1.0f, 1.15f, 2.50f), 0.01f, 2.50f);
+    fields.dead_10h[idx] = std::clamp(relax_component(fields.dead_10h[idx], 10.0f, 0.40f, 2.00f), 0.02f, 2.00f);
+    fields.dead_100h[idx] = std::clamp(relax_component(fields.dead_100h[idx], 100.0f, 0.12f, 1.60f), 0.03f, 1.60f);
+
+    const float drought = std::clamp((0.12f - fields.dead_10h[idx]) / 0.10f, 0.0f, 1.0f);
+    const float live_herb_target = std::clamp(1.20f - 0.85f * drought + 0.10f * (sample.rh_pct / 100.0f), 0.30f, 1.40f);
+    const float live_woody_target = std::clamp(1.30f - 0.45f * drought + 0.08f * (sample.rh_pct / 100.0f), 0.55f, 1.60f);
+
+    fields.live_herb[idx] = std::clamp(relax_component(fields.live_herb[idx], 96.0f, 0.08f, 2.50f), 0.25f, 2.50f);
+    fields.live_woody[idx] = std::clamp(relax_component(fields.live_woody[idx], 240.0f, 0.04f, 2.80f), 0.45f, 2.80f);
+
+    fields.live_herb[idx] = relaxTimeLag(fields.live_herb[idx], live_herb_target, 96.0f, dt_h);
+    fields.live_woody[idx] = relaxTimeLag(fields.live_woody[idx], live_woody_target, 240.0f, dt_h);
+}
+
+template <typename IndexRange>
+void updateMoistureRange(
+    FuelMoistureFields& fields,
+    const WeatherTimeline& weather,
+    double time_s,
+    double dt_s,
+    const IndexRange& indices) {
+    for (const auto idx : indices) {
+        updateMoistureCell(fields, weather, static_cast<std::size_t>(idx), time_s, dt_s);
+    }
+}
+
+void catchUpMoistureCell(
+    FuelMoistureFields& fields,
+    Grid2D<double>& last_update_time_s,
+    const WeatherTimeline& weather,
+    std::size_t idx,
+    double target_time_s,
+    double max_step_s) {
+    double t = last_update_time_s[idx];
+    if (target_time_s <= t + 1.0e-9) {
+        return;
+    }
+
+    const double step_limit_s = std::max(max_step_s, 1.0e-6);
+    while (t + 1.0e-9 < target_time_s) {
+        const double step_s = std::min(step_limit_s, target_time_s - t);
+        updateMoistureCell(fields, weather, idx, t, step_s);
+        t += step_s;
+    }
+    last_update_time_s[idx] = target_time_s;
+}
+
 } // namespace
 
 void WeatherTimeline::setFrames(std::vector<WeatherKeyframe> frames) {
@@ -131,36 +198,54 @@ void updateMoistureFields(
         return;
     }
 
-    const float dt_h = static_cast<float>(dt_s / 3600.0);
 #ifdef WF_HAS_OPENMP
 #pragma omp parallel for schedule(static)
 #endif
     for (long long idx = 0; idx < static_cast<long long>(fields.dead_1h.size()); ++idx) {
-        const auto sample = weather.sample(idx, time_s);
-        const float wet_emc = 0.01f * std::clamp(equilibriumMoisturePercentWetting(sample.temp_c, sample.rh_pct), 1.0f, 60.0f);
-        const float dry_emc = 0.01f * std::clamp(equilibriumMoisturePercentDrying(sample.temp_c, sample.rh_pct), 1.0f, 60.0f);
-        const float rain_mm = std::max(0.0f, sample.precip_mmph) * dt_h;
+        updateMoistureCell(fields, weather, static_cast<std::size_t>(idx), time_s, dt_s);
+    }
+}
 
-        auto relax_component = [&](float current, float tau_h, float rain_strength, float saturation) {
-            const float target = current < wet_emc ? wet_emc : dry_emc;
-            float next = relaxTimeLag(current, target, tau_h, dt_h);
-            next = applyRainWettings(next, rain_mm, rain_strength, saturation);
-            return next;
-        };
+void updateMoistureFieldsSubset(
+    FuelMoistureFields& fields,
+    const WeatherTimeline& weather,
+    double time_s,
+    double dt_s,
+    std::span<const std::size_t> indices) {
+    if (fields.dead_1h.empty() || indices.empty()) {
+        return;
+    }
+    updateMoistureRange(fields, weather, time_s, dt_s, indices);
+}
 
-        fields.dead_1h[idx] = std::clamp(relax_component(fields.dead_1h[idx], 1.0f, 1.15f, 2.50f), 0.01f, 2.50f);
-        fields.dead_10h[idx] = std::clamp(relax_component(fields.dead_10h[idx], 10.0f, 0.40f, 2.00f), 0.02f, 2.00f);
-        fields.dead_100h[idx] = std::clamp(relax_component(fields.dead_100h[idx], 100.0f, 0.12f, 1.60f), 0.03f, 1.60f);
+void catchUpMoistureFields(
+    FuelMoistureFields& fields,
+    Grid2D<double>& last_update_time_s,
+    const WeatherTimeline& weather,
+    double target_time_s,
+    double max_step_s) {
+    if (fields.dead_1h.empty()) {
+        return;
+    }
+    requireSameGeometry(last_update_time_s, fields.dead_1h.spec(), "moisture.last_update_time_s");
+    for (std::size_t idx = 0; idx < fields.dead_1h.size(); ++idx) {
+        catchUpMoistureCell(fields, last_update_time_s, weather, idx, target_time_s, max_step_s);
+    }
+}
 
-        const float drought = std::clamp((0.12f - fields.dead_10h[idx]) / 0.10f, 0.0f, 1.0f);
-        const float live_herb_target = std::clamp(1.20f - 0.85f * drought + 0.10f * (sample.rh_pct / 100.0f), 0.30f, 1.40f);
-        const float live_woody_target = std::clamp(1.30f - 0.45f * drought + 0.08f * (sample.rh_pct / 100.0f), 0.55f, 1.60f);
-
-        fields.live_herb[idx] = std::clamp(relax_component(fields.live_herb[idx], 96.0f, 0.08f, 2.50f), 0.25f, 2.50f);
-        fields.live_woody[idx] = std::clamp(relax_component(fields.live_woody[idx], 240.0f, 0.04f, 2.80f), 0.45f, 2.80f);
-
-        fields.live_herb[idx] = relaxTimeLag(fields.live_herb[idx], live_herb_target, 96.0f, dt_h);
-        fields.live_woody[idx] = relaxTimeLag(fields.live_woody[idx], live_woody_target, 240.0f, dt_h);
+void catchUpMoistureFields(
+    FuelMoistureFields& fields,
+    Grid2D<double>& last_update_time_s,
+    const WeatherTimeline& weather,
+    double target_time_s,
+    double max_step_s,
+    std::span<const std::size_t> indices) {
+    if (fields.dead_1h.empty() || indices.empty()) {
+        return;
+    }
+    requireSameGeometry(last_update_time_s, fields.dead_1h.spec(), "moisture.last_update_time_s");
+    for (const auto idx : indices) {
+        catchUpMoistureCell(fields, last_update_time_s, weather, idx, target_time_s, max_step_s);
     }
 }
 

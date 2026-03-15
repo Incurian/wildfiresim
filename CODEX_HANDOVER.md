@@ -20,10 +20,12 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
+- active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
 - dead/live fuel moisture fields with timelag relaxation and rain wetting
+- active-tile-aware moisture maintenance for localized fire activity
 - dynamic herbaceous curing into the dead pool
 - canopy-aware wind adjustment
 - terrain-aware wind exposure / lee-shelter correction
@@ -41,7 +43,7 @@ This is materially better than the old heuristic, but it is still an operational
 - the repo now has a thin Unreal client that consumes the existing bridge contract rather than creating a second simulation authority; see `ue_client/` and `docs/unreal_client.md`
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
-- moisture is still a fast timelag model, not a full Nelson-style moisture solver
+- moisture is still a fast timelag model, not a full Nelson-style moisture solver, even though runtime updates are now localized around the active region with per-cell catch-up
 - ingest is load-time only and intentionally limited to aligned Arc ASCII rasters plus scalar weather CSV, not raw GeoTIFF/reprojection tooling
 - the validated Unreal surface is the editor target plus the headless smoke loop; packaged game-target validation remains deferred
 - there is no coupled atmosphere/plume model
@@ -49,11 +51,10 @@ This is materially better than the old heuristic, but it is still an operational
 
 ## Recommended next work, in order
 
-1. Make moisture updating more active-tile aware for very large domains if benchmarks justify it.
-2. Calibrate spotting rate and distance distributions against historical incidents.
-3. Add historical-perimeter regression fixtures and case-study validation.
-4. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
-5. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
+1. Calibrate spotting rate and distance distributions against historical incidents.
+2. Add historical-perimeter regression fixtures and case-study validation.
+3. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
+4. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 
 ## Build
 
@@ -75,7 +76,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the first Phase 5 terrain-wind slice:
+Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -92,16 +93,17 @@ Observed locally on March 15, 2026 after the first Phase 5 terrain-wind slice:
   - `INGEST_SMOKE ... sim_time_s=120 ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=3761b7090ced4dcf`
 - smoke demo summary at `720 s`:
   - active tiles: `21`
-  - burning cells: `12,328`
-  - burned cells: `2,905`
-  - burned area: about `1505.66 acres`
-  - active fireline length: about `36,340 m`
-  - queued commands: `105`
+  - burning cells: `11,347`
+  - burned cells: `2,857`
+  - burned area: about `1403.95 acres`
+  - active fireline length: about `34,640 m`
+  - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1327.17 ms`, digest `700cad20b5fb37c4`
-  - `interactive_medium`: about `12969.56 ms`, digest `d651a8c404d14c8d`
-  - `acreage_stress`: about `31757.15 ms`, digest `b84a1b5a219f1bac`
-- the terrain-wind slice intentionally changes simulation behavior, so digest changes are expected while wall-clock should stay in the same general band as the previous baseline
+  - `small_smoke`: about `1334.37 ms`, digest `644a9a0066515208`
+  - `interactive_medium`: about `13051.48 ms`, digest `f9c0b736526503b2`
+  - `acreage_stress`: about `33926.14 ms`, digest `ad681fb4ebd0e7fb`
+- the active-moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
+- `small_smoke` and `interactive_medium` stayed in the prior wall-clock band, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed follow-up item for later performance work
 
 ## File map
 - `CMakeLists.txt`
