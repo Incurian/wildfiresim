@@ -168,6 +168,10 @@ private:
     void paintWater(const HoseLineCommand& cmd);
 
     void decayOverlays(double dt_s);
+    void markActiveTilesDirtyForCellBounds(int min_x, int min_y, int max_x, int max_y);
+    [[nodiscard]] int activeTileRebuildHalo() const;
+    [[nodiscard]] bool tileShouldBeActive(const TileCoord& tile) const;
+    [[nodiscard]] std::vector<TileCoord> buildActiveTileCandidates() const;
     void resetMoistureTracking(double time_s);
     [[nodiscard]] std::vector<std::size_t> buildMoistureUpdateIndices() const;
     void catchUpMoistureTo(double target_time_s, const std::vector<std::size_t>& indices);
@@ -195,6 +199,7 @@ private:
     Grid2D<double> moisture_last_update_time_s_{};
 
     std::vector<TileCoord> active_tiles_{};
+    std::vector<TileCoord> pending_active_tile_hints_{};
     std::deque<Command> command_queue_{};
     std::vector<AppliedCommandInfo> recently_applied_commands_{};
     std::shared_ptr<IRealtimeSink> realtime_sink_{};
@@ -205,6 +210,7 @@ private:
     double next_phi_reinit_time_s_ = 0.0;
     double next_spotting_time_s_ = 0.0;
     std::uint64_t next_command_sequence_ = 1;
+    bool force_full_active_tile_rebuild_ = true;
 };
 
 } // namespace wf

@@ -48,7 +48,7 @@ The repository currently contains:
 
 Known current gaps:
 
-- the repo now has a bounded ingest path for preprocessed Arc ASCII rasters and scalar weather CSV, but it still lacks raw GeoTIFF/LANDFIRE automation, reprojection, and gridded weather ingest
+- the repo now has a bounded ingest path for preprocessed Arc ASCII rasters plus scalar or gridded weather manifests, but it still lacks raw GeoTIFF/LANDFIRE automation and reprojection
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
 
@@ -299,6 +299,7 @@ For continuity on the current effort, start from:
 - Completed Phase 5 gridded weather ingest slice: [docs/2026-03-15_phase5_gridded_weather_ingest_plan.md](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
 - Completed Phase 6 performance slice: [docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
 - Completed Phase 6 spotting slice: [docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
+- Completed Phase 6 active-tile rebuild slice: [docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -317,11 +318,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, and the second Phase 6 spotting scaffold slice is also complete locally. The next immediate task is to choose and plan the next bounded validation, calibration, or performance slice.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, and the third Phase 6 active-tile rebuild slice is now complete locally. The next planned slice is lazy overlay decay.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 spotting calibration scaffold complete
+### 2026-03-15 - phase 6 incremental active-tile rebuild complete
 
 - Branch: `master`
 - Active user instruction:
@@ -333,10 +334,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `05ee31f` (`Optimize moisture update tile bookkeeping`)
+  - `aabf15b` (`Add spotting calibration scaffold`)
 - Completed slice:
-  - Phase 6 spotting-calibration scaffold that extracts spotting heuristics into explicit config-driven helper functions with deterministic direct tests
+  - Phase 6 incremental active-tile rebuild that replaces the whole-grid active-set sweep with bounded candidate scanning plus explicit ignition hints
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md`](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
   - [`docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md`](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
   - [`docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md`](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
   - [`MODEL_NOTES.md`](MODEL_NOTES.md)
@@ -355,20 +357,26 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the third bounded Phase 5 gridded weather ingest slice with a weather manifest format, raster-keyframe loading, checked-in fixtures, and an ingest smoke path that accepts either scalar CSV or weather manifest input
   - completed the first Phase 6 performance follow-up slice with tile-level deduplication in the active-moisture selector and stable benchmark digests
   - completed the second Phase 6 scaffold slice with explicit spotting calibration surfaces and deterministic spotting-helper coverage
+  - completed the third Phase 6 performance slice with bounded active-tile rebuilds seeded from prior active tiles and explicit ignition hints, plus delayed remote-ignition regression coverage
 - Current status:
-  - the spotting-calibration scaffold slice is complete locally and validated
-  - benchmark digests stayed identical to the pre-scaffold baseline, so the refactor preserved the current default spotting behavior
-  - the next immediate task is to choose and plan the next bounded validation, calibration, or performance slice
+  - the incremental active-tile rebuild slice is implemented and validated locally
+  - the new active-tile regression is in `tests/test_engine_active_tiles.cpp`
+  - the next planned performance slice is lazy overlay decay so suppression overlays stop decaying through whole-domain sweeps each step
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
+  - `scripts\smoke_demo.ps1 -Configuration Debug`
   - `scripts\benchmark.ps1 -Configuration Debug`
-  - benchmark snapshot: `small_smoke` `1332.04 ms` / `644a9a0066515208`, `interactive_medium` `13071.29 ms` / `f9c0b736526503b2`, `acreage_stress` `33263.02 ms` / `ad681fb4ebd0e7fb`
+  - current benchmark snapshot: `small_smoke` `1310.62 ms` / `6bfd2f076a01be50`, `interactive_medium` `12659.20 ms` / `d47c2039e4d8e966`, `acreage_stress` `31641.15 ms` / `5d4ea94371e44223`
 - Next gate:
-  - draft the next focused plan, with historical regression infrastructure, real incident calibration work, or another measured performance follow-up as the leading candidates
+  - create the lazy overlay decay plan, record it here, and replace whole-domain overlay decay sweeps with a sparse or timestamped path
 ## Scratch Pad
 
-2026-03-15 14:01 America/Chicago
-phase 6 spotting-calibration scaffold slice is complete locally and validated
-next immediate task: draft the next focused plan and checkpoint commit this slice
+2026-03-15 14:18 America/Chicago
+phase 6 incremental active-tile rebuild plan is recorded and active
+next immediate task: replace the whole-grid active-tile rebuild with bounded candidate scanning and validate it
+
+2026-03-15 15:56 America/Chicago
+phase 6 incremental active-tile rebuild validated locally
+next immediate task: commit the slice, then open the lazy overlay decay follow-up plan
 

@@ -22,6 +22,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 - active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
+- bounded active-tile rebuilds seeded from the prior active set plus explicit ignition hints
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
@@ -53,9 +54,9 @@ This is materially better than the old heuristic, but it is still an operational
 
 ## Recommended next work, in order
 
-1. Calibrate spotting rate and distance distributions against historical incidents.
-2. Add historical-perimeter regression fixtures and case-study validation.
-3. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
+1. Replace full-domain overlay decay sweeps with a sparse or timestamped lazy-decay path.
+2. Calibrate spotting rate and distance distributions against historical incidents.
+3. Add historical-perimeter regression fixtures and case-study validation.
 4. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 
 ## Build
@@ -78,7 +79,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
+Observed locally on March 15, 2026 after the Phase 6 incremental active-tile rebuild slice:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -101,13 +102,12 @@ Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
   - active fireline length: about `34,640 m`
   - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1332.04 ms`, digest `644a9a0066515208`
-  - `interactive_medium`: about `13071.29 ms`, digest `f9c0b736526503b2`
-  - `acreage_stress`: about `33263.02 ms`, digest `ad681fb4ebd0e7fb`
-- the active-moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
-- the follow-up bookkeeping optimization preserved those digests while improving `interactive_medium` and trimming some of the `acreage_stress` residual
-- ingest smoke now validates both the original scalar weather CSV fixture and the new gridded weather manifest fixture
-- spotting coefficients now live on explicit config-driven helper surfaces, and the benchmark digests stayed fixed across that refactor
+  - `small_smoke`: about `1310.62 ms`, digest `6bfd2f076a01be50`
+  - `interactive_medium`: about `12659.20 ms`, digest `d47c2039e4d8e966`
+  - `acreage_stress`: about `31641.15 ms`, digest `5d4ea94371e44223`
+- the active-tile rebuild slice intentionally changes how the active region is refreshed, so digest changes are expected
+- all three benchmark scenarios improved in this local Debug run, with the largest gain still on `acreage_stress`
+- the new regression proves delayed remote ignitions still become active under the bounded rebuild path
 
 ## File map
 - `CMakeLists.txt`

@@ -110,6 +110,7 @@ if (WF_BUILD_TESTS)
   include(CTest)
   if (BUILD_TESTING)
     add_executable(wildfire_tests
+      tests/test_engine_active_tiles.cpp
       tests/test_engine_spotting.cpp
       tests/test_engine_terrain.cpp
       tests/test_engine_smoke.cpp

@@ -27,6 +27,7 @@ constexpr float kMpsToFtMin = 196.85039f;
 constexpr float kKJKgToBtuLb = 0.42992261f;
 constexpr float kMpsToKmH = 3.6f;
 constexpr float kPi = 3.14159265359f;
+constexpr float kMaxPossibleRosMps = 24.0f;
 constexpr int kMoistureHaloTiles = 1;
 
 struct Node {
@@ -271,6 +272,8 @@ void WildfireEngine::ensureDynamicAllocated() {
     initializeMoistureFields(moisture_, s);
     moisture_last_update_time_s_ = Grid2D<double>(s.width, s.height, s.cell_size_m, sim_time_s_, s.origin_m);
     active_tiles_.clear();
+    pending_active_tile_hints_.clear();
+    force_full_active_tile_rebuild_ = true;
 }
 
 void WildfireEngine::initializeEmpty() {
@@ -290,6 +293,8 @@ void WildfireEngine::initializeEmpty() {
     initializeMoistureFields(moisture_, spec());
     resetMoistureTracking(0.0);
     active_tiles_.clear();
+    pending_active_tile_hints_.clear();
+    force_full_active_tile_rebuild_ = true;
     next_publish_time_s_ = 0.0;
     next_phi_reinit_time_s_ = 0.0;
     next_spotting_time_s_ = 0.0;
@@ -332,6 +337,7 @@ void WildfireEngine::initializeFromPerimeter(const Perimeter& perimeter, double 
             }
         }
     }
+    force_full_active_tile_rebuild_ = true;
     reinitializePhi();
     rebuildActiveTiles();
 }
@@ -427,6 +433,7 @@ void WildfireEngine::paintIgnitionCircle(Vec2f center_m, float radius_m, double 
     const int radius_cells = static_cast<int>(std::ceil(radius_m / spec().cell_size_m));
     const int cx = maybe_center->x;
     const int cy = maybe_center->y;
+    markActiveTilesDirtyForCellBounds(cx - radius_cells, cy - radius_cells, cx + radius_cells, cy + radius_cells);
     for (int y = cy - radius_cells; y <= cy + radius_cells; ++y) {
         for (int x = cx - radius_cells; x <= cx + radius_cells; ++x) {
             if (!dynamic_.phi.inBounds(x, y)) {
@@ -459,6 +466,7 @@ void WildfireEngine::paintIgnitionLine(const Polyline& line, double arrival_time
     const int min_y = std::max(0, static_cast<int>(std::floor((b.min.y - half_w - spec().origin_m.y) / spec().cell_size_m)));
     const int max_x = std::min(static_cast<int>(spec().width) - 1, static_cast<int>(std::ceil((b.max.x + half_w - spec().origin_m.x) / spec().cell_size_m)));
     const int max_y = std::min(static_cast<int>(spec().height) - 1, static_cast<int>(std::ceil((b.max.y + half_w - spec().origin_m.y) / spec().cell_size_m)));
+    markActiveTilesDirtyForCellBounds(min_x, min_y, max_x, max_y);
 
     for (int y = min_y; y <= max_y; ++y) {
         for (int x = min_x; x <= max_x; ++x) {
@@ -585,6 +593,91 @@ void WildfireEngine::decayOverlays(double dt_s) {
         dynamic_.water_load[idx] *= std::exp(-dynamic_.water_decay_lambda_ps[idx] * dt);
         dynamic_.barrier_strength[idx] *= std::exp(-dynamic_.barrier_decay_lambda_ps[idx] * dt);
     }
+}
+
+void WildfireEngine::markActiveTilesDirtyForCellBounds(int min_x, int min_y, int max_x, int max_y) {
+    if (landscape_.fuel_model_id.empty()) {
+        return;
+    }
+
+    const auto s = spec();
+    min_x = std::clamp(min_x, 0, static_cast<int>(s.width) - 1);
+    min_y = std::clamp(min_y, 0, static_cast<int>(s.height) - 1);
+    max_x = std::clamp(max_x, 0, static_cast<int>(s.width) - 1);
+    max_y = std::clamp(max_y, 0, static_cast<int>(s.height) - 1);
+    if (min_x > max_x || min_y > max_y) {
+        return;
+    }
+
+    const int min_tx = min_x / static_cast<int>(config_.tile_cells);
+    const int min_ty = min_y / static_cast<int>(config_.tile_cells);
+    const int max_tx = max_x / static_cast<int>(config_.tile_cells);
+    const int max_ty = max_y / static_cast<int>(config_.tile_cells);
+    for (int ty = min_ty; ty <= max_ty; ++ty) {
+        for (int tx = min_tx; tx <= max_tx; ++tx) {
+            pending_active_tile_hints_.push_back(TileCoord{tx, ty});
+        }
+    }
+}
+
+int WildfireEngine::activeTileRebuildHalo() const {
+    const auto tile_span_m = std::max(spec().cell_size_m * static_cast<float>(config_.tile_cells), 1.0f);
+    const auto reach_m = config_.active_band_m + static_cast<float>(config_.max_dt_s) * kMaxPossibleRosMps;
+    return std::max(1, static_cast<int>(std::ceil(reach_m / tile_span_m)));
+}
+
+bool WildfireEngine::tileShouldBeActive(const TileCoord& tile) const {
+    const auto s = spec();
+    const std::size_t x0 = static_cast<std::size_t>(tile.x) * config_.tile_cells;
+    const std::size_t y0 = static_cast<std::size_t>(tile.y) * config_.tile_cells;
+    const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
+    const std::size_t y1 = std::min(s.height, y0 + config_.tile_cells);
+
+    for (std::size_t y = y0; y < y1; ++y) {
+        for (std::size_t x = x0; x < x1; ++x) {
+            const auto idx = dynamic_.phi.index(x, y);
+            const bool near_front = std::abs(dynamic_.phi[idx]) <= config_.active_band_m;
+            const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
+            if (near_front || burning) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+std::vector<TileCoord> WildfireEngine::buildActiveTileCandidates() const {
+    const auto s = spec();
+    const int tiles_x = static_cast<int>((s.width + config_.tile_cells - 1) / config_.tile_cells);
+    const int tiles_y = static_cast<int>((s.height + config_.tile_cells - 1) / config_.tile_cells);
+    const auto halo_tiles = activeTileRebuildHalo();
+    std::vector<std::uint8_t> seen(static_cast<std::size_t>(tiles_x * tiles_y), 0U);
+    std::vector<TileCoord> candidates;
+
+    auto add_with_halo = [&](const TileCoord& tile) {
+        const int min_tx = std::max(0, tile.x - halo_tiles);
+        const int min_ty = std::max(0, tile.y - halo_tiles);
+        const int max_tx = std::min(tiles_x - 1, tile.x + halo_tiles);
+        const int max_ty = std::min(tiles_y - 1, tile.y + halo_tiles);
+        for (int ty = min_ty; ty <= max_ty; ++ty) {
+            for (int tx = min_tx; tx <= max_tx; ++tx) {
+                const auto flat = tileIndex(static_cast<std::size_t>(tx), static_cast<std::size_t>(ty), static_cast<std::size_t>(tiles_x));
+                if (seen[flat] == 0U) {
+                    seen[flat] = 1U;
+                    candidates.push_back(TileCoord{tx, ty});
+                }
+            }
+        }
+    };
+
+    for (const auto& tile : active_tiles_) {
+        add_with_halo(tile);
+    }
+    for (const auto& tile : pending_active_tile_hints_) {
+        add_with_halo(tile);
+    }
+    return candidates;
 }
 
 void WildfireEngine::resetMoistureTracking(double time_s) {
@@ -734,29 +827,39 @@ double WildfireEngine::computeStableDt() const {
 }
 
 void WildfireEngine::rebuildActiveTiles() {
-    active_tiles_.clear();
     const auto s = spec();
     const std::size_t tiles_x = (s.width + config_.tile_cells - 1) / config_.tile_cells;
     const std::size_t tiles_y = (s.height + config_.tile_cells - 1) / config_.tile_cells;
-    std::vector<std::uint8_t> seen(tiles_x * tiles_y, 0U);
+    std::vector<TileCoord> next_active_tiles;
 
-    for (std::size_t y = 0; y < s.height; ++y) {
-        for (std::size_t x = 0; x < s.width; ++x) {
-            const auto idx = dynamic_.phi.index(x, y);
-            const bool near_front = std::abs(dynamic_.phi[idx]) <= config_.active_band_m;
-            const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
-            if (!near_front && !burning) {
-                continue;
+    if (!force_full_active_tile_rebuild_ && active_tiles_.empty() && pending_active_tile_hints_.empty()) {
+        active_tiles_.clear();
+        return;
+    }
+
+    if (force_full_active_tile_rebuild_) {
+        next_active_tiles.reserve(tiles_x * tiles_y / 4U);
+        for (std::size_t ty = 0; ty < tiles_y; ++ty) {
+            for (std::size_t tx = 0; tx < tiles_x; ++tx) {
+                const TileCoord tile{static_cast<int>(tx), static_cast<int>(ty)};
+                if (tileShouldBeActive(tile)) {
+                    next_active_tiles.push_back(tile);
+                }
             }
-            const std::size_t tx = x / config_.tile_cells;
-            const std::size_t ty = y / config_.tile_cells;
-            const auto flat = tileIndex(tx, ty, tiles_x);
-            if (seen[flat] == 0U) {
-                seen[flat] = 1U;
-                active_tiles_.push_back(TileCoord{static_cast<int>(tx), static_cast<int>(ty)});
+        }
+    } else {
+        const auto candidates = buildActiveTileCandidates();
+        next_active_tiles.reserve(candidates.size());
+        for (const auto& tile : candidates) {
+            if (tileShouldBeActive(tile)) {
+                next_active_tiles.push_back(tile);
             }
         }
     }
+
+    active_tiles_ = std::move(next_active_tiles);
+    pending_active_tile_hints_.clear();
+    force_full_active_tile_rebuild_ = false;
 }
 
 Vec2f WildfireEngine::phiGradient(std::size_t x, std::size_t y) const {

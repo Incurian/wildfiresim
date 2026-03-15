@@ -22,9 +22,10 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 - active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
+- incremental active-tile rebuilds driven by prior active tiles plus explicit ignition hints
 - the original `wildfire_demo` smoke surface
 
-The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The next major systems step is Phase 5: calibration and bounded fidelity upgrades.
+The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The current workstream is in the performance-scaling / operational-hardening phase, with active-tile and overlay maintenance as the main near-term hotspots.
 
 ## Build And Validate
 
@@ -116,15 +117,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 spotting-calibration scaffold slice:
+Observed locally on March 15, 2026 after the Phase 6 incremental active-tile rebuild slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.33 s`, digest `644a9a0066515208`
-- `interactive_medium`: about `13.07 s`, digest `f9c0b736526503b2`
-- `acreage_stress`: about `33.26 s`, digest `ad681fb4ebd0e7fb`
+- `small_smoke`: about `1.31 s`, digest `6bfd2f076a01be50`
+- `interactive_medium`: about `12.66 s`, digest `d47c2039e4d8e966`
+- `acreage_stress`: about `31.64 s`, digest `5d4ea94371e44223`
 
-The spotting scaffold preserves the current behavior while moving the heuristic coefficients onto explicit calibration surfaces. The benchmark digests stayed fixed and wall-clock remained in the same band, so later case-study tuning can work against named parameters instead of buried constants. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+This slice replaces the whole-grid active-tile refresh with bounded candidate scanning seeded from the prior active set and explicit ignition hints. The benchmark digests changed as expected, but wall-clock improved across all three named scenarios in this local Debug run. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

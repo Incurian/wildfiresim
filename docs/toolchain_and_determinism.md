@@ -185,4 +185,18 @@ Interpretation:
 - wall-clock stayed in the same general band, which is the required outcome for a calibration-surface refactor
 - the repo now has direct deterministic coverage for spotting probability, distance, and ignition heuristics, which makes later historical tuning materially safer
 
+Phase 6 incremental active-tile rebuild snapshot, observed locally on March 15, 2026 after replacing the whole-grid active-tile sweep with bounded candidate-tile scanning plus ignition hints:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11347`, `burned_cells=2857`, `burned_area_acres=1403.95`, `queued_commands=107`
+- `small_smoke`: about `1310.62 ms`, digest `6bfd2f076a01be50`
+- `interactive_medium`: about `12659.20 ms`, digest `d47c2039e4d8e966`
+- `acreage_stress`: about `31641.15 ms`, digest `5d4ea94371e44223`
+
+Interpretation:
+
+- the slice intentionally changes how the active region is refreshed, so digest changes are expected
+- all three benchmark scenarios improved in this local Debug run, with the clearest gain still on `acreage_stress`
+- the new regression covers a delayed remote ignition so the bounded rebuild path does not miss far-away fire starts just because the previous active set was local
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.
