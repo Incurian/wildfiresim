@@ -379,10 +379,11 @@ void WildfireEngine::advanceTo(double target_time_s) {
             break;
         }
 
-        const double dt = std::min({computeStableDt(), config_.max_dt_s, target_time_s - sim_time_s_});
+        const auto active_front_work = buildActiveFrontWorkItems();
+        const double dt = std::min({computeStableDt(active_front_work), config_.max_dt_s, target_time_s - sim_time_s_});
         decayOverlays(dt);
         updateMoistureIfDue(dt);
-        advanceFront(dt);
+        advanceFront(dt, active_front_work);
         sim_time_s_ += dt;
         generateSpottingEvents(dt);
         applyDueCommands(sim_time_s_);
@@ -853,14 +854,13 @@ void WildfireEngine::updateMoistureIfDue(double dt_s) {
     }
 }
 
-double WildfireEngine::computeStableDt() const {
+std::vector<WildfireEngine::ActiveFrontWorkItem> WildfireEngine::buildActiveFrontWorkItems() const {
     const auto s = spec();
-    float max_ros = 0.05f;
-#ifdef WF_HAS_OPENMP
-#pragma omp parallel for reduction(max:max_ros) schedule(static)
-#endif
-    for (long long tile_i = 0; tile_i < static_cast<long long>(active_tiles_.size()); ++tile_i) {
-        const auto& tile = active_tiles_[static_cast<std::size_t>(tile_i)];
+    std::vector<ActiveFrontWorkItem> work_items;
+    const std::size_t cells_per_tile = config_.tile_cells * config_.tile_cells;
+    work_items.reserve(active_tiles_.size() * std::max<std::size_t>(1U, cells_per_tile / 6U));
+
+    for (const auto& tile : active_tiles_) {
         const std::size_t x0 = static_cast<std::size_t>(tile.x) * config_.tile_cells;
         const std::size_t y0 = static_cast<std::size_t>(tile.y) * config_.tile_cells;
         const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
@@ -868,15 +868,33 @@ double WildfireEngine::computeStableDt() const {
         for (std::size_t y = y0; y < y1; ++y) {
             for (std::size_t x = x0; x < x1; ++x) {
                 const auto idx = dynamic_.phi.index(x, y);
-                if (std::abs(dynamic_.phi[idx]) > config_.active_band_m &&
-                    dynamic_.cell_state[idx] != static_cast<std::uint8_t>(CellState::Burning)) {
+                const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
+                const float phi0 = dynamic_.phi[idx];
+                if (std::abs(phi0) > config_.active_band_m && !burning) {
                     continue;
                 }
-                const auto g = phiGradient(x, y);
-                const auto n = normalize(g);
-                max_ros = std::max(max_ros, computeSpread(x, y, n).final_ros_mps);
+
+                const auto grad = phiGradient(x, y);
+                work_items.push_back(ActiveFrontWorkItem{
+                    .idx = idx,
+                    .phi0 = phi0,
+                    .grad_mag = std::max(grad.length(), 0.15f),
+                    .normal = normalize(grad)
+                });
             }
         }
+    }
+
+    return work_items;
+}
+
+double WildfireEngine::computeStableDt(const std::vector<ActiveFrontWorkItem>& work_items) const {
+    const auto s = spec();
+    float max_ros = 0.05f;
+    for (const auto& item : work_items) {
+        const std::size_t x = item.idx % s.width;
+        const std::size_t y = item.idx / s.width;
+        max_ros = std::max(max_ros, computeSpread(x, y, item.normal).final_ros_mps);
     }
     const double cfl = 0.35 * static_cast<double>(s.cell_size_m) / static_cast<double>(max_ros);
     return std::clamp(cfl, config_.min_dt_s, config_.max_dt_s);
@@ -1139,7 +1157,7 @@ WildfireEngine::SpreadResult WildfireEngine::computeSpread(std::size_t x, std::s
     return result;
 }
 
-void WildfireEngine::advanceFront(double dt_s) {
+void WildfireEngine::advanceFront(double dt_s, const std::vector<ActiveFrontWorkItem>& work_items) {
     Grid2D<float> next_phi = dynamic_.phi;
     Grid2D<double> next_arrival = dynamic_.arrival_time_s;
     Grid2D<float> next_burn_fraction = dynamic_.burn_fraction;
@@ -1152,58 +1170,43 @@ void WildfireEngine::advanceFront(double dt_s) {
 #ifdef WF_HAS_OPENMP
 #pragma omp parallel for schedule(static)
 #endif
-    for (long long tile_i = 0; tile_i < static_cast<long long>(active_tiles_.size()); ++tile_i) {
-        const auto& tile = active_tiles_[static_cast<std::size_t>(tile_i)];
-        const std::size_t x0 = static_cast<std::size_t>(tile.x) * config_.tile_cells;
-        const std::size_t y0 = static_cast<std::size_t>(tile.y) * config_.tile_cells;
-        const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
-        const std::size_t y1 = std::min(s.height, y0 + config_.tile_cells);
-
-        for (std::size_t y = y0; y < y1; ++y) {
-            for (std::size_t x = x0; x < x1; ++x) {
-                const auto idx = dynamic_.phi.index(x, y);
-                if (landscape_.burnable_mask[idx] == 0U) {
-                    next_intensity[idx] = 0.0f;
-                    continue;
-                }
-
-                const float phi0 = dynamic_.phi[idx];
-                const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
-                if (std::abs(phi0) > config_.active_band_m && !burning) {
-                    continue;
-                }
-
-                const auto grad = phiGradient(x, y);
-                const float grad_mag = std::max(grad.length(), 0.15f);
-                const auto normal = normalize(grad);
-                const auto spread = computeSpread(x, y, normal);
-                const float ros = spread.final_ros_mps;
-                const float phi1 = phi0 - dt * ros * grad_mag;
-                next_phi[idx] = phi1;
-
-                if (phi0 > 0.0f && phi1 <= 0.0f) {
-                    const float frac = phi0 / std::max(phi0 - phi1, 1.0e-5f);
-                    next_arrival[idx] = std::min(next_arrival[idx], sim_time_s_ + std::clamp(frac, 0.0f, 1.0f) * dt_s);
-                    next_state[idx] = static_cast<std::uint8_t>(CellState::Burning);
-                    next_burn_fraction[idx] = std::max(next_burn_fraction[idx], 0.03f);
-                }
-
-                const bool burning_or_inside = (phi0 <= 0.0f) || (phi1 <= 0.0f) || burning;
-                if (!burning_or_inside) {
-                    continue;
-                }
-
-                const auto& fuel = fuel_catalog_.get(landscape_.fuel_model_id[idx]);
-                const float burn_duration_s = std::max(1.0f, fuel.burn_duration_s);
-                const float new_burn_fraction = std::clamp(dynamic_.burn_fraction[idx] + dt / burn_duration_s, 0.0f, 1.0f);
-                next_burn_fraction[idx] = new_burn_fraction;
-
-                const float residual = 1.0f - new_burn_fraction;
-                next_intensity[idx] = spread.final_intensity_kwpm * residual;
-                next_state[idx] = residual > 0.0f ? static_cast<std::uint8_t>(CellState::Burning)
-                                                  : static_cast<std::uint8_t>(CellState::Burned);
-            }
+    for (long long work_i = 0; work_i < static_cast<long long>(work_items.size()); ++work_i) {
+        const auto& item = work_items[static_cast<std::size_t>(work_i)];
+        const auto idx = item.idx;
+        if (landscape_.burnable_mask[idx] == 0U) {
+            next_intensity[idx] = 0.0f;
+            continue;
         }
+
+        const std::size_t x = idx % s.width;
+        const std::size_t y = idx / s.width;
+        const bool burning = dynamic_.cell_state[idx] == static_cast<std::uint8_t>(CellState::Burning);
+        const auto spread = computeSpread(x, y, item.normal);
+        const float ros = spread.final_ros_mps;
+        const float phi1 = item.phi0 - dt * ros * item.grad_mag;
+        next_phi[idx] = phi1;
+
+        if (item.phi0 > 0.0f && phi1 <= 0.0f) {
+            const float frac = item.phi0 / std::max(item.phi0 - phi1, 1.0e-5f);
+            next_arrival[idx] = std::min(next_arrival[idx], sim_time_s_ + std::clamp(frac, 0.0f, 1.0f) * dt_s);
+            next_state[idx] = static_cast<std::uint8_t>(CellState::Burning);
+            next_burn_fraction[idx] = std::max(next_burn_fraction[idx], 0.03f);
+        }
+
+        const bool burning_or_inside = (item.phi0 <= 0.0f) || (phi1 <= 0.0f) || burning;
+        if (!burning_or_inside) {
+            continue;
+        }
+
+        const auto& fuel = fuel_catalog_.get(landscape_.fuel_model_id[idx]);
+        const float burn_duration_s = std::max(1.0f, fuel.burn_duration_s);
+        const float new_burn_fraction = std::clamp(dynamic_.burn_fraction[idx] + dt / burn_duration_s, 0.0f, 1.0f);
+        next_burn_fraction[idx] = new_burn_fraction;
+
+        const float residual = 1.0f - new_burn_fraction;
+        next_intensity[idx] = spread.final_intensity_kwpm * residual;
+        next_state[idx] = residual > 0.0f ? static_cast<std::uint8_t>(CellState::Burning)
+                                          : static_cast<std::uint8_t>(CellState::Burned);
     }
 
     dynamic_.phi = std::move(next_phi);

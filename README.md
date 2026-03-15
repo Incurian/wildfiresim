@@ -24,6 +24,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
 - incremental active-tile rebuilds driven by prior active tiles plus explicit ignition hints
 - sparse suppression-overlay decay over treated cells instead of whole-domain overlay sweeps
+- reusable active-front work lists across CFL selection and front advancement
 - the original `wildfire_demo` smoke surface
 
 The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The current workstream is in the performance-scaling / operational-hardening phase, with active-tile and overlay maintenance as the main near-term hotspots.
@@ -118,15 +119,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 lazy overlay decay slice:
+Observed locally on March 15, 2026 after the Phase 6 spread-cost reduction slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.28 s`, digest `6bfd2f076a01be50`
-- `interactive_medium`: about `12.07 s`, digest `d47c2039e4d8e966`
-- `acreage_stress`: about `29.84 s`, digest `5d4ea94371e44223`
+- `small_smoke`: about `1.23 s`, digest `6bfd2f076a01be50`
+- `interactive_medium`: about `11.38 s`, digest `d47c2039e4d8e966`
+- `acreage_stress`: about `28.32 s`, digest `5d4ea94371e44223`
 
-This slice replaces whole-grid overlay decay sweeps with sparse treated-cell iteration. The benchmark digests stayed fixed relative to the active-tile rebuild baseline, and wall-clock improved again across all three named scenarios in this local Debug run. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+This slice reuses a prefiltered active-front work list across the CFL scan and the later front advance. The benchmark digests stayed fixed relative to the sparse overlay decay baseline, and wall-clock improved again across all three named scenarios in this local Debug run. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

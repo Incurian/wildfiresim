@@ -213,4 +213,18 @@ Interpretation:
 - all three benchmark scenarios improved again, with the largest gain still on `acreage_stress`
 - the new regression covers a mixed treated cell where water and retardant decay while a zero-decay barrier remains in place
 
+Phase 6 spread-cost reduction snapshot, observed locally on March 15, 2026 after reusing a prefiltered active-front work list across CFL selection and front advancement:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11347`, `burned_cells=2857`, `burned_area_acres=1403.95`, `queued_commands=107`
+- `small_smoke`: about `1230.43 ms`, digest `6bfd2f076a01be50`
+- `interactive_medium`: about `11376.53 ms`, digest `d47c2039e4d8e966`
+- `acreage_stress`: about `28323.07 ms`, digest `5d4ea94371e44223`
+
+Interpretation:
+
+- benchmark digests stayed identical to the sparse overlay baseline, so the active-front work-list reuse preserved runtime behavior
+- all three benchmark scenarios improved again, with the largest gain still on `acreage_stress`
+- the hot-path win comes from scanning/filtering active tiles and deriving `phi` gradients once per step instead of once in `computeStableDt()` and again in `advanceFront()`
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

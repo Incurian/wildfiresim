@@ -24,6 +24,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
 - bounded active-tile rebuilds seeded from the prior active set plus explicit ignition hints
 - sparse treated-cell suppression-overlay decay instead of whole-domain overlay sweeps
+- reusable active-front work lists across CFL selection and front advancement
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
@@ -55,7 +56,7 @@ This is materially better than the old heuristic, but it is still an operational
 
 ## Recommended next work, in order
 
-1. Reduce duplicate `computeSpread()` hot-path work without widening the model surface.
+1. Review the next hotspot after the active-front work-list win, starting with spotting/event-generation cost.
 2. Calibrate spotting rate and distance distributions against historical incidents.
 3. Add historical-perimeter regression fixtures and case-study validation.
 4. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
@@ -80,7 +81,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 lazy overlay decay slice:
+Observed locally on March 15, 2026 after the Phase 6 spread-cost reduction slice:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -103,12 +104,12 @@ Observed locally on March 15, 2026 after the Phase 6 lazy overlay decay slice:
   - active fireline length: about `34,640 m`
   - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1281.61 ms`, digest `6bfd2f076a01be50`
-  - `interactive_medium`: about `12072.23 ms`, digest `d47c2039e4d8e966`
-  - `acreage_stress`: about `29842.79 ms`, digest `5d4ea94371e44223`
-- the sparse overlay slice preserved the active-tile rebuild digests while improving wall-clock across all three named scenarios
-- the new regression proves water and retardant decay correctly while a persistent barrier on the same treated cell remains intact
-- the remaining obvious core hotspot is duplicate spread-cost work inside the active front update path
+  - `small_smoke`: about `1230.43 ms`, digest `6bfd2f076a01be50`
+  - `interactive_medium`: about `11376.53 ms`, digest `d47c2039e4d8e966`
+  - `acreage_stress`: about `28323.07 ms`, digest `5d4ea94371e44223`
+- the active-front work-list slice preserved the sparse-overlay baseline digests while improving wall-clock across all three named scenarios
+- the latest hot-path win comes from scanning/filtering active tiles and deriving `phi` gradients once per step instead of once in the CFL pass and again in the front advance
+- the next likely hotspot to review is spotting/event-generation cost rather than another pass over the same front-advance loop
 
 ## File map
 - `CMakeLists.txt`

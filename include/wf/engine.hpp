@@ -154,6 +154,13 @@ private:
         Vec2f heading{1.0f, 0.0f};
     };
 
+    struct ActiveFrontWorkItem {
+        std::size_t idx = 0;
+        float phi0 = 0.0f;
+        float grad_mag = 0.15f;
+        Vec2f normal{1.0f, 0.0f};
+    };
+
     [[nodiscard]] WorldGridSpec spec() const;
     void requireLandscapeLoaded() const;
     void ensureDynamicAllocated();
@@ -179,9 +186,10 @@ private:
     void catchUpMoistureTo(double target_time_s, const std::vector<std::size_t>& indices);
     void updateMoistureIfDue(double dt_s);
 
-    [[nodiscard]] double computeStableDt() const;
+    [[nodiscard]] std::vector<ActiveFrontWorkItem> buildActiveFrontWorkItems() const;
+    [[nodiscard]] double computeStableDt(const std::vector<ActiveFrontWorkItem>& work_items) const;
     void rebuildActiveTiles();
-    void advanceFront(double dt_s);
+    void advanceFront(double dt_s, const std::vector<ActiveFrontWorkItem>& work_items);
     void reinitializePhi();
     void generateSpottingEvents(double dt_s);
 
