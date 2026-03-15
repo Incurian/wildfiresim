@@ -50,14 +50,14 @@ Excluded:
 
 - the front-work partition slice is committed at `070347d`
 - the adaptive phi reinit cadence follow-up was rejected after benchmark review
-- this CFL-sampling slice is now the leading follow-up candidate
+- this CFL-sampling slice is implemented and validated locally
 
 ## Implementation Checklist
 
 - [x] Create the focused plan and record it in `AGENTS.md`
-- [ ] Add deterministic CFL sampling with conservative ROS inflation
-- [ ] Run build, test, and benchmark validation
-- [ ] Record the observed `stable_dt` timing and behavior impact in docs
+- [x] Add deterministic CFL sampling with conservative ROS inflation
+- [x] Run build, test, and benchmark validation
+- [x] Record the observed `stable_dt` timing and behavior impact in docs
 - [ ] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
@@ -70,3 +70,28 @@ Excluded:
 
 - if the safety inflation is too small, the timestep could become too optimistic and destabilize the front
 - if the safety inflation is too large, the slice may save compute work but give back the win through smaller timesteps
+
+## Validation Evidence
+
+- `powershell -ExecutionPolicy Bypass -File scripts\configure.ps1`
+- `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases`
+- `powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug`
+- observed benchmark summaries:
+  - repeated `interactive_medium`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7394.95 wall_ms_avg=7402.20 wall_ms_max=7409.45 digest=31d4d4945bd00bab`
+  - `small_smoke`: about `935.99 ms`, digest `b1ec98127907602b`
+  - `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
+  - `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
+- observed repeated `interactive_medium` phase sample:
+  - `build_front_work_ms≈534-535`
+  - `stable_dt_ms≈1324-1328`
+  - `advance_front_ms≈2822-2838`
+  - `reinit_phi_ms≈2093-2095`
+
+## Outcome
+
+- the slice earned a clear performance win: repeated `interactive_medium` dropped from the front-work-partition baseline average of about `8729.49 ms` to about `7402.20 ms`
+- the deterministic CFL approximation intentionally changes runtime behavior, so digest and scenario-summary changes are expected and documented
+- the smoke demo, full test suite, and full benchmark set all completed successfully after the change

@@ -31,6 +31,9 @@ constexpr float kPi = 3.14159265359f;
 constexpr float kMaxPossibleRosMps = 24.0f;
 constexpr int kMoistureHaloTiles = 1;
 constexpr float kOverlayZeroThreshold = 1.0e-4f;
+constexpr std::size_t kCflSamplingMinSpreadItems = 256;
+constexpr std::size_t kCflSamplingStride = 2;
+constexpr float kCflSamplingRosInflation = 1.10f;
 
 struct Node {
     float dist = 0.0f;
@@ -957,13 +960,32 @@ std::vector<WildfireEngine::ActiveFrontWorkItem> WildfireEngine::buildActiveFron
 double WildfireEngine::computeStableDt(const std::vector<ActiveFrontWorkItem>& work_items) const {
     const auto s = spec();
     float max_ros = 0.05f;
+    std::size_t spread_item_count = 0;
+    for (const auto& item : work_items) {
+        spread_item_count += static_cast<std::size_t>(item.requires_spread);
+    }
+
+    const bool use_sampling = spread_item_count >= kCflSamplingMinSpreadItems;
+    std::size_t spread_item_index = 0;
     for (const auto& item : work_items) {
         if (!item.requires_spread) {
             continue;
         }
+
+        const bool take_sample = !use_sampling
+            || (spread_item_index % kCflSamplingStride == 0)
+            || (spread_item_index + 1 == spread_item_count);
+        ++spread_item_index;
+        if (!take_sample) {
+            continue;
+        }
+
         const std::size_t x = item.idx % s.width;
         const std::size_t y = item.idx / s.width;
         max_ros = std::max(max_ros, computeSpread(x, y, item.normal).final_ros_mps);
+    }
+    if (use_sampling) {
+        max_ros *= kCflSamplingRosInflation;
     }
     const double cfl = 0.35 * static_cast<double>(s.cell_size_m) / static_cast<double>(max_ros);
     return std::clamp(cfl, config_.min_dt_s, config_.max_dt_s);

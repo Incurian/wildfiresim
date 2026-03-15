@@ -259,4 +259,20 @@ Interpretation:
 - the dominant hotspot costs moved materially in the intended direction, with `interactive_medium` dropping from about `11236.70 ms` average at `ac46dd9` to about `8729.49 ms` average here
 - the large-scenario wall-clock also moved down substantially, which makes this the first post-phase-timing hotspot follow-up that clearly earned a landing after the rejected `advanceFront()` and bounded-`reinitializePhi()` experiments
 
+Phase 6 CFL sampling snapshot, observed locally on March 15, 2026 after replacing exhaustive CFL scanning on large spread-work sets with deterministic sampling plus conservative ROS inflation:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=22`, `burning_cells=11300`, `burned_cells=2668`, `burned_area_acres=1380.63`, `queued_commands=117`
+- repeated `interactive_medium`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7394.95 wall_ms_avg=7402.20 wall_ms_max=7409.45 digest=31d4d4945bd00bab`
+- repeated `interactive_medium` phase sample: `build_front_work_ms≈534-535`, `stable_dt_ms≈1324-1328`, `advance_front_ms≈2822-2838`, `reinit_phi_ms≈2093-2095`
+- `small_smoke`: about `935.99 ms`, digest `b1ec98127907602b`
+- `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
+- `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
+
+Interpretation:
+
+- this slice intentionally changes runtime behavior, so digest and summary changes are expected
+- the `stable_dt` bucket fell sharply, and total runtime improved again on all three benchmark scenarios
+- on this local Debug baseline, the combined front-work partition plus CFL sampling work moved `interactive_medium` from about `11236.70 ms` at `ac46dd9` to about `7402.20 ms` here, which is the clearest hotspot win so far in this follow-up cycle
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.
