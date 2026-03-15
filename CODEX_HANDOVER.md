@@ -101,11 +101,11 @@ Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
   - active fireline length: about `34,640 m`
   - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1334.37 ms`, digest `644a9a0066515208`
-  - `interactive_medium`: about `13051.48 ms`, digest `f9c0b736526503b2`
-  - `acreage_stress`: about `33926.14 ms`, digest `ad681fb4ebd0e7fb`
+  - `small_smoke`: about `1338.37 ms`, digest `644a9a0066515208`
+  - `interactive_medium`: about `12959.87 ms`, digest `f9c0b736526503b2`
+  - `acreage_stress`: about `33185.29 ms`, digest `ad681fb4ebd0e7fb`
 - the active-moisture slice intentionally changes update scheduling and deferred-cell catch-up behavior, so digest changes are expected
-- `small_smoke` and `interactive_medium` stayed in the prior wall-clock band, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed follow-up item for later performance work
+- the follow-up bookkeeping optimization preserved those digests while improving `interactive_medium` and trimming some of the `acreage_stress` residual
 - ingest smoke now validates both the original scalar weather CSV fixture and the new gridded weather manifest fixture
 
 ## File map

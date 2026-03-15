@@ -116,15 +116,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 5 active-moisture slice:
+Observed locally on March 15, 2026 after the Phase 6 moisture-bookkeeping optimization slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.33 s`, digest `644a9a0066515208`
-- `interactive_medium`: about `13.05 s`, digest `f9c0b736526503b2`
-- `acreage_stress`: about `33.93 s`, digest `ad681fb4ebd0e7fb`
+- `small_smoke`: about `1.34 s`, digest `644a9a0066515208`
+- `interactive_medium`: about `12.96 s`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33.19 s`, digest `ad681fb4ebd0e7fb`
 
-The active-moisture slice changes moisture scheduling and state catch-up behavior, so digest changes are expected. Small and medium scenarios stayed in the prior wall-clock band, while `acreage_stress` moved higher in this Debug snapshot and remains a reviewed follow-up item rather than a claimed optimization win. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+The moisture-bookkeeping optimization preserved digests while trimming some of the earlier large-scenario overhead. `interactive_medium` and `acreage_stress` both moved down versus the active-moisture baseline, although the large-domain residual is still not fully closed. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

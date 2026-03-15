@@ -159,4 +159,17 @@ Interpretation:
 - `acreage_stress` moved higher in this Debug snapshot, so the slice should be treated as a correctness-and-locality improvement with a reviewed large-scenario performance residual rather than as a measured large-domain speedup
 - the protocol and Unreal smoke paths remained green after the engine scheduling change, confirming that the authoritative bridge and thin UE client stayed compatible with the updated runtime
 
+Phase 6 moisture bookkeeping optimization snapshot, observed locally on March 15, 2026 after replacing duplicate halo-cell accumulation with tile-level deduplication:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `small_smoke`: about `1338.37 ms`, digest `644a9a0066515208`
+- `interactive_medium`: about `12959.87 ms`, digest `f9c0b736526503b2`
+- `acreage_stress`: about `33185.29 ms`, digest `ad681fb4ebd0e7fb`
+
+Interpretation:
+
+- benchmark digests stayed identical to the active-moisture baseline, so the optimization preserved behavior
+- `interactive_medium` and `acreage_stress` both moved down, with the largest gain on `acreage_stress`
+- the large-scenario residual is smaller than the prior slice but not gone, so further performance work should still treat localized moisture bookkeeping as a measured hotspot rather than a solved problem
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

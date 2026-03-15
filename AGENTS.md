@@ -297,6 +297,7 @@ For continuity on the current effort, start from:
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
 - Completed Phase 5 active moisture slice: [docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md](docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md)
 - Completed Phase 5 gridded weather ingest slice: [docs/2026-03-15_phase5_gridded_weather_ingest_plan.md](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
+- Completed Phase 6 performance slice: [docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -315,11 +316,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, and the third bounded Phase 5 gridded weather ingest slice is now complete locally. The next immediate task is to choose and plan the next bounded fidelity, validation, or ingest extension slice.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, and the first Phase 6 performance follow-up slice is also complete locally. The next immediate task is to choose and plan the next bounded fidelity, validation, or performance slice.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 5 gridded weather ingest complete
+### 2026-03-15 - phase 6 moisture bookkeeping optimization complete
 
 - Branch: `master`
 - Active user instruction:
@@ -331,12 +332,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `fb2dde6` (`Add active-tile-aware moisture updates`)
+  - `2c99d58` (`Add gridded weather ingest support`)
 - Completed slice:
-  - Phase 5 gridded weather ingest through a repo-owned weather manifest, load-from-path convenience API, checked-in raster fixtures, and dual ingest smoke coverage
+  - Phase 6 moisture-bookkeeping optimization that replaces duplicate halo-cell accumulation with tile-level deduplication while preserving digests
 - Plan and reference docs:
-  - [`docs/2026-03-15_phase5_gridded_weather_ingest_plan.md`](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
-  - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+  - [`docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md`](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
   - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
   - [`README.md`](README.md)
   - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
@@ -350,22 +350,21 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the first bounded Phase 5 terrain wind exposure / lee-shelter correction plus deterministic regression coverage
   - completed the second bounded Phase 5 active-tile-aware moisture slice with per-cell last-update tracking, active-tile-plus-halo subset selection, deterministic catch-up coverage, and corrected cadence scheduling
   - completed the third bounded Phase 5 gridded weather ingest slice with a weather manifest format, raster-keyframe loading, checked-in fixtures, and an ingest smoke path that accepts either scalar CSV or weather manifest input
+  - completed the first Phase 6 performance follow-up slice with tile-level deduplication in the active-moisture selector and stable benchmark digests
 - Current status:
-  - the gridded weather ingest slice is complete locally and validated
-  - importer coverage now exercises scalar CSV and gridded weather manifests through the same normalized `WeatherTimeline` seam
-  - the next immediate task is to choose and plan the next bounded fidelity, validation, or ingest-extension slice
+  - the moisture-bookkeeping optimization slice is complete locally and validated
+  - benchmark digests stayed stable while `interactive_medium` and `acreage_stress` both moved down from the active-moisture baseline
+  - the next immediate task is to choose and plan the next bounded fidelity, validation, or performance slice
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest`
-  - scalar ingest smoke: `burning_cells=7`, `burned_cells=1`, `burned_area_acres=1.77916`, digest `81d405f12b674029`
-  - gridded ingest smoke: `burning_cells=7`, `burned_cells=1`, `burned_area_acres=1.77916`, digest `81ab3321ce84a3af`
+  - `scripts\benchmark.ps1 -Configuration Debug`
+  - benchmark snapshot: `small_smoke` `1338.37 ms` / `644a9a0066515208`, `interactive_medium` `12959.87 ms` / `f9c0b736526503b2`, `acreage_stress` `33185.29 ms` / `ad681fb4ebd0e7fb`
 - Next gate:
-  - draft the next focused plan, with spotting calibration, historical regression work, or a further bounded ingest extension as the leading candidates
+  - draft the next focused plan, with spotting calibration scaffolding, historical regression infrastructure, or another measured performance follow-up as the leading candidates
 ## Scratch Pad
 
-2026-03-15 12:07 America/Chicago
-phase 5 gridded weather ingest slice is complete locally and validated
+2026-03-15 13:18 America/Chicago
+phase 6 moisture-bookkeeping optimization slice is complete locally and validated
 next immediate task: draft the next focused plan and checkpoint commit this slice
 

@@ -528,9 +528,7 @@ std::vector<std::size_t> WildfireEngine::buildMoistureUpdateIndices() const {
     const auto s = spec();
     const int tiles_x = static_cast<int>((s.width + config_.tile_cells - 1) / config_.tile_cells);
     const int tiles_y = static_cast<int>((s.height + config_.tile_cells - 1) / config_.tile_cells);
-
-    std::vector<std::size_t> indices;
-    indices.reserve(active_tiles_.size() * config_.tile_cells * config_.tile_cells);
+    std::vector<std::uint8_t> selected_tiles(static_cast<std::size_t>(tiles_x * tiles_y), 0U);
 
     for (const auto& tile : active_tiles_) {
         const int min_ty = std::max(0, tile.y - kMoistureHaloTiles);
@@ -540,25 +538,41 @@ std::vector<std::size_t> WildfireEngine::buildMoistureUpdateIndices() const {
 
         for (int ty = min_ty; ty <= max_ty; ++ty) {
             for (int tx = min_tx; tx <= max_tx; ++tx) {
-                const std::size_t x0 = static_cast<std::size_t>(tx) * config_.tile_cells;
-                const std::size_t y0 = static_cast<std::size_t>(ty) * config_.tile_cells;
-                const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
-                const std::size_t y1 = std::min(s.height, y0 + config_.tile_cells);
+                selected_tiles[tileIndex(static_cast<std::size_t>(tx), static_cast<std::size_t>(ty), static_cast<std::size_t>(tiles_x))] = 1U;
+            }
+        }
+    }
 
-                for (std::size_t y = y0; y < y1; ++y) {
-                    for (std::size_t x = x0; x < x1; ++x) {
-                        const auto idx = dynamic_.phi.index(x, y);
-                        if (landscape_.burnable_mask[idx] != 0U) {
-                            indices.push_back(idx);
-                        }
+    std::size_t selected_tile_count = 0;
+    for (const auto flag : selected_tiles) {
+        selected_tile_count += static_cast<std::size_t>(flag != 0U);
+    }
+
+    std::vector<std::size_t> indices;
+    indices.reserve(selected_tile_count * config_.tile_cells * config_.tile_cells);
+
+    for (int ty = 0; ty < tiles_y; ++ty) {
+        for (int tx = 0; tx < tiles_x; ++tx) {
+            if (selected_tiles[tileIndex(static_cast<std::size_t>(tx), static_cast<std::size_t>(ty), static_cast<std::size_t>(tiles_x))] == 0U) {
+                continue;
+            }
+
+            const std::size_t x0 = static_cast<std::size_t>(tx) * config_.tile_cells;
+            const std::size_t y0 = static_cast<std::size_t>(ty) * config_.tile_cells;
+            const std::size_t x1 = std::min(s.width, x0 + config_.tile_cells);
+            const std::size_t y1 = std::min(s.height, y0 + config_.tile_cells);
+
+            for (std::size_t y = y0; y < y1; ++y) {
+                for (std::size_t x = x0; x < x1; ++x) {
+                    const auto idx = dynamic_.phi.index(x, y);
+                    if (landscape_.burnable_mask[idx] != 0U) {
+                        indices.push_back(idx);
                     }
                 }
             }
         }
     }
 
-    std::sort(indices.begin(), indices.end());
-    indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
     return indices;
 }
 
