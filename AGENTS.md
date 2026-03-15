@@ -308,6 +308,7 @@ For continuity on the current effort, start from:
 - Rejected Phase 6 in-place front advance slice: [docs/2026-03-15_phase6_inplace_front_advance_plan.md](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
 - Rejected Phase 6 bounded phi reinit slice: [docs/2026-03-15_phase6_bounded_phi_reinit_plan.md](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
 - Completed Phase 6 front-work partition slice: [docs/2026-03-15_phase6_front_work_partition_plan.md](docs/2026-03-15_phase6_front_work_partition_plan.md)
+- Active Phase 6 adaptive phi reinit cadence slice: [docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -326,11 +327,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, and the front-work partition slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted in-place `advanceFront()` follow-up, and the attempted bounded `reinitializePhi()` follow-up were all rejected after benchmark review. The next planned slice should be chosen from the remaining measured costs on the new front-work-partition baseline.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, and the front-work partition slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted in-place `advanceFront()` follow-up, and the attempted bounded `reinitializePhi()` follow-up were all rejected after benchmark review. The current active slice is adaptive phi reinit cadence on top of the new front-work-partition baseline.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 front-work partition complete
+### 2026-03-15 - phase 6 adaptive phi reinit cadence plan active
 
 - Branch: `master`
 - Active user instruction:
@@ -342,10 +343,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `31a7350` (`Record front work partition plan`)
-- Completed slice:
-  - Phase 6 front-work partitioning that restricts full spread-cost work to the front and uses a cheaper interior burn-decay path elsewhere
+  - `070347d` (`Partition front work from interior burn decay`)
+- Active slice:
+  - Phase 6 adaptive phi reinit cadence to keep the existing full-domain reinit algorithm but run it less often when the front has barely moved
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md`](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
   - [`docs/2026-03-15_phase6_front_work_partition_plan.md`](docs/2026-03-15_phase6_front_work_partition_plan.md)
   - [`docs/2026-03-15_phase6_bounded_phi_reinit_plan.md`](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
   - [`docs/2026-03-15_phase6_inplace_front_advance_plan.md`](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
@@ -377,9 +379,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
-  - the front-work partition slice is implemented and validated locally
-  - `interactive_medium` dropped from the `ac46dd9` baseline average of about `11236.70 ms` to about `8729.49 ms` in repeated runs
-  - the slice intentionally changes runtime behavior, so new digests and scenario summaries are expected and documented
+  - the front-work partition slice is committed at `070347d`
+  - the new repeated `interactive_medium` phase sample is `build_front_work_ms≈515-516`, `stable_dt_ms≈2556-2569`, `advance_front_ms≈2780-2798`, `reinit_phi_ms≈2206-2244`
+  - the active follow-up plan keeps the current reinit algorithm and targets cadence rather than another spatial rewrite
 - Validation status:
   - `scripts\configure.ps1`
   - `scripts\build.ps1 -Configuration Debug`
@@ -394,7 +396,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - rejected `advanceFront()` experiment repeat summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11387.64 wall_ms_avg=11419.53 wall_ms_max=11451.41 digest=d47c2039e4d8e966` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11440.79 wall_ms_avg=11458.52 wall_ms_max=11476.25 digest=d47c2039e4d8e966`
   - rejected bounded `reinitializePhi()` summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11682.06 wall_ms_avg=11684.75 wall_ms_max=11687.43 digest=d47c2039e4d8e966`
 - Next gate:
-  - create the next focused hotspot plan from the new baseline, likely revisiting `reinitializePhi()` or `computeStableDt()` with the reduced front-work set
+  - add accumulated-front-travel bookkeeping, gate periodic `reinitializePhi()` on the new cadence rule, and re-measure the `reinit_phi` bucket
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -472,4 +474,8 @@ next immediate task: distinguish true front cells from interior burning cells an
 2026-03-15 23:02 America/Chicago
 phase 6 front-work partition validated locally with a substantial benchmark win and intentional digest changes
 next immediate task: update docs, checkpoint the slice, then choose the next hotspot from the new baseline
+
+2026-03-15 23:14 America/Chicago
+phase 6 adaptive phi reinit cadence plan is recorded and active
+next immediate task: keep the current full-domain reinit algorithm, add accumulated-front-travel gating, and see whether the `reinit_phi` bucket can drop without another rewrite
 

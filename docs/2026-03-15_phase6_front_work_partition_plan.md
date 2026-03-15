@@ -59,7 +59,7 @@ Excluded:
 - [x] Add focused regression coverage for the cheaper interior burn path
 - [x] Run build, test, and benchmark validation
 - [x] Record the observed timing and digest impact in docs
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 
