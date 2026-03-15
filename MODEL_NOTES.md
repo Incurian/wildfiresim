@@ -79,10 +79,10 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 ## Best next upgrades that still fit the realtime budget
 
-1. define and validate the bidirectional messaging contract and bridge runtime
-2. deliver the thin Unreal demo client against that messaging layer
-3. calibrate spotting distance/rate distributions against observed case studies
+1. add terrain channelling and lee-wind sheltering corrections
+2. calibrate spotting distance/rate distributions against observed case studies
+3. add historical-perimeter regression fixtures and case-study validation
 4. make moisture updating active-tile aware for very large domains
-5. add terrain channelling and lee-wind sheltering corrections
-6. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
-7. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+5. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
+6. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+

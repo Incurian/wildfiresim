@@ -10,11 +10,24 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, and the Phase 3 messaging/bridge slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, and a validated reference client, but it does not yet have an Unreal client
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 3 messaging/bridge slice, and the Phase 4 minimal Unreal client slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, a validated reference client, and a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
 
+## Shared Machine Coordination
+
+There are currently two Codex agents working on this machine in `D:\spaceswarm` and `E:\wildfiresim`.
+
+Treat Unreal Engine, `Build.bat`, `UnrealEditor-Cmd.exe`, and other heavyweight local toolchain processes as shared infrastructure.
+
+Rules:
+
+- do not kill, restart, or clean up processes you did not start in this session
+- do not assume exclusive ownership of default ports, editor instances, or local tool state when another safe option exists
+- use timeless decision theory when deconflicting: choose the action that would still be safe if the other agent made the same choice at the same time
+- prefer ephemeral ports, repo-local output paths, explicit log files, and inspect-before-intervene workflows
+- if process ownership is ambiguous, yield or surface the conflict instead of forcing cleanup
 ## Current Repo State
 
 The repository currently contains:
@@ -36,7 +49,7 @@ The repository currently contains:
 Known current gaps:
 
 - the repo now has a bounded ingest path for preprocessed Arc ASCII rasters and scalar weather CSV, but it still lacks raw GeoTIFF/LANDFIRE automation, reprojection, and gridded weather ingest
-- there is still no Unreal demo client surface
+- the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
 
 ## Canonical Design Invariants
@@ -188,6 +201,7 @@ Update the plan incrementally while the work is in progress.
 - When using the `shell_command` write fallback, call out explicitly in commentary that the file is being written via a PowerShell here-string plus `Set-Content` so the user can recognize the tool path.
 - Avoid overlapping edits to the same file from multiple concurrent actions.
 - Do not force-kill processes that were not started in this session unless the user explicitly asks for that intervention.
+- When another local Codex workspace may be using the same external tool, prefer symmetrical low-conflict actions such as ephemeral ports, explicit logs, and repo-local outputs over shared mutable state.
 - Record recurring tool or sandbox edit failures here if they become stable enough to warrant a repo-specific workaround.
 
 ### Validation
@@ -279,7 +293,9 @@ For continuity on the current effort, start from:
 - Phase 1 completion record: [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md)
 - Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
-- Active Phase 4 plan: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+- Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+- Active Phase 5 plan: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
+- Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
@@ -297,11 +313,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 3 is complete locally. Phase 4 minimal Unreal client work is now active; start from the focused Phase 4 plan and keep the client thin on top of the existing bridge protocol and authoritative engine seams.
+Phase 4 is complete locally. Phase 5 terrain wind corrections are now the active slice; start from the focused Phase 5 plan and keep the correction bounded, deterministic, and inside the existing realtime budget.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 4 minimal unreal client in progress
+### 2026-03-15 - phase 4 complete, phase 5 terrain wind corrections active
 
 - Branch: `master`
 - Active user instruction:
@@ -309,14 +325,19 @@ Phase 3 is complete locally. Phase 4 minimal Unreal client work is now active; s
   - minor user interruptions for status or clarification should not stop forward execution
   - record every newly created or loaded focused plan in `AGENTS.md` along with current status
   - do not force-kill processes that were not started in this session, especially Unreal Engine processes
+  - use timeless decision theory to deconflict with the parallel `D:\spaceswarm` agent and prefer actions that remain safe under symmetry
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `afe14f7` (`Refresh phase 0 handoff`)
+  - `4ceb09b` (`Checkpoint through phase 3 and plan phase 4`)
+- Completed slice:
+  - Phase 4 minimal Unreal client on top of the validated Phase 3 bridge contract
 - Active slice:
-  - implement Phase 4 minimal Unreal client infrastructure on top of the validated Phase 3 bridge contract
+  - implement the first bounded Phase 5 terrain wind exposure and lee-shelter correction in the core spread path
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
   - [`docs/2026-03-15_phase4_minimal_unreal_client_plan.md`](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+  - [`docs/unreal_client.md`](docs/unreal_client.md)
   - [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md)
   - [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
   - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
@@ -326,28 +347,24 @@ Phase 3 is complete locally. Phase 4 minimal Unreal client work is now active; s
   - completed Phase 1 verified fuel catalog replacement and provenance capture
   - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
-  - created the focused Phase 4 Unreal client plan and updated the planning SOP with checkpoint-commit expectations
+  - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
+  - created the focused Phase 5 terrain wind corrections plan
 - Current status:
-  - Phase 3 is complete locally and validated
-  - Phase 4 planning is complete and implementation is beginning
-  - the next immediate task is to checkpoint the validated baseline, then land the Unreal project, runtime module, and smoke path
+  - Phase 4 is complete locally and validated
+  - the Unreal client now connects to the bridge, renders front samples, submits commands, and exits cleanly on smoke success
+  - Phase 5 planning is complete and implementation is the next immediate task
 - Validation status:
-  - `scripts\configure.ps1`
-  - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
   - `scripts\protocol_smoke.ps1 -Configuration Debug`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug`
-  - `scripts\smoke_demo.ps1 -Configuration Debug`
-  - `scripts\benchmark.ps1 -Configuration Debug`
+  - `scripts\build_unreal_client.ps1 -ClientConfiguration Development`
+  - `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`
   - protocol smoke markers: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
-  - ingest smoke digest: `3761b7090ced4dcf`
-  - benchmark snapshot: `small_smoke` `1365.34 ms`, `interactive_medium` `12977.64 ms`, `acreage_stress` `31404.57 ms`
+  - Unreal smoke markers: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
+  - current benchmark baseline remains the Phase 3 snapshot because Phase 4 did not change the core engine
 - Next gate:
-  - checkpoint the validated Phase 1-3 baseline and land the minimal Unreal project, build flow, and headless smoke path
+  - checkpoint the completed Phase 4 slice in git, then land the bounded Phase 5 terrain wind correction with deterministic tests and benchmark evidence
 ## Scratch Pad
 
 2026-03-15 16:02 America/Chicago
-phase 4 minimal unreal client is active
-next immediate task: checkpoint the validated Phase 1-3 baseline, then land the Unreal project and smoke path from the focused phase 4 plan
-
-
+phase 4 minimal unreal client is complete locally and phase 5 terrain wind corrections are now active
+next immediate task: checkpoint phase 4, then implement the bounded terrain wind exposure / lee-shelter correction from the focused phase 5 plan

@@ -6,7 +6,7 @@ The codebase is intentionally performance-first. It aims to improve realism wher
 
 ## Current Status
 
-The repo now has validated Phase 0, Phase 1, Phase 2, and Phase 3 foundations:
+The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 foundations:
 
 - managed Visual Studio 2022 / CMake workflow scripts
 - CTest-backed repo-owned tests
@@ -18,9 +18,10 @@ The repo now has validated Phase 0, Phase 1, Phase 2, and Phase 3 foundations:
 - checked-in ingest fixtures plus a dedicated ingest smoke executable/script
 - a versioned JSON-line messaging protocol over TCP
 - an authoritative bridge runtime plus a reference CLI client
+- a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
 - the original `wildfire_demo` smoke surface
 
-The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The next major systems step is Phase 4: the minimal Unreal demo client.
+The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The next major systems step is Phase 5: calibration and bounded fidelity upgrades.
 
 ## Build And Validate
 
@@ -34,6 +35,8 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -ClientConfiguration Development
+powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
 
 Useful benchmark options:
@@ -43,7 +46,7 @@ powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration De
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium
 ```
 
-The managed scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`.
+The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. The Unreal workflow assumes the aligned local engine root at `D:\UE571`.
 
 ## Fuel Catalog Provenance
 
@@ -80,6 +83,18 @@ Phase 3 adds the first repo-owned bidirectional protocol layer:
 
 Protocol v1 uses newline-delimited JSON over TCP with explicit `hello`, `welcome`, `attach`, `ping`, `pong`, `submit_command`, `command_ack`, `protocol_error`, and `frame` flows. Frame delivery is latest-only per attached client so slow consumers do not stall the authoritative sim loop.
 
+## Unreal Client
+
+Phase 4 adds the first repo-owned Unreal demo client:
+
+- project root: [`ue_client/`](ue_client)
+- workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
+- client quickstart: [`ue_client/README.md`](ue_client/README.md)
+- managed build script: [`scripts/build_unreal_client.ps1`](scripts/build_unreal_client.ps1)
+- managed smoke script: [`scripts/smoke_unreal_client.ps1`](scripts/smoke_unreal_client.ps1)
+
+The validated Phase 4 surface is the editor target plus the headless smoke loop. `scripts\build_unreal_client.ps1` builds the editor target by default, and `scripts\smoke_unreal_client.ps1` proves bridge connect, frame consumption, render update, command acknowledgement, and clean self-exit. Optional standalone game-target builds remain deferred because they are not needed for the minimal demo loop and have shown an Unreal/toolchain-side compiler failure in this local environment.
+
 ## Project Layout
 
 - `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, and messaging/bridge surfaces
@@ -87,31 +102,32 @@ Protocol v1 uses newline-delimited JSON over TCP with explicit `hello`, `welcome
 - `examples/demo_main.cpp`: smoke/demo executable
 - `tools/`: benchmark runner, ingest smoke executable, bridge/runtime tools, and reusable benchmark scenarios
 - `tests/`: repo-owned test harness plus focused unit/integration tests
-- `scripts/`: managed configure/build/test/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints
+- `scripts/`: managed configure/build/test/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
 - `data/fuel/`: checked-in canonical fuel source tables used for provenance and validation
 - `data/fixtures/ingest_sample/`: checked-in sample ingest inputs for importer validation and smoke coverage
-- `docs/`: roadmap, planning SOP, toolchain notes, provenance notes, and focused phase plans
+- `docs/`: roadmap, planning SOP, toolchain notes, provenance notes, Unreal workflow notes, and focused phase plans
+- `ue_client/`: Unreal project, runtime module, and repo-owned demo client code
 - `MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities
 - `CODEX_HANDOVER.md`: single-file architecture and source snapshot for continuity
 - `AGENTS.md`: repo workflow contract and current handoff
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 3 bridge landing:
+Observed locally on March 15, 2026 after the Phase 4 Unreal client landing:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+- Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
 - `small_smoke`: about `1.37 s`, digest `14688a2a8bdc2311`
 - `interactive_medium`: about `12.98 s`, digest `184bc6ccc283ae3e`
 - `acreage_stress`: about `31.40 s`, digest `ac7189d516a7e267`
 
-The synthetic benchmark digests are unchanged from the validated Phase 2 baseline, which is the expected outcome for a transport-only slice. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes, the protocol smoke record, and the updated benchmark snapshot.
+The synthetic benchmark snapshot is unchanged from the validated Phase 3 baseline, which is the expected outcome for a client-only slice. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
-## Unreal-Facing Interface
+## Integration Surface
 
-The engine remains transport-agnostic at the core, but it now has a validated repo-owned bridge layer:
+The engine remains transport-agnostic at the core, and the validated downstream surfaces are now:
 
-- `submit(CommandPayload)` is the inbound command path
-- `buildFrameDelta(...)` plus `summary()` are the current outbound bridge path
-- `buildFrameDelta(...)` supports pull-style synchronization
-
-A minimal Unreal demo client is planned next, but Unreal is not part of Phase 3.
+- `submit(CommandPayload)` for inbound interventions
+- `buildFrameDelta(...)` plus `summary()` for outbound synchronization
+- the Phase 3 JSON-line bridge runtime for network transport
+- the Phase 4 Unreal client for thin visualization and operator messaging

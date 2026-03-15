@@ -6,3 +6,8 @@ Testing/
 *.user
 *.VC.db
 *.VC.opendb
+
+ue_client/Binaries/
+ue_client/DerivedDataCache/
+ue_client/Intermediate/
+ue_client/Saved/

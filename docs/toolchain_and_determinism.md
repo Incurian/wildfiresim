@@ -3,13 +3,14 @@
 ## Toolchain
 
 - Primary compiler family: MSVC via Visual Studio 2022
-- Build system: CMake presets
-- Managed commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
-- Language level: C++20
+- Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
+- Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
-This repo is intentionally MSVC-first so the core simulation workflow stays aligned with the broader Unreal Engine 5.7 toolchain family planned for later bidirectional demo work.
+This repo is intentionally MSVC-first so the core simulation workflow stays aligned with the broader Unreal Engine 5.7 toolchain family.
 
-Future Unreal-facing work in this workspace should stay aligned with:
+Aligned local Unreal references:
 
 - local Unreal engine root: `D:\UE571`
 - Unreal workflow references from `D:\spaceswarm\docs\unreal_lessons_learned.md`
@@ -52,9 +53,13 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -ClientConfiguration Development
+powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
+
+Phase 4 intentionally validates the Unreal editor target and the headless smoke path, not a packaged game build. `scripts\build_unreal_client.ps1` builds `WildfireUEClientEditor` by default. `-IncludeGameTarget` is available for explicit standalone experiments, but that path is not required for the minimal Unreal slice and has shown an Unreal/toolchain-side internal compiler failure in this local environment.
 
 ## Benchmark Snapshot
 
@@ -104,5 +109,19 @@ Interpretation:
 - the Phase 3 bridge is transport-only, and the synthetic benchmark digests remained identical to the validated Phase 2 baseline
 - runtime wall-clock stayed in the same band as the earlier validated baseline
 - the repo now has a managed end-to-end protocol smoke path that exercises handshake, attach, ping/pong, command ack, and latest-only frame delivery without Unreal in the loop
+
+Phase 4 Unreal client snapshot, observed locally on March 15, 2026 after landing the minimal repo-owned UE client:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\protocol_smoke.ps1 -Configuration Debug`: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+- `scripts\build_unreal_client.ps1 -ClientConfiguration Development`: `WildfireUEClientEditor` build succeeded
+- `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
+- synthetic benchmark snapshot remains the Phase 3 baseline: `small_smoke` `1365.34 ms`, `interactive_medium` `12977.64 ms`, `acreage_stress` `31404.57 ms`
+
+Interpretation:
+
+- the Unreal client is a thin consumer on top of the authoritative bridge and did not change core-engine benchmark behavior
+- the critical Phase 4 success condition is now repeatably validated through the managed smoke script
+- the key protocol integration bug was newline-delimited framing: Unreal must emit condensed one-line JSON because the bridge consumes JSON-lines
 
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

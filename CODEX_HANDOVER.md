@@ -11,13 +11,14 @@ It contains:
 
 ## Current state
 
-This repo now has the first closed-loop engineering baseline for the realtime wildfire path:
+This repo now has the first closed-loop interactive baseline for the realtime wildfire path:
 - tiled raster landscape
 - active-band signed-distance front tracking
 - runtime suppression overlays
 - transport-agnostic core engine seams
 - load-time landscape/weather ingest for preprocessed inputs
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
+- a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
@@ -35,19 +36,21 @@ This is materially better than the old heuristic, but it is still an operational
 - the runtime now uses a checked-in Scott/Burgan source table plus provenance notes; see `data/fuel/scott_burgan_40_verified.csv` and `docs/fuel_catalog_provenance.md`
 - the runtime now also has a bounded ingest contract for preprocessed landscapes and weather; see `include/wf/ingest.hpp`, `src/ingest.cpp`, and `docs/landscape_weather_ingest.md`
 - the repo now has a real bidirectional protocol and bridge runtime; see `include/wf/protocol.hpp`, `src/protocol.cpp`, `include/wf/bridge.hpp`, `src/bridge.cpp`, and `docs/messaging_protocol.md`
+- the repo now has a thin Unreal client that consumes the existing bridge contract rather than creating a second simulation authority; see `ue_client/` and `docs/unreal_client.md`
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver
 - ingest is load-time only and intentionally limited to aligned Arc ASCII rasters plus scalar weather CSV, not raw GeoTIFF/reprojection tooling
+- the validated Unreal surface is the editor target plus the headless smoke loop; packaged game-target validation remains deferred
 - there is no coupled atmosphere/plume model
 - legacy fuel ID `0` is still a repo-local alias that maps to `99 / NB9` behavior for existing fixtures
 
 ## Recommended next work, in order
 
-1. Deliver the minimal Unreal demo client against the validated messaging layer.
+1. Add the first bounded terrain wind exposure and lee-shelter correction in the core spread path.
 2. Calibrate spotting rate and distance distributions against historical incidents.
-3. Add terrain wind-channeling and lee-shelter corrections.
-4. Add historical-perimeter regression fixtures and case-study validation.
+3. Add historical-perimeter regression fixtures and case-study validation.
+4. Make moisture updating more active-tile aware for very large domains if benchmarks justify it.
 5. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
 6. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 
@@ -63,18 +66,27 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -ClientConfiguration Development
+powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
 
 OpenMP support remains opt-in in CMake because it slowed the demo in this environment when enabled by default.
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 3 messaging/bridge landing:
+Observed locally on March 15, 2026 after the Phase 4 Unreal client landing:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
   - `BRIDGE_COMMAND_ACCEPTED`
   - `PROTOCOL_CLIENT_SUCCESS`
+- Unreal smoke:
+  - `BRIDGE_SESSION_ACCEPTED`
+  - `BRIDGE_COMMAND_ACCEPTED`
+  - `Wildfire connected`
+  - `Wildfire render update`
+  - `Wildfire command ack`
+  - `Wildfire smoke success`
 - ingest smoke:
   - `INGEST_SMOKE ... sim_time_s=120 ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=3761b7090ced4dcf`
 - smoke demo summary at `720 s`:
@@ -88,7 +100,7 @@ Observed locally on March 15, 2026 after the Phase 3 messaging/bridge landing:
   - `small_smoke`: about `1365.34 ms`, digest `14688a2a8bdc2311`
   - `interactive_medium`: about `12977.64 ms`, digest `184bc6ccc283ae3e`
   - `acreage_stress`: about `31404.57 ms`, digest `ac7189d516a7e267`
-- repeated `acreage_stress` samples from the verified-catalog baseline with the same digest still land in the low-31s to low-32s second band in this environment
+- the Phase 4 Unreal slice did not change the core benchmark baseline, which is the expected outcome for a thin client-only integration
 
 ## File map
 - `CMakeLists.txt`
@@ -126,7 +138,12 @@ Observed locally on March 15, 2026 after the Phase 3 messaging/bridge landing:
 - `docs/landscape_weather_ingest.md`
 - `docs/fuel_catalog_provenance.md`
 - `docs/messaging_protocol.md`
+- `docs/unreal_client.md`
 - `docs/2026-03-15_phase4_minimal_unreal_client_plan.md`
+- `docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`
+- `scripts/build_unreal_client.ps1`
+- `scripts/smoke_unreal_client.ps1`
+- `ue_client/`
 ## Full source listings
 
 
@@ -2924,5 +2941,6 @@ int main() {
 }
 
 ```
+
 
 
