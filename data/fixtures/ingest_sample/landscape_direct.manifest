@@ -1,0 +1,13 @@
+format=wf_landscape_manifest_v1
+fuel_model_id=fuel_model_id.asc
+fuel_model_id_nodata=99
+elevation_m=elevation_m.asc
+canopy_cover=canopy_cover_pct.asc
+canopy_cover_scale=0.01
+canopy_base_height_m=canopy_base_height_dm.asc
+canopy_base_height_scale=0.1
+canopy_bulk_density=canopy_bulk_density_gpm3.asc
+canopy_bulk_density_scale=0.001
+slope_x=slope_x_permille.asc
+slope_y=slope_y_permille.asc
+slope_component_scale=0.001

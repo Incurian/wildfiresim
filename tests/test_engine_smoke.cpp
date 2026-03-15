@@ -13,7 +13,7 @@ WF_TEST(engine_advances_fixture_and_applies_commands) {
 
     wf::WildfireEngine engine(config);
     engine.loadLandscape(landscape);
-    engine.loadFuelCatalog(wf::FuelCatalog::makeApproximateFBFM40Catalog());
+    engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
     engine.setWeatherTimeline(wf::fixtures::makeSyntheticWeather(spec.width, spec.height, spec.cell_size_m));
     engine.initializeFromIgnitions(wf::fixtures::makeInitialIgnitions(spec));
     for (const auto& command : wf::fixtures::makeInterventionSchedule(spec)) {
@@ -31,3 +31,4 @@ WF_TEST(engine_advances_fixture_and_applies_commands) {
     WF_ASSERT(!frame.front_samples.empty());
     WF_ASSERT(frame.applied_commands.size() >= 4);
 }
+

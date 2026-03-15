@@ -44,7 +44,7 @@ int runScenario(const wf::BenchmarkScenario& scenario, int repeat) {
     for (int pass = 0; pass < repeat; ++pass) {
         wf::WildfireEngine engine(scenario.config);
         engine.loadLandscape(scenario.landscape);
-        engine.loadFuelCatalog(wf::FuelCatalog::makeApproximateFBFM40Catalog());
+        engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
         engine.setWeatherTimeline(scenario.weather);
         engine.initializeFromIgnitions(scenario.ignitions);
         for (const auto& command : scenario.commands) {
@@ -102,3 +102,4 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
+

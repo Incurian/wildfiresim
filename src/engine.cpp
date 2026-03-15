@@ -122,7 +122,7 @@ bool isFiniteArrival(double t) {
 
 WildfireEngine::WildfireEngine(EngineConfig config)
     : config_(config),
-      fuel_catalog_(FuelCatalog::makeApproximateFBFM40Catalog()) {}
+      fuel_catalog_(FuelCatalog::makeScottBurgan40Catalog()) {}
 
 void WildfireEngine::loadLandscape(LandscapeStatic landscape) {
     validateLandscape(landscape);
@@ -1153,3 +1153,4 @@ SnapshotSummary WildfireEngine::summary() const {
 }
 
 } // namespace wf
+

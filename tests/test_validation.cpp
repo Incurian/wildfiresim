@@ -15,7 +15,7 @@ wf::WildfireEngine makeEngine(bool add_extra_ignition) {
 
     wf::WildfireEngine engine(config);
     engine.loadLandscape(landscape);
-    engine.loadFuelCatalog(wf::FuelCatalog::makeApproximateFBFM40Catalog());
+    engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
     engine.setWeatherTimeline(wf::fixtures::makeSyntheticWeather(spec.width, spec.height, spec.cell_size_m));
     engine.initializeFromIgnitions(wf::fixtures::makeInitialIgnitions(spec));
     for (const auto& command : wf::fixtures::makeInterventionSchedule(spec)) {
@@ -60,3 +60,4 @@ WF_TEST(benchmark_metrics_format_includes_scenario_and_digest) {
     WF_ASSERT(line.find("scenario=small_smoke") != std::string::npos);
     WF_ASSERT(line.find(wf::formatDigest(metrics.state_digest)) != std::string::npos);
 }
+

@@ -10,7 +10,7 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, and baseline CI, but it does not yet have verified fuel tables, real-data ingest, messaging, or an Unreal client
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, and the Phase 3 messaging/bridge slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, and a validated reference client, but it does not yet have an Unreal client
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
@@ -19,13 +19,14 @@
 
 The repository currently contains:
 
-- [`docs/`](docs/): roadmap, planning SOP, toolchain notes, and focused phase plans
-- [`scripts/`](scripts/): managed configure/build/test/smoke/benchmark entrypoints for Visual Studio users
-- `include/wf/`: public API, math/grid helpers, weather, commands, fuel catalog, streaming, snapshot types, validation helpers, and engine interfaces
-- `src/`: geometry helpers, weather/moisture updates, fuel catalog implementation, validation support, and the wildfire engine kernel
-- `tools/`: benchmark runner and benchmark scenario definitions
+- [`docs/`](docs/): roadmap, planning SOP, toolchain notes, ingest contract notes, and focused phase plans
+- [`scripts/`](scripts/): managed configure/build/test/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
+- `include/wf/`: public API, math/grid helpers, ingest interfaces, weather, commands, fuel catalog, streaming, snapshot types, validation helpers, protocol/bridge surfaces, and engine interfaces
+- `src/`: ingest normalization, geometry helpers, weather/moisture updates, fuel catalog implementation, protocol/bridge runtime support, validation support, and the wildfire engine kernel
+- `tools/`: benchmark runner, ingest smoke executable, bridge/runtime tools, reference protocol client, and benchmark scenario definitions
 - `tests/`: repo-owned test harness, unit/integration coverage, and synthetic fixture builders
 - `examples/`: the `wildfire_demo` sanity-check executable
+- [`data/`](data/): checked-in verified fuel tables and importer sample fixtures
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
 - [`README.md`](README.md): developer-facing project overview and workflow
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
@@ -34,8 +35,8 @@ The repository currently contains:
 
 Known current gaps:
 
-- the fuel catalog is still approximate rather than verified against a standard source
-- there are still no LANDFIRE-style importers, bridge runtime, or Unreal demo client
+- the repo now has a bounded ingest path for preprocessed Arc ASCII rasters and scalar weather CSV, but it still lacks raw GeoTIFF/LANDFIRE automation, reprojection, and gridded weather ingest
+- there is still no Unreal demo client surface
 - historical calibration and case-study regression work have not started yet
 
 ## Canonical Design Invariants
@@ -49,7 +50,7 @@ These rules come from the handover and current implementation and should remain 
 - Interactive interventions must flow through the command path (`submit(...)`) instead of mutating engine state ad hoc from external callers.
 - Transport or client integration must stay decoupled from the core engine; `submit(...)`, `attachRealtimeSink(...)`, and `buildFrameDelta(...)` are the current integration seam.
 - Realtime usability is a hard constraint. Accuracy upgrades should justify their runtime and complexity cost.
-- The current fuel catalog is category-compatible with Scott/Burgan families but is not yet a verified standard transcription.
+- The runtime fuel catalog is now backed by a checked-in Scott/Burgan source table, but several extension fields remain project heuristics.
 - Spotting remains a lightweight stochastic event model, not a full ember transport solver.
 - Moisture remains a fast timelag model, not a full Nelson-style moisture solver.
 - There is no coupled atmosphere, plume, or CFD model in the current architecture.
@@ -59,8 +60,9 @@ These rules come from the handover and current implementation and should remain 
 Primary implementation roots:
 
 - `include/wf/types.hpp`, `include/wf/grid.hpp`, `include/wf/geometry.hpp`: shared math, geometry, and grid primitives
+- `include/wf/ingest.hpp`, `src/ingest.cpp`: manifest parsing, Arc ASCII normalization, and weather CSV loading
 - `include/wf/weather.hpp`, `src/weather.cpp`: weather timeline interpolation and moisture-field updates
-- `include/wf/fuel.hpp`, `src/fuel.cpp`: fuel model definitions and the approximate FBFM40-family catalog
+- `include/wf/fuel.hpp`, `src/fuel.cpp`: fuel model definitions, compiled Scott/Burgan catalog mirror, dense ID lookup, and nonburnable alias handling
 - `include/wf/commands.hpp`: ignition and suppression command model
 - `include/wf/snapshot.hpp`, `include/wf/streaming.hpp`: outbound frame and realtime sink surfaces
 - `include/wf/validation.hpp`, `src/validation.cpp`: state digests and benchmark-report formatting
@@ -76,6 +78,12 @@ Detailed references currently live here:
 - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md): authoritative one-file handoff, architecture summary, next-step roadmap, and current source snapshot
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, included features, simplifications, and recommended upgrades
 - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md): canonical repo-level roadmap from the current engine baseline to a validated realtime closed loop
+- [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md): manifest schema, supported raster/weather inputs, normalization rules, and sample ingest workflow
+- [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md): source citation, field mapping, transforms, and nonburnable alias notes for the verified catalog
+- [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md): completed Phase 3 slice plan and validation record
+- [docs/messaging_protocol.md](docs/messaging_protocol.md): protocol semantics, envelope schema, and delivery guarantees
+- [docs/2026-03-15_phase2_landscape_weather_ingest_plan.md](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md): completed Phase 2 slice plan and validation record
+- [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md): completed Phase 1 plan for verified fuel catalog and data provenance work
 - [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md): completed Phase 0 slice plan and validation record
 - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md): MSVC/CMake workflow, compile defaults, and benchmark snapshot
 - [`docs/planning_sop.md`](docs/planning_sop.md): repo standard for roadmap and focused slice plans
@@ -91,6 +99,7 @@ Useful current commands:
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
 ```
@@ -100,6 +109,7 @@ Operational notes:
 - The managed scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they work even when those tools are not on `PATH`.
 - `WF_ENABLE_OPENMP` remains opt-in because the current handover notes that enabling OpenMP by default was not a clear win in this environment.
 - For later Unreal-aligned work, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as baseline workflow references.
+- Commit frequently at validated slice boundaries; if a focused plan will span more than a quick local edit, include explicit checkpoint commit items in its checklist.
 - The aligned local Unreal engine root for future work is `D:\UE571`.
 - Do not force-kill processes that were not started in this session, especially Unreal Engine processes that may belong to another active workspace.
 
@@ -167,6 +177,7 @@ Update the plan incrementally while the work is in progress.
 - Delete dead code and unused includes.
 - Do not revert unrelated local changes.
 - Keep branches focused and commit in logical units. On a new repo, create the initial commit as soon as the first validated slice lands instead of letting validated work accumulate uncommitted.
+- For larger multi-file slices, checkpoint validated work frequently instead of letting multiple completed phases sit only in the worktree.
 
 ### Edit Reliability
 
@@ -183,7 +194,7 @@ Update the plan incrementally while the work is in progress.
 
 Current reality:
 
-- managed configure/build/test/smoke/benchmark commands exist under [`scripts/`](scripts/)
+- managed configure/build/test/ingest-smoke/demo-smoke/benchmark commands exist under [`scripts/`](scripts/)
 - the repo-owned bootstrap test suite is wired into CTest
 - the Windows CI workflow lives at [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml)
 - the repo now has a working benchmark runner, synthetic fixture layer, and deterministic state-digest seam in addition to the original demo executable
@@ -200,7 +211,7 @@ Known caveats in this environment:
 
 - OpenMP is optional and should not be enabled by default without evidence that it helps.
 - The current benchmark and regression layer is built on synthetic fixtures, not historical incident baselines yet.
-- Verified fuel tables, real-data ingest, and Unreal integration remain future phases.
+- Real-data ingest and Unreal integration remain future phases, and the verified catalog still carries explicit project-side extension fields.
 
 ### Live Surfaces
 
@@ -209,6 +220,7 @@ Treat these as live validation surfaces once their implementations exist:
 - the core engine library
 - the `wildfire_demo` executable
 - the `wildfire_benchmark` executable
+- the `wildfire_ingest_smoke` executable
 - the inbound command path through `submit(...)`
 - the outbound realtime sink path through `attachRealtimeSink(...)`
 - the pull-style synchronization path through `buildFrameDelta(...)`
@@ -264,6 +276,12 @@ For continuity on the current effort, start from:
 - Modeling baseline: [`MODEL_NOTES.md`](MODEL_NOTES.md)
 - Master roadmap: [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
 - Toolchain baseline: [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
+- Phase 1 completion record: [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md)
+- Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
+- Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
+- Active Phase 4 plan: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+- Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+- Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -279,56 +297,57 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 0 is complete locally. The next non-trivial engineering step should be a focused Phase 1 plan for the verified fuel catalog and data-provenance slice.
+Phase 3 is complete locally. Phase 4 minimal Unreal client work is now active; start from the focused Phase 4 plan and keep the client thin on top of the existing bridge protocol and authoritative engine seams.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 0 complete
+### 2026-03-15 - phase 4 minimal unreal client in progress
 
 - Branch: `master`
 - Active user instruction:
-  - continue executing until Phase 0 is complete or a real blocker requires user intervention or a user decision
+  - continue executing through the active phase until a real blocker, external dependency, or user decision requires intervention
   - minor user interruptions for status or clarification should not stop forward execution
+  - record every newly created or loaded focused plan in `AGENTS.md` along with current status
   - do not force-kill processes that were not started in this session, especially Unreal Engine processes
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
+  - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - none; this repo started the slice with no commits
+  - `afe14f7` (`Refresh phase 0 handoff`)
 - Active slice:
-  - complete Phase 0 engineering guardrails and performance harness work
+  - implement Phase 4 minimal Unreal client infrastructure on top of the validated Phase 3 bridge contract
 - Plan and reference docs:
-  - [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
-  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
+  - [`docs/2026-03-15_phase4_minimal_unreal_client_plan.md`](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+  - [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md)
+  - [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
   - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
-  - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
-  - [`MODEL_NOTES.md`](MODEL_NOTES.md)
+  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
   - [`AGENTS.md`](AGENTS.md)
 - Implemented locally:
-  - Visual Studio 2022 / CMake presets and managed PowerShell workflow scripts
-  - repo-owned CTest harness with geometry, weather, fuel-catalog, engine-smoke, and validation tests
-  - synthetic fixture builders and a named benchmark runner with state digests
-  - Windows CI workflow for configure/build/test
-  - workflow, toolchain, and roadmap docs updated to reflect the validated Phase 0 baseline
-  - `.gitignore` added so local build outputs no longer pollute the worktree
-- Focused validation passed:
-  - `powershell -ExecutionPolicy Bypass -File scripts\configure.ps1`
-  - `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug`
-  - `powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug`
-  - `powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug`
-  - `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug`
-  - observed benchmark snapshot in this environment:
-    - `small_smoke`: about `1269.75 ms`, digest `e52444b0a946b6be`
-    - `interactive_medium`: about `12552.47 ms`, digest `76c2aa1227d8d647`
-    - `acreage_stress`: about `28757.31 ms`, digest `eb1bd95634ff4628`
-- Residual note:
-  - the fuel catalog is still approximate, importer work has not started, and no messaging or Unreal client slices have landed yet
-  - historical calibration and historical-perimeter regression fixtures remain future work
+  - completed Phase 1 verified fuel catalog replacement and provenance capture
+  - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
+  - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
+  - created the focused Phase 4 Unreal client plan and updated the planning SOP with checkpoint-commit expectations
+- Current status:
+  - Phase 3 is complete locally and validated
+  - Phase 4 planning is complete and implementation is beginning
+  - the next immediate task is to checkpoint the validated baseline, then land the Unreal project, runtime module, and smoke path
+- Validation status:
+  - `scripts\configure.ps1`
+  - `scripts\build.ps1 -Configuration Debug`
+  - `scripts\test.ps1 -Configuration Debug`
+  - `scripts\protocol_smoke.ps1 -Configuration Debug`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug`
+  - `scripts\smoke_demo.ps1 -Configuration Debug`
+  - `scripts\benchmark.ps1 -Configuration Debug`
+  - protocol smoke markers: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+  - ingest smoke digest: `3761b7090ced4dcf`
+  - benchmark snapshot: `small_smoke` `1365.34 ms`, `interactive_medium` `12977.64 ms`, `acreage_stress` `31404.57 ms`
 - Next gate:
-  - create the focused Phase 1 plan for verified fuel catalog and data provenance work
-  - use the Phase 0 test, smoke, and benchmark baselines to measure the impact of that next slice
-
+  - checkpoint the validated Phase 1-3 baseline and land the minimal Unreal project, build flow, and headless smoke path
 ## Scratch Pad
 
-2026-03-15 10:02 America/Chicago
-phase 0 is complete and validated locally
-next immediate task: create the Phase 1 verified fuel catalog plan on top of committed baseline `c306c8e`
+2026-03-15 16:02 America/Chicago
+phase 4 minimal unreal client is active
+next immediate task: checkpoint the validated Phase 1-3 baseline, then land the Unreal project and smoke path from the focused phase 4 plan
+
 

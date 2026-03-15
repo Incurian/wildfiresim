@@ -9,6 +9,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - vectoring of wind and slope contributions
 - ellipse-based projection from head fire to arbitrary front normals
 - blended open/sheltered wind adjustment via canopy cover
+- verified Scott/Burgan standard fuel loads, characteristic SAV, bed depth, heat content, and dead moisture of extinction inputs
 
 ### Moisture
 - 1h / 10h / 100h dead fuel moisture fields
@@ -33,23 +34,55 @@ This implementation is meant to be **more accurate without giving up real-time i
 - driven by edge intensity, wind speed, crown participation, and a fuel-specific spotting potential
 - landing ignition probability reduced by high dead fuel moisture, water, retardant, and barriers
 
+### Reproducible ingest
+- manifest-driven Arc ASCII landscape ingest for fuel, elevation, canopy, and burnable-mask layers
+- scalar weather CSV ingest into the existing `WeatherTimeline` seam
+- slope input via direct gradient components, slope/aspect rasters, or derivation from elevation
+- checked-in sample fixtures and a dedicated ingest smoke path for importer validation
+
+## Standard inputs now in place
+
+The runtime fuel catalog is no longer an approximate family stand-in. Phase 1 replaced it with a checked-in Scott/Burgan transcription plus explicit provenance notes:
+
+- canonical source table: [`data/fuel/scott_burgan_40_verified.csv`](data/fuel/scott_burgan_40_verified.csv)
+- provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+
+Source-backed runtime fuel fields now include:
+
+- standard model IDs and names, including the standard nonburnable IDs
+- dead/live loads
+- dynamic versus static herbaceous behavior
+- characteristic SAV
+- fuel bed depth
+- heat content
+- dead moisture of extinction
+
+Phase 2 also adds a repo-owned ingest contract for preprocessed landscapes and weather:
+
+- contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+- sample fixture bundle: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
+- public importer API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
+
 ## Still simplified
 
 The engine is still not a CFD or coupled atmosphere model. Important simplifications remain:
 
-- the fuel catalog is **approximate FBFM40-compatible**, not a verbatim Scott/Burgan numeric transcription
+- `0` remains a repo-local nonburnable alias for legacy fixtures; it maps to `99 / NB9` behavior rather than representing a standard Scott/Burgan model ID
+- several runtime fuel fields remain project heuristics because the current engine needs more than the standard catalog provides: live moisture of extinction, wind adjustment, retardant/water sensitivity, burn duration, spotting potential, and similar extension fields
 - spotting distances and rates are calibrated heuristics, not a full Albini ember transport model
 - moisture fields are spatially resolved but still use light-weight timelag relaxation instead of a full Nelson-class moisture model
+- landscape ingest assumes pre-aligned Arc ASCII rasters; raw GeoTIFF parsing, reprojection, and LANDFIRE download automation are not in this repo yet
+- weather ingest is currently a scalar timeline replicated over the imported domain, not a gridded field ingest path
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms
 - no ember size spectrum or explicit firebrand lofting physics
 - no fuel consumption submodel beyond burn fraction / duration and intensity decay
 
 ## Best next upgrades that still fit the realtime budget
 
-1. replace the approximate fuel catalog with verified Scott/Burgan parameter tables
-2. calibrate spotting distance/rate distributions against observed case studies
-3. make moisture updating active-tile aware for very large domains
-4. add terrain channelling and lee-wind sheltering corrections
-5. add optional ensemble / Monte Carlo mode
-6. add import/export adapters for LANDFIRE-style landscape rasters
-7. add an MTT backend for fast large-batch planning while keeping the current backend for live incident interaction
+1. define and validate the bidirectional messaging contract and bridge runtime
+2. deliver the thin Unreal demo client against that messaging layer
+3. calibrate spotting distance/rate distributions against observed case studies
+4. make moisture updating active-tile aware for very large domains
+5. add terrain channelling and lee-wind sheltering corrections
+6. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
+7. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy

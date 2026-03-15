@@ -1,8 +1,9 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 namespace wf {
@@ -70,12 +71,16 @@ public:
     void add(FuelModel model);
     [[nodiscard]] bool contains(std::uint16_t id) const;
     [[nodiscard]] const FuelModel& get(std::uint16_t id) const;
+    [[nodiscard]] std::size_t size() const { return ordered_.size(); }
 
+    static FuelCatalog makeScottBurgan40Catalog();
     static FuelCatalog makeApproximateFBFM40Catalog();
 
 private:
+    static constexpr std::size_t kMissingIndex = std::numeric_limits<std::size_t>::max();
+
     std::vector<FuelModel> ordered_{};
-    std::unordered_map<std::uint16_t, std::size_t> by_id_{};
+    std::vector<std::size_t> by_id_{};
 };
 
 } // namespace wf

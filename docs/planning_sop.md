@@ -120,6 +120,7 @@ Rules:
 - write outcome-oriented items, not vague reminders
 - keep them coarse enough to survive implementation changes
 - update them while the work is in progress
+- include at least one explicit checkpoint or commit item for non-trivial slices so validated work does not sit uncommitted for long
 - when the slice is done, the checklist should reflect reality
 
 ### Documentation Updates
@@ -173,6 +174,7 @@ While implementing a planned slice:
 - add a `Current Status` section if the work spans multiple sessions
 - document the exact validation command or smoke path once it is known
 - update `AGENTS.md` handoff pointers in the same edit when creating a new focused plan
+- create checkpoint commits at validated slice boundaries instead of letting multiple completed sub-slices accumulate only in the worktree
 
 If the plan is abandoned or superseded, say so in the plan or handoff instead of silently leaving stale guidance behind.
 
@@ -196,6 +198,7 @@ When a new focused plan is created:
 - add it to `## Current Handoff` in `AGENTS.md`
 - update the plan as the slice progresses
 - refresh the handoff when the slice lands or stalls
+- add commit/checkpoint expectations to the plan checklist when the slice is likely to span multiple substantial edits
 
 If the slice changes core modeling assumptions or public engine surfaces, also update:
 

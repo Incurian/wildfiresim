@@ -176,7 +176,7 @@ int main() {
 
     WildfireEngine engine(config);
     engine.loadLandscape(makeLandscape(width, height, cell_size_m));
-    engine.loadFuelCatalog(FuelCatalog::makeApproximateFBFM40Catalog());
+    engine.loadFuelCatalog(FuelCatalog::makeScottBurgan40Catalog());
     engine.setWeatherTimeline(makeWeather(width, height, cell_size_m));
     engine.attachRealtimeSink(std::make_shared<ConsoleSink>());
 
@@ -230,3 +230,4 @@ int main() {
 
     return 0;
 }
+

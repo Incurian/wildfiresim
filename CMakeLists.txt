@@ -47,9 +47,13 @@ foreach(config_name Debug Release RelWithDebInfo MinSizeRel)
 endforeach()
 
 add_library(wildfire_sim
+  src/bridge.cpp
   src/engine.cpp
   src/fuel.cpp
   src/geometry.cpp
+  src/ingest.cpp
+  src/net.cpp
+  src/protocol.cpp
   src/validation.cpp
   src/weather.cpp
 )
@@ -59,6 +63,10 @@ target_include_directories(wildfire_sim PUBLIC include)
 if (OpenMP_CXX_FOUND)
   target_link_libraries(wildfire_sim PUBLIC OpenMP::OpenMP_CXX)
   target_compile_definitions(wildfire_sim PUBLIC WF_HAS_OPENMP=1)
+endif()
+
+if (WIN32)
+  target_link_libraries(wildfire_sim PUBLIC ws2_32)
 endif()
 
 wf_apply_default_compile_options(wildfire_sim)
@@ -82,6 +90,20 @@ if (WF_BUILD_TOOLS)
   target_include_directories(wildfire_benchmark PRIVATE tools tests/support)
   target_link_libraries(wildfire_benchmark PRIVATE wildfire_phase0_support wildfire_sim)
   wf_apply_default_compile_options(wildfire_benchmark)
+
+  add_executable(wildfire_ingest_smoke tools/wf_ingest_smoke_main.cpp)
+  target_link_libraries(wildfire_ingest_smoke PRIVATE wildfire_sim)
+  target_compile_definitions(wildfire_ingest_smoke PRIVATE WF_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  wf_apply_default_compile_options(wildfire_ingest_smoke)
+
+  add_executable(wildfire_bridge tools/wf_bridge_main.cpp)
+  target_include_directories(wildfire_bridge PRIVATE tools tests/support)
+  target_link_libraries(wildfire_bridge PRIVATE wildfire_phase0_support wildfire_sim)
+  wf_apply_default_compile_options(wildfire_bridge)
+
+  add_executable(wildfire_protocol_client tools/wf_protocol_client_main.cpp)
+  target_link_libraries(wildfire_protocol_client PRIVATE wildfire_sim)
+  wf_apply_default_compile_options(wildfire_protocol_client)
 endif()
 
 if (WF_BUILD_TESTS)
@@ -91,14 +113,19 @@ if (WF_BUILD_TESTS)
       tests/test_engine_smoke.cpp
       tests/test_fuel_catalog.cpp
       tests/test_geometry.cpp
+      tests/test_ingest.cpp
       tests/test_main.cpp
+      tests/test_protocol.cpp
       tests/test_validation.cpp
       tests/test_weather.cpp
     )
     target_include_directories(wildfire_tests PRIVATE tests tools tests/support)
     target_link_libraries(wildfire_tests PRIVATE wildfire_phase0_support wildfire_sim)
+    target_compile_definitions(wildfire_tests PRIVATE WF_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     wf_apply_default_compile_options(wildfire_tests)
 
     add_test(NAME wildfire_tests COMMAND wildfire_tests)
   endif()
 endif()
+
+

@@ -11,71 +11,86 @@ It contains:
 
 ## Current state
 
-This version keeps the efficiency-first architecture:
+This repo now has the first closed-loop engineering baseline for the realtime wildfire path:
 - tiled raster landscape
 - active-band signed-distance front tracking
 - runtime suppression overlays
-- transport-agnostic realtime frame streaming / command ingest
+- transport-agnostic core engine seams
+- load-time landscape/weather ingest for preprocessed inputs
+- a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
-- approximate FBFM40-compatible catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, and slash families
+- verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
 - dead/live fuel moisture fields with timelag relaxation and rain wetting
 - dynamic herbaceous curing into the dead pool
 - canopy-aware wind adjustment
 - point-source acceleration
 - crown fire linkage
 - event-based spotting
+- manifest-driven Arc ASCII landscape ingest and scalar weather CSV loading
 
 ## Important truths for the next developer
 
 This is materially better than the old heuristic, but it is still an operational hybrid:
-- the fuel catalog is category-compatible with Scott/Burgan families, not a verbatim transcription
+- the runtime now uses a checked-in Scott/Burgan source table plus provenance notes; see `data/fuel/scott_burgan_40_verified.csv` and `docs/fuel_catalog_provenance.md`
+- the runtime now also has a bounded ingest contract for preprocessed landscapes and weather; see `include/wf/ingest.hpp`, `src/ingest.cpp`, and `docs/landscape_weather_ingest.md`
+- the repo now has a real bidirectional protocol and bridge runtime; see `include/wf/protocol.hpp`, `src/protocol.cpp`, `include/wf/bridge.hpp`, `src/bridge.cpp`, and `docs/messaging_protocol.md`
+- several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver
+- ingest is load-time only and intentionally limited to aligned Arc ASCII rasters plus scalar weather CSV, not raw GeoTIFF/reprojection tooling
 - there is no coupled atmosphere/plume model
+- legacy fuel ID `0` is still a repo-local alias that maps to `99 / NB9` behavior for existing fixtures
 
 ## Recommended next work, in order
 
-1. Replace the approximate FBFM40 parameter table with a verified standard catalog.
+1. Deliver the minimal Unreal demo client against the validated messaging layer.
 2. Calibrate spotting rate and distance distributions against historical incidents.
-3. Add importers for LANDFIRE-style landscapes and weather rasters.
-4. Add optional ensemble / Monte Carlo mode for planning.
-5. Add terrain wind-channeling and lee-shelter corrections.
-6. Add a proper test suite with regression fixtures for historical perimeters.
-7. Add a second backend for MTT planning while keeping this backend for live interactive incident simulation.
+3. Add terrain wind-channeling and lee-shelter corrections.
+4. Add historical-perimeter regression fixtures and case-study validation.
+5. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
+6. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 
 ## Build
 
-```bash
-cmake -S . -B build
-cmake --build build -j
-./build/wildfire_demo
+Preferred workflow in this repo now:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
 ```
 
 OpenMP support remains opt-in in CMake because it slowed the demo in this environment when enabled by default.
 
 ## Validation snapshot
 
-Build and run used for sanity check:
-```bash
-cmake -S . -B build
-cmake --build build -j4
-./build/wildfire_demo
-```
-
-Observed demo summary in this environment:
-- simulated time: 720 s
-- active tiles at end: 18
-- burning cells: 10,993
-- burned cells: 742
-- burned area: 1,159.91 acres
-- active fireline length: 57,280 m
-- queued commands at end: 129
-- wall-clock runtime: about 16.23 s
-
+Observed locally on March 15, 2026 after the Phase 3 messaging/bridge landing:
+- protocol smoke:
+  - `BRIDGE_READY`
+  - `BRIDGE_SESSION_ACCEPTED`
+  - `BRIDGE_COMMAND_ACCEPTED`
+  - `PROTOCOL_CLIENT_SUCCESS`
+- ingest smoke:
+  - `INGEST_SMOKE ... sim_time_s=120 ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=3761b7090ced4dcf`
+- smoke demo summary at `720 s`:
+  - active tiles: `21`
+  - burning cells: `12,328`
+  - burned cells: `2,905`
+  - burned area: about `1505.66 acres`
+  - active fireline length: about `36,340 m`
+  - queued commands: `105`
+- benchmark snapshot:
+  - `small_smoke`: about `1365.34 ms`, digest `14688a2a8bdc2311`
+  - `interactive_medium`: about `12977.64 ms`, digest `184bc6ccc283ae3e`
+  - `acreage_stress`: about `31404.57 ms`, digest `ac7189d516a7e267`
+- repeated `acreage_stress` samples from the verified-catalog baseline with the same digest still land in the low-31s to low-32s second band in this environment
 
 ## File map
-
 - `CMakeLists.txt`
 - `README.md`
 - `MODEL_NOTES.md`
@@ -87,13 +102,31 @@ Observed demo summary in this environment:
 - `include/wf/commands.hpp`
 - `include/wf/streaming.hpp`
 - `include/wf/fuel.hpp`
+- `include/wf/ingest.hpp`
+- `include/wf/net.hpp`
+- `include/wf/protocol.hpp`
+- `include/wf/bridge.hpp`
 - `include/wf/engine.hpp`
 - `src/geometry.cpp`
 - `src/weather.cpp`
 - `src/fuel.cpp`
+- `src/ingest.cpp`
+- `src/net.cpp`
+- `src/protocol.cpp`
+- `src/bridge.cpp`
 - `src/engine.cpp`
 - `examples/demo_main.cpp`
-
+- `tools/wf_ingest_smoke_main.cpp`
+- `tools/wf_bridge_main.cpp`
+- `tools/wf_protocol_client_main.cpp`
+- `tests/test_ingest.cpp`
+- `tests/test_protocol.cpp`
+- `data/fixtures/ingest_sample/`
+- `data/fuel/scott_burgan_40_verified.csv`
+- `docs/landscape_weather_ingest.md`
+- `docs/fuel_catalog_provenance.md`
+- `docs/messaging_protocol.md`
+- `docs/2026-03-15_phase4_minimal_unreal_client_plan.md`
 ## Full source listings
 
 
@@ -2891,3 +2924,5 @@ int main() {
 }
 
 ```
+
+
