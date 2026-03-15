@@ -305,6 +305,8 @@ For continuity on the current effort, start from:
 - Rejected Phase 6 spotting candidate scan plan: [docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
 - Completed Phase 6 benchmark repeat summary slice: [docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
 - Completed Phase 6 phase timing instrumentation slice: [docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
+- Rejected Phase 6 in-place front advance slice: [docs/2026-03-15_phase6_inplace_front_advance_plan.md](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
+- Active Phase 6 bounded phi reinit slice: [docs/2026-03-15_phase6_bounded_phi_reinit_plan.md](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -323,11 +325,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, and the phase timing instrumentation slice is now complete locally. The attempted spotting candidate scan follow-up was rejected after benchmark review. The next planned slice should be chosen from the measured `advance_front`, `computeStableDt`, and `reinitializePhi` hotspots.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, and the phase timing instrumentation slice is now complete locally. The attempted spotting candidate scan follow-up and the attempted in-place `advanceFront()` follow-up were both rejected after benchmark review. The current active slice is bounded `reinitializePhi()` work chosen from the remaining measured hotspots.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 phase timing instrumentation complete
+### 2026-03-15 - phase 6 bounded phi reinit plan active
 
 - Branch: `master`
 - Active user instruction:
@@ -339,10 +341,12 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `b9df014` (`Add benchmark repeat summary output`)
-- Completed slice:
-  - Phase 6 phase timing instrumentation that adds opt-in `BENCHMARK_PHASES` output for benchmark-driven hotspot review
+  - `ac46dd9` (`Add benchmark phase timing instrumentation`)
+- Active slice:
+  - Phase 6 bounded `reinitializePhi()` work to stop paying a full-domain reinit cost when the fire occupies only a small region
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_bounded_phi_reinit_plan.md`](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
+  - [`docs/2026-03-15_phase6_inplace_front_advance_plan.md`](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
   - [`docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md`](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
   - [`docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md`](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
   - [`docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md`](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
@@ -371,17 +375,18 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
-  - the phase timing instrumentation slice is implemented and validated locally
-  - the first measured `interactive_medium` breakdown points to `advance_front`, `computeStableDt`, and `reinitializePhi` as the dominant buckets
-  - the next planned work is to pick the next optimization from those measured hotspots instead of guessing
+  - the phase timing instrumentation slice is committed at `ac46dd9`
+  - the measured `interactive_medium` breakdown still points to `computeStableDt` and `reinitializePhi` after the direct `advanceFront()` rewrite was rejected
+  - the bounded `reinitializePhi()` plan is now active because the current implementation still performs a full-domain sweep and propagation every interval
+  - the runtime is currently at the `ac46dd9` baseline while the next hotspot slice is being implemented
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
   - `scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases`
-  - latest repeat summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11229.98 wall_ms_avg=11236.70 wall_ms_max=11243.41 digest=d47c2039e4d8e966`
-  - latest phase sample: `BENCHMARK_PHASES scenario=interactive_medium steps=193 ... stable_dt_ms≈3733-3737 advance_front_ms≈3964-3987 reinit_phi_ms≈2314-2316`
+  - baseline repeat summary from `ac46dd9`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11229.98 wall_ms_avg=11236.70 wall_ms_max=11243.41 digest=d47c2039e4d8e966`
+  - rejected experiment repeat summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11387.64 wall_ms_avg=11419.53 wall_ms_max=11451.41 digest=d47c2039e4d8e966` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11440.79 wall_ms_avg=11458.52 wall_ms_max=11476.25 digest=d47c2039e4d8e966`
 - Next gate:
-  - create the next focused plan using the measured hotspot ranking, starting with either `advance_front` / `computeStableDt` or `reinitializePhi`
+  - add bounded reinit-region selection, preserve delayed-ignition coverage, and re-measure the `reinit_phi` bucket
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -435,4 +440,16 @@ next immediate task: add opt-in phase timing counters and benchmark output for t
 2026-03-15 20:02 America/Chicago
 phase 6 phase timing instrumentation validated locally
 next immediate task: commit the slice, then choose the next optimization from the measured `advance_front`, `computeStableDt`, and `reinitializePhi` hotspots
+
+2026-03-15 20:23 America/Chicago
+phase 6 in-place front advance plan is recorded and active
+next immediate task: remove the full-grid copy path from `advanceFront()` and validate the benchmark-phase delta
+
+2026-03-15 21:17 America/Chicago
+phase 6 in-place front advance experiment was rejected after repeated benchmark regression and reverted to the `ac46dd9` baseline
+next immediate task: open the next hotspot plan, starting with `reinitializePhi`
+
+2026-03-15 21:33 America/Chicago
+phase 6 bounded phi reinit plan is recorded and active
+next immediate task: bound the periodic `reinitializePhi()` path to active tiles plus pending hints, with a full-domain fallback
 
