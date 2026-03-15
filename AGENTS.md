@@ -330,4 +330,5 @@ Phase 0 is complete locally. The next non-trivial engineering step should be a f
 
 2026-03-15 10:02 America/Chicago
 phase 0 is complete and validated locally
-next immediate task: create the Phase 1 verified fuel catalog plan or cut the initial commit if the user wants a checkpoint first
+next immediate task: create the Phase 1 verified fuel catalog plan on top of committed baseline `c306c8e`
+
