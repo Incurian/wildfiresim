@@ -1,0 +1,25 @@
+name: windows-cmake
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
+
+      - name: Build Debug
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
+
+      - name: Run Tests
+        shell: pwsh
+        run: powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
