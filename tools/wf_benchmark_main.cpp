@@ -17,6 +17,7 @@ namespace {
 
 struct ParsedArgs {
     bool list = false;
+    bool phases = false;
     std::string scenario_name;
     int repeat = 1;
 };
@@ -27,6 +28,8 @@ ParsedArgs parseArgs(int argc, char** argv) {
         const std::string_view token = argv[i];
         if (token == "--list") {
             args.list = true;
+        } else if (token == "--phases") {
+            args.phases = true;
         } else if (token == "--scenario") {
             if (i + 1 >= argc) {
                 throw std::runtime_error("--scenario requires a scenario name");
@@ -44,13 +47,35 @@ ParsedArgs parseArgs(int argc, char** argv) {
     return args;
 }
 
-int runScenario(const wf::BenchmarkScenario& scenario, int repeat) {
+void printPhaseTiming(std::string_view scenario_name, const wf::EnginePhaseTimingStats& stats) {
+    std::cout
+        << std::fixed << std::setprecision(2)
+        << "BENCHMARK_PHASES"
+        << " scenario=" << scenario_name
+        << " steps=" << stats.step_count
+        << " apply_due_ms=" << stats.apply_due_commands_ms
+        << " rebuild_active_ms=" << stats.rebuild_active_tiles_ms
+        << " build_front_work_ms=" << stats.build_active_front_work_ms
+        << " stable_dt_ms=" << stats.compute_stable_dt_ms
+        << " decay_ms=" << stats.decay_overlays_ms
+        << " moisture_ms=" << stats.update_moisture_ms
+        << " advance_front_ms=" << stats.advance_front_ms
+        << " spotting_ms=" << stats.generate_spotting_ms
+        << " reinit_phi_ms=" << stats.reinitialize_phi_ms
+        << " publish_ms=" << stats.publish_frame_ms
+        << '\n';
+}
+
+int runScenario(const wf::BenchmarkScenario& scenario, int repeat, bool phases) {
     std::vector<double> wall_times_ms;
     wall_times_ms.reserve(static_cast<std::size_t>(repeat));
     std::optional<wf::StateDigest> expected_digest;
 
     for (int pass = 0; pass < repeat; ++pass) {
-        wf::WildfireEngine engine(scenario.config);
+        auto config = scenario.config;
+        config.enable_phase_timing = phases;
+
+        wf::WildfireEngine engine(config);
         engine.loadLandscape(scenario.landscape);
         engine.loadFuelCatalog(wf::FuelCatalog::makeScottBurgan40Catalog());
         engine.setWeatherTimeline(scenario.weather);
@@ -85,6 +110,9 @@ int runScenario(const wf::BenchmarkScenario& scenario, int repeat) {
         }
 
         wall_times_ms.push_back(wall_ms);
+        if (phases) {
+            printPhaseTiming(scenario.name, engine.phaseTimingStats());
+        }
     }
 
     if (repeat > 1 && !wall_times_ms.empty() && expected_digest.has_value()) {
@@ -124,11 +152,11 @@ int main(int argc, char** argv) {
                 std::cerr << "Unknown scenario: " << args.scenario_name << '\n';
                 return 1;
             }
-            return runScenario(*scenario, args.repeat);
+            return runScenario(*scenario, args.repeat, args.phases);
         }
 
         for (const auto& scenario : wf::makeDefaultBenchmarkScenarios()) {
-            const int result = runScenario(scenario, args.repeat);
+            const int result = runScenario(scenario, args.repeat, args.phases);
             if (result != 0) {
                 return result;
             }

@@ -2,6 +2,7 @@
 
 #include "wf/geometry.hpp"
 
+#include <chrono>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -222,6 +223,31 @@ bool isFiniteArrival(double t) {
     return t < kInfinityTime * 0.5;
 }
 
+template <typename Fn>
+auto measurePhase(double* accum_ms, Fn&& fn) -> decltype(fn()) {
+    if (accum_ms == nullptr) {
+        if constexpr (std::is_void_v<decltype(fn())>) {
+            fn();
+            return;
+        } else {
+            return fn();
+        }
+    }
+
+    const auto start = std::chrono::steady_clock::now();
+    if constexpr (std::is_void_v<decltype(fn())>) {
+        fn();
+        const auto end = std::chrono::steady_clock::now();
+        *accum_ms += std::chrono::duration<double, std::milli>(end - start).count();
+        return;
+    } else {
+        auto result = fn();
+        const auto end = std::chrono::steady_clock::now();
+        *accum_ms += std::chrono::duration<double, std::milli>(end - start).count();
+        return result;
+    }
+}
+
 } // namespace
 
 WildfireEngine::WildfireEngine(EngineConfig config)
@@ -303,6 +329,7 @@ void WildfireEngine::initializeEmpty() {
     next_publish_time_s_ = 0.0;
     next_phi_reinit_time_s_ = 0.0;
     next_spotting_time_s_ = 0.0;
+    phase_timing_stats_ = {};
     recently_applied_commands_.clear();
 }
 
@@ -370,34 +397,64 @@ void WildfireEngine::advanceTo(double target_time_s) {
         throw std::runtime_error("advanceTo target time must be >= current simulation time");
     }
 
+    auto maybeCounter = [&](double& value) -> double* {
+        return config_.enable_phase_timing ? &value : nullptr;
+    };
+
     while (sim_time_s_ + 1.0e-9 < target_time_s) {
-        applyDueCommands(sim_time_s_);
-        rebuildActiveTiles();
+        measurePhase(maybeCounter(phase_timing_stats_.apply_due_commands_ms), [&] {
+            applyDueCommands(sim_time_s_);
+        });
+        measurePhase(maybeCounter(phase_timing_stats_.rebuild_active_tiles_ms), [&] {
+            rebuildActiveTiles();
+        });
 
         if (active_tiles_.empty() && command_queue_.empty() && overlay_decay_indices_.empty()) {
             sim_time_s_ = target_time_s;
             break;
         }
 
-        const auto active_front_work = buildActiveFrontWorkItems();
-        const double dt = std::min({computeStableDt(active_front_work), config_.max_dt_s, target_time_s - sim_time_s_});
-        decayOverlays(dt);
-        updateMoistureIfDue(dt);
-        advanceFront(dt, active_front_work);
+        const auto active_front_work = measurePhase(maybeCounter(phase_timing_stats_.build_active_front_work_ms), [&] {
+            return buildActiveFrontWorkItems();
+        });
+        const double stable_dt = measurePhase(maybeCounter(phase_timing_stats_.compute_stable_dt_ms), [&] {
+            return computeStableDt(active_front_work);
+        });
+        const double dt = std::min({stable_dt, config_.max_dt_s, target_time_s - sim_time_s_});
+        measurePhase(maybeCounter(phase_timing_stats_.decay_overlays_ms), [&] {
+            decayOverlays(dt);
+        });
+        measurePhase(maybeCounter(phase_timing_stats_.update_moisture_ms), [&] {
+            updateMoistureIfDue(dt);
+        });
+        measurePhase(maybeCounter(phase_timing_stats_.advance_front_ms), [&] {
+            advanceFront(dt, active_front_work);
+        });
         sim_time_s_ += dt;
-        generateSpottingEvents(dt);
-        applyDueCommands(sim_time_s_);
+        measurePhase(maybeCounter(phase_timing_stats_.generate_spotting_ms), [&] {
+            generateSpottingEvents(dt);
+        });
+        measurePhase(maybeCounter(phase_timing_stats_.apply_due_commands_ms), [&] {
+            applyDueCommands(sim_time_s_);
+        });
 
         if (sim_time_s_ >= next_phi_reinit_time_s_) {
-            reinitializePhi();
+            measurePhase(maybeCounter(phase_timing_stats_.reinitialize_phi_ms), [&] {
+                reinitializePhi();
+            });
             next_phi_reinit_time_s_ = sim_time_s_ + config_.phi_reinit_interval_s;
         }
 
-        rebuildActiveTiles();
+        measurePhase(maybeCounter(phase_timing_stats_.rebuild_active_tiles_ms), [&] {
+            rebuildActiveTiles();
+        });
+        ++phase_timing_stats_.step_count;
 
         if (realtime_sink_ && sim_time_s_ >= next_publish_time_s_) {
-            realtime_sink_->onFrame(buildFrameDelta(config_.stream_tile_payloads));
-            recently_applied_commands_.clear();
+            measurePhase(maybeCounter(phase_timing_stats_.publish_frame_ms), [&] {
+                realtime_sink_->onFrame(buildFrameDelta(config_.stream_tile_payloads));
+                recently_applied_commands_.clear();
+            });
             next_publish_time_s_ = sim_time_s_ + config_.target_publish_interval_s;
         }
     }

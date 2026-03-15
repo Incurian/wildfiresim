@@ -57,7 +57,7 @@ Excluded:
 - [x] Fail on digest drift across repeated deterministic runs
 - [x] Run build, test, and benchmark validation
 - [x] Record measured output in docs
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 

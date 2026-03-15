@@ -67,6 +67,14 @@ powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration De
 
 When `-Repeat` is greater than `1`, `wildfire_benchmark` now emits the usual per-pass `BENCHMARK` lines plus a trailing `BENCHMARK_SUMMARY` line with min/avg/max wall-clock and the shared digest. Repeated deterministic runs now fail fast if the digest drifts across passes.
 
+For hotspot review, phase timing is now available on demand:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases
+```
+
+That emits `BENCHMARK_PHASES` lines alongside the normal benchmark output. In the first measured `interactive_medium` sample after this slice, the largest buckets were `advance_front`, `computeStableDt`, and `reinitializePhi`.
+
 Phase 4 intentionally validates the Unreal editor target and the headless smoke path, not a packaged game build. `scripts\build_unreal_client.ps1` builds `WildfireUEClientEditor` by default. `-IncludeGameTarget` is available for explicit standalone experiments, but that path is not required for the minimal Unreal slice and has shown an Unreal/toolchain-side internal compiler failure in this local environment.
 
 `scripts\ingest_smoke.ps1` now accepts either the original scalar weather CSV or a weather manifest path through the same `-Weather` argument, so importer changes can be validated against both scalar and gridded fixtures without adding a second smoke script.

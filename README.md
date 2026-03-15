@@ -51,9 +51,10 @@ Useful benchmark options:
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -List
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 3
+powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases
 ```
 
-The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest.
+The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest, and `-Phases` adds opt-in `BENCHMARK_PHASES` output for hotspot review.
 
 ## Fuel Catalog Provenance
 

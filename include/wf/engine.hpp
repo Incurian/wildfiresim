@@ -96,6 +96,21 @@ struct EngineConfig {
     float spotting_ignition_probability_max = 0.92f;
     float spotting_min_travel_speed_mps = 5.0f;
     float spotting_travel_wind_multiplier = 2.0f;
+    bool enable_phase_timing = false;
+};
+
+struct EnginePhaseTimingStats {
+    std::uint64_t step_count = 0;
+    double apply_due_commands_ms = 0.0;
+    double rebuild_active_tiles_ms = 0.0;
+    double build_active_front_work_ms = 0.0;
+    double compute_stable_dt_ms = 0.0;
+    double decay_overlays_ms = 0.0;
+    double update_moisture_ms = 0.0;
+    double advance_front_ms = 0.0;
+    double generate_spotting_ms = 0.0;
+    double reinitialize_phi_ms = 0.0;
+    double publish_frame_ms = 0.0;
 };
 
 [[nodiscard]] float computeTerrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope);
@@ -143,6 +158,7 @@ public:
     [[nodiscard]] const DynamicFields& dynamicFields() const { return dynamic_; }
     [[nodiscard]] const LandscapeStatic& landscape() const { return landscape_; }
     [[nodiscard]] double simTimeS() const { return sim_time_s_; }
+    [[nodiscard]] const EnginePhaseTimingStats& phaseTimingStats() const { return phase_timing_stats_; }
 
 private:
     struct SpreadResult {
@@ -215,6 +231,7 @@ private:
     std::deque<Command> command_queue_{};
     std::vector<AppliedCommandInfo> recently_applied_commands_{};
     std::shared_ptr<IRealtimeSink> realtime_sink_{};
+    EnginePhaseTimingStats phase_timing_stats_{};
 
     double sim_time_s_ = 0.0;
     double next_publish_time_s_ = 0.0;

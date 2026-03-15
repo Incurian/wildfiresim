@@ -6,6 +6,8 @@ param(
 
   [int]$Repeat = 1,
 
+  [switch]$Phases,
+
   [switch]$List
 )
 
@@ -24,6 +26,9 @@ if ($Scenario) {
 }
 if ($Repeat -gt 1) {
   $arguments += @("--repeat", $Repeat)
+}
+if ($Phases) {
+  $arguments += "--phases"
 }
 
 & $resolvedExecutable @arguments
