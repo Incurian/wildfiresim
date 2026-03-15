@@ -61,7 +61,7 @@ Excluded:
 - [x] Reuse the work list for both stable-dt selection and front advancement while preserving the existing full-spread call sites
 - [x] Run build, test, smoke-demo, and benchmark validation
 - [x] Record measured impact and any digest changes in docs
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 

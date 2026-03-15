@@ -302,6 +302,8 @@ For continuity on the current effort, start from:
 - Completed Phase 6 active-tile rebuild slice: [docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
 - Completed Phase 6 lazy overlay decay slice: [docs/2026-03-15_phase6_lazy_overlay_decay_plan.md](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
 - Completed Phase 6 spread-cost reduction slice: [docs/2026-03-15_phase6_spread_cost_reduction_plan.md](docs/2026-03-15_phase6_spread_cost_reduction_plan.md)
+- Rejected Phase 6 spotting candidate scan plan: [docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
+- Completed Phase 6 benchmark repeat summary slice: [docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -320,11 +322,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, and the fifth Phase 6 spread-cost reduction slice is now complete locally. The next planned slice is a hotspot review of spotting/event generation.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, and the benchmark repeat summary tooling slice is now complete locally. The attempted spotting candidate scan follow-up was rejected after benchmark review. The next planned slice is phase timing instrumentation.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 spread-cost reduction complete
+### 2026-03-15 - phase 6 benchmark repeat summary complete
 
 - Branch: `master`
 - Active user instruction:
@@ -336,10 +338,12 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `e9f7e08` (`Optimize sparse overlay decay`)
+  - `a8145f5` (`Reuse active front work list`)
 - Completed slice:
-  - Phase 6 spread-cost reduction that reuses a prefiltered active-front work list across CFL selection and front advancement
+  - Phase 6 benchmark repeat summary tooling that aggregates repeated runs and fails on digest drift
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md`](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
+  - [`docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md`](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
   - [`docs/2026-03-15_phase6_spread_cost_reduction_plan.md`](docs/2026-03-15_phase6_spread_cost_reduction_plan.md)
   - [`docs/2026-03-15_phase6_lazy_overlay_decay_plan.md`](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
   - [`docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md`](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
@@ -365,17 +369,16 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
-  - the spread-cost reduction slice is implemented and validated locally
-  - benchmark digests stayed fixed while all three named scenarios improved again
-  - the next planned work is a hotspot review focused on spotting/event-generation cost
+  - the benchmark repeat summary slice is implemented and validated locally
+  - repeated runs now emit a summary line and fail on digest drift
+  - the next planned work is phase timing instrumentation so the next hotspot decision is based on per-phase evidence
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
-  - `scripts\smoke_demo.ps1 -Configuration Debug`
-  - `scripts\benchmark.ps1 -Configuration Debug`
-  - current benchmark snapshot: `small_smoke` `1230.43 ms` / `6bfd2f076a01be50`, `interactive_medium` `11376.53 ms` / `d47c2039e4d8e966`, `acreage_stress` `28323.07 ms` / `5d4ea94371e44223`
+  - `scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 3`
+  - latest repeat summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=3 wall_ms_min=12140.94 wall_ms_avg=12179.22 wall_ms_max=12217.21 digest=d47c2039e4d8e966`
 - Next gate:
-  - create the next focused plan after a hotspot review, starting with spotting/event-generation cost
+  - create the next focused plan for phase timing instrumentation inside the benchmark workflow
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -409,4 +412,16 @@ next immediate task: reuse an active-front work list across CFL selection and fr
 2026-03-15 18:20 America/Chicago
 phase 6 spread-cost reduction validated locally
 next immediate task: commit the slice, then review the next hotspot starting with spotting/event generation
+
+2026-03-15 18:34 America/Chicago
+phase 6 spotting candidate scan optimization plan is recorded and active
+next immediate task: reuse the current step's active-front work list inside `generateSpottingEvents()`
+
+2026-03-15 18:58 America/Chicago
+spotting candidate scan optimization was rejected after repeat benchmarking: digests stayed fixed, but `interactive_medium` regressed consistently enough that the slice did not earn a landing
+next immediate task: add repeat summary output and digest-consistency checks to `wildfire_benchmark`
+
+2026-03-15 19:18 America/Chicago
+phase 6 benchmark repeat summary tooling validated locally
+next immediate task: commit the slice, then open the phase timing instrumentation follow-up plan
 

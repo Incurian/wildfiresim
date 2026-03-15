@@ -2,9 +2,13 @@
 
 #include "wf/validation.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
+#include <numeric>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -41,6 +45,10 @@ ParsedArgs parseArgs(int argc, char** argv) {
 }
 
 int runScenario(const wf::BenchmarkScenario& scenario, int repeat) {
+    std::vector<double> wall_times_ms;
+    wall_times_ms.reserve(static_cast<std::size_t>(repeat));
+    std::optional<wf::StateDigest> expected_digest;
+
     for (int pass = 0; pass < repeat; ++pass) {
         wf::WildfireEngine engine(scenario.config);
         engine.loadLandscape(scenario.landscape);
@@ -65,6 +73,35 @@ int runScenario(const wf::BenchmarkScenario& scenario, int repeat) {
             .state_digest = wf::computeStateDigest(engine)
         };
         std::cout << wf::formatBenchmarkMetrics(metrics) << '\n';
+
+        if (!expected_digest.has_value()) {
+            expected_digest = metrics.state_digest;
+        } else if (expected_digest->value != metrics.state_digest.value) {
+            std::cerr
+                << "Determinism failure for scenario " << scenario.name
+                << ": repeat digest " << wf::formatDigest(metrics.state_digest)
+                << " did not match baseline digest " << wf::formatDigest(*expected_digest) << '\n';
+            return 1;
+        }
+
+        wall_times_ms.push_back(wall_ms);
+    }
+
+    if (repeat > 1 && !wall_times_ms.empty() && expected_digest.has_value()) {
+        const auto [min_it, max_it] = std::minmax_element(wall_times_ms.begin(), wall_times_ms.end());
+        const double avg_ms = std::accumulate(wall_times_ms.begin(), wall_times_ms.end(), 0.0)
+            / static_cast<double>(wall_times_ms.size());
+
+        std::cout
+            << std::fixed << std::setprecision(2)
+            << "BENCHMARK_SUMMARY"
+            << " scenario=" << scenario.name
+            << " repeat=" << repeat
+            << " wall_ms_min=" << *min_it
+            << " wall_ms_avg=" << avg_ms
+            << " wall_ms_max=" << *max_it
+            << " digest=" << wf::formatDigest(*expected_digest)
+            << '\n';
     }
     return 0;
 }
