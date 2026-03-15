@@ -168,6 +168,8 @@ private:
     void paintWater(const HoseLineCommand& cmd);
 
     void decayOverlays(double dt_s);
+    void markOverlayDecayActive(std::size_t idx);
+    [[nodiscard]] bool overlayCellNeedsDecay(std::size_t idx) const;
     void markActiveTilesDirtyForCellBounds(int min_x, int min_y, int max_x, int max_y);
     [[nodiscard]] int activeTileRebuildHalo() const;
     [[nodiscard]] bool tileShouldBeActive(const TileCoord& tile) const;
@@ -199,6 +201,8 @@ private:
     Grid2D<double> moisture_last_update_time_s_{};
 
     std::vector<TileCoord> active_tiles_{};
+    std::vector<std::size_t> overlay_decay_indices_{};
+    std::vector<std::uint8_t> overlay_decay_mask_{};
     std::vector<TileCoord> pending_active_tile_hints_{};
     std::deque<Command> command_queue_{};
     std::vector<AppliedCommandInfo> recently_applied_commands_{};

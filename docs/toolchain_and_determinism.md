@@ -199,4 +199,18 @@ Interpretation:
 - all three benchmark scenarios improved in this local Debug run, with the clearest gain still on `acreage_stress`
 - the new regression covers a delayed remote ignition so the bounded rebuild path does not miss far-away fire starts just because the previous active set was local
 
+Phase 6 lazy overlay decay snapshot, observed locally on March 15, 2026 after replacing whole-grid overlay decay sweeps with sparse treated-cell iteration:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\smoke_demo.ps1 -Configuration Debug`: `sim_time_s=720`, `active_tiles=21`, `burning_cells=11347`, `burned_cells=2857`, `burned_area_acres=1403.95`, `queued_commands=107`
+- `small_smoke`: about `1281.61 ms`, digest `6bfd2f076a01be50`
+- `interactive_medium`: about `12072.23 ms`, digest `d47c2039e4d8e966`
+- `acreage_stress`: about `29842.79 ms`, digest `5d4ea94371e44223`
+
+Interpretation:
+
+- benchmark digests stayed identical to the active-tile rebuild baseline, so the sparse overlay path preserved the current runtime behavior
+- all three benchmark scenarios improved again, with the largest gain still on `acreage_stress`
+- the new regression covers a mixed treated cell where water and retardant decay while a zero-decay barrier remains in place
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

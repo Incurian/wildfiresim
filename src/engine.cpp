@@ -29,6 +29,7 @@ constexpr float kMpsToKmH = 3.6f;
 constexpr float kPi = 3.14159265359f;
 constexpr float kMaxPossibleRosMps = 24.0f;
 constexpr int kMoistureHaloTiles = 1;
+constexpr float kOverlayZeroThreshold = 1.0e-4f;
 
 struct Node {
     float dist = 0.0f;
@@ -272,6 +273,8 @@ void WildfireEngine::ensureDynamicAllocated() {
     initializeMoistureFields(moisture_, s);
     moisture_last_update_time_s_ = Grid2D<double>(s.width, s.height, s.cell_size_m, sim_time_s_, s.origin_m);
     active_tiles_.clear();
+    overlay_decay_indices_.clear();
+    overlay_decay_mask_.assign(dynamic_.phi.size(), 0U);
     pending_active_tile_hints_.clear();
     force_full_active_tile_rebuild_ = true;
 }
@@ -293,6 +296,8 @@ void WildfireEngine::initializeEmpty() {
     initializeMoistureFields(moisture_, spec());
     resetMoistureTracking(0.0);
     active_tiles_.clear();
+    overlay_decay_indices_.clear();
+    std::fill(overlay_decay_mask_.begin(), overlay_decay_mask_.end(), static_cast<std::uint8_t>(0));
     pending_active_tile_hints_.clear();
     force_full_active_tile_rebuild_ = true;
     next_publish_time_s_ = 0.0;
@@ -369,7 +374,7 @@ void WildfireEngine::advanceTo(double target_time_s) {
         applyDueCommands(sim_time_s_);
         rebuildActiveTiles();
 
-        if (active_tiles_.empty() && command_queue_.empty()) {
+        if (active_tiles_.empty() && command_queue_.empty() && overlay_decay_indices_.empty()) {
             sim_time_s_ = target_time_s;
             break;
         }
@@ -516,6 +521,9 @@ void WildfireEngine::paintDozerLine(const DozerLineCommand& cmd) {
                 const float proximity = 1.0f - std::clamp(best / std::max(half_w, 0.1f), 0.0f, 1.0f);
                 dynamic_.barrier_strength[idx] = std::max(dynamic_.barrier_strength[idx], cmd.barrier_strength * proximity);
                 dynamic_.barrier_decay_lambda_ps[idx] = std::max(dynamic_.barrier_decay_lambda_ps[idx], lambda);
+                if (dynamic_.barrier_strength[idx] > 0.0f && dynamic_.barrier_decay_lambda_ps[idx] > 0.0f) {
+                    markOverlayDecayActive(idx);
+                }
             }
         }
     }
@@ -547,6 +555,9 @@ void WildfireEngine::paintRetardant(const RetardantDropCommand& cmd) {
                 const float proximity = 1.0f - std::clamp(best / std::max(half_w, 0.1f), 0.0f, 1.0f);
                 dynamic_.retardant_load[idx] = std::max(dynamic_.retardant_load[idx], cmd.coverage_level * proximity);
                 dynamic_.retardant_decay_lambda_ps[idx] = std::max(dynamic_.retardant_decay_lambda_ps[idx], lambda);
+                if (dynamic_.retardant_load[idx] > 0.0f && dynamic_.retardant_decay_lambda_ps[idx] > 0.0f) {
+                    markOverlayDecayActive(idx);
+                }
             }
         }
     }
@@ -578,21 +589,66 @@ void WildfireEngine::paintWater(const HoseLineCommand& cmd) {
                 const float proximity = 1.0f - std::clamp(best / std::max(half_w, 0.1f), 0.0f, 1.0f);
                 dynamic_.water_load[idx] = std::max(dynamic_.water_load[idx], cmd.water_load * proximity);
                 dynamic_.water_decay_lambda_ps[idx] = std::max(dynamic_.water_decay_lambda_ps[idx], lambda);
+                if (dynamic_.water_load[idx] > 0.0f && dynamic_.water_decay_lambda_ps[idx] > 0.0f) {
+                    markOverlayDecayActive(idx);
+                }
             }
         }
     }
 }
 
 void WildfireEngine::decayOverlays(double dt_s) {
-    const float dt = static_cast<float>(dt_s);
-#ifdef WF_HAS_OPENMP
-#pragma omp parallel for schedule(static)
-#endif
-    for (long long idx = 0; idx < static_cast<long long>(dynamic_.retardant_load.size()); ++idx) {
-        dynamic_.retardant_load[idx] *= std::exp(-dynamic_.retardant_decay_lambda_ps[idx] * dt);
-        dynamic_.water_load[idx] *= std::exp(-dynamic_.water_decay_lambda_ps[idx] * dt);
-        dynamic_.barrier_strength[idx] *= std::exp(-dynamic_.barrier_decay_lambda_ps[idx] * dt);
+    if (overlay_decay_indices_.empty()) {
+        return;
     }
+
+    const float dt = static_cast<float>(dt_s);
+    std::vector<std::size_t> next_decay_indices;
+    next_decay_indices.reserve(overlay_decay_indices_.size());
+
+    auto decay_one = [dt](float& value, float& lambda) {
+        if (value <= 0.0f) {
+            value = 0.0f;
+            lambda = 0.0f;
+            return;
+        }
+        if (lambda > 0.0f) {
+            value *= std::exp(-lambda * dt);
+        }
+        if (value <= kOverlayZeroThreshold) {
+            value = 0.0f;
+            lambda = 0.0f;
+        }
+    };
+
+    for (const auto idx : overlay_decay_indices_) {
+        decay_one(dynamic_.retardant_load[idx], dynamic_.retardant_decay_lambda_ps[idx]);
+        decay_one(dynamic_.water_load[idx], dynamic_.water_decay_lambda_ps[idx]);
+        decay_one(dynamic_.barrier_strength[idx], dynamic_.barrier_decay_lambda_ps[idx]);
+
+        if (overlayCellNeedsDecay(idx)) {
+            next_decay_indices.push_back(idx);
+        } else {
+            overlay_decay_mask_[idx] = 0U;
+        }
+    }
+
+    overlay_decay_indices_ = std::move(next_decay_indices);
+}
+
+void WildfireEngine::markOverlayDecayActive(std::size_t idx) {
+    if (idx >= overlay_decay_mask_.size() || overlay_decay_mask_[idx] != 0U) {
+        return;
+    }
+    overlay_decay_mask_[idx] = 1U;
+    overlay_decay_indices_.push_back(idx);
+}
+
+bool WildfireEngine::overlayCellNeedsDecay(std::size_t idx) const {
+    return
+        (dynamic_.retardant_load[idx] > 0.0f && dynamic_.retardant_decay_lambda_ps[idx] > 0.0f) ||
+        (dynamic_.water_load[idx] > 0.0f && dynamic_.water_decay_lambda_ps[idx] > 0.0f) ||
+        (dynamic_.barrier_strength[idx] > 0.0f && dynamic_.barrier_decay_lambda_ps[idx] > 0.0f);
 }
 
 void WildfireEngine::markActiveTilesDirtyForCellBounds(int min_x, int min_y, int max_x, int max_y) {

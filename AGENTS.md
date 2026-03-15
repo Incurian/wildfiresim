@@ -300,6 +300,7 @@ For continuity on the current effort, start from:
 - Completed Phase 6 performance slice: [docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
 - Completed Phase 6 spotting slice: [docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
 - Completed Phase 6 active-tile rebuild slice: [docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
+- Completed Phase 6 lazy overlay decay slice: [docs/2026-03-15_phase6_lazy_overlay_decay_plan.md](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -318,11 +319,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, and the third Phase 6 active-tile rebuild slice is now complete locally. The next planned slice is lazy overlay decay.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, and the fourth Phase 6 lazy overlay decay slice is now complete locally. The next planned slice is spread-cost reduction.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 incremental active-tile rebuild complete
+### 2026-03-15 - phase 6 lazy overlay decay complete
 
 - Branch: `master`
 - Active user instruction:
@@ -334,10 +335,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `aabf15b` (`Add spotting calibration scaffold`)
+  - `7c1c0df` (`Optimize active tile rebuild path`)
 - Completed slice:
-  - Phase 6 incremental active-tile rebuild that replaces the whole-grid active-set sweep with bounded candidate scanning plus explicit ignition hints
+  - Phase 6 lazy overlay decay that replaces whole-grid suppression-overlay sweeps with sparse treated-cell iteration
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_lazy_overlay_decay_plan.md`](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
   - [`docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md`](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
   - [`docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md`](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
   - [`docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md`](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
@@ -358,18 +360,19 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the first Phase 6 performance follow-up slice with tile-level deduplication in the active-moisture selector and stable benchmark digests
   - completed the second Phase 6 scaffold slice with explicit spotting calibration surfaces and deterministic spotting-helper coverage
   - completed the third Phase 6 performance slice with bounded active-tile rebuilds seeded from prior active tiles and explicit ignition hints, plus delayed remote-ignition regression coverage
+  - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
 - Current status:
-  - the incremental active-tile rebuild slice is implemented and validated locally
-  - the new active-tile regression is in `tests/test_engine_active_tiles.cpp`
-  - the next planned performance slice is lazy overlay decay so suppression overlays stop decaying through whole-domain sweeps each step
+  - the lazy overlay decay slice is implemented and validated locally
+  - the new overlay regression is in `tests/test_engine_overlays.cpp`
+  - the next planned performance slice is spread-cost reduction in the active front update path
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
   - `scripts\smoke_demo.ps1 -Configuration Debug`
   - `scripts\benchmark.ps1 -Configuration Debug`
-  - current benchmark snapshot: `small_smoke` `1310.62 ms` / `6bfd2f076a01be50`, `interactive_medium` `12659.20 ms` / `d47c2039e4d8e966`, `acreage_stress` `31641.15 ms` / `5d4ea94371e44223`
+  - current benchmark snapshot: `small_smoke` `1281.61 ms` / `6bfd2f076a01be50`, `interactive_medium` `12072.23 ms` / `d47c2039e4d8e966`, `acreage_stress` `29842.79 ms` / `5d4ea94371e44223`
 - Next gate:
-  - create the lazy overlay decay plan, record it here, and replace whole-domain overlay decay sweeps with a sparse or timestamped path
+  - create the spread-cost reduction plan, record it here, and reduce duplicate `computeSpread()` work in the hot path without widening the model surface
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -379,4 +382,12 @@ next immediate task: replace the whole-grid active-tile rebuild with bounded can
 2026-03-15 15:56 America/Chicago
 phase 6 incremental active-tile rebuild validated locally
 next immediate task: commit the slice, then open the lazy overlay decay follow-up plan
+
+2026-03-15 16:11 America/Chicago
+phase 6 lazy overlay decay plan is recorded and active
+next immediate task: replace the whole-grid overlay decay sweep with sparse overlay-active bookkeeping
+
+2026-03-15 17:14 America/Chicago
+phase 6 lazy overlay decay validated locally
+next immediate task: commit the slice, then open the spread-cost reduction follow-up plan
 

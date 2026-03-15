@@ -23,6 +23,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 - active-tile-aware moisture cadence updates with per-cell catch-up and full-grid fallback
 - bounded active-tile rebuilds seeded from the prior active set plus explicit ignition hints
+- sparse treated-cell suppression-overlay decay instead of whole-domain overlay sweeps
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
@@ -54,7 +55,7 @@ This is materially better than the old heuristic, but it is still an operational
 
 ## Recommended next work, in order
 
-1. Replace full-domain overlay decay sweeps with a sparse or timestamped lazy-decay path.
+1. Reduce duplicate `computeSpread()` hot-path work without widening the model surface.
 2. Calibrate spotting rate and distance distributions against historical incidents.
 3. Add historical-perimeter regression fixtures and case-study validation.
 4. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
@@ -79,7 +80,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 incremental active-tile rebuild slice:
+Observed locally on March 15, 2026 after the Phase 6 lazy overlay decay slice:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -102,12 +103,12 @@ Observed locally on March 15, 2026 after the Phase 6 incremental active-tile reb
   - active fireline length: about `34,640 m`
   - queued commands: `107`
 - benchmark snapshot:
-  - `small_smoke`: about `1310.62 ms`, digest `6bfd2f076a01be50`
-  - `interactive_medium`: about `12659.20 ms`, digest `d47c2039e4d8e966`
-  - `acreage_stress`: about `31641.15 ms`, digest `5d4ea94371e44223`
-- the active-tile rebuild slice intentionally changes how the active region is refreshed, so digest changes are expected
-- all three benchmark scenarios improved in this local Debug run, with the largest gain still on `acreage_stress`
-- the new regression proves delayed remote ignitions still become active under the bounded rebuild path
+  - `small_smoke`: about `1281.61 ms`, digest `6bfd2f076a01be50`
+  - `interactive_medium`: about `12072.23 ms`, digest `d47c2039e4d8e966`
+  - `acreage_stress`: about `29842.79 ms`, digest `5d4ea94371e44223`
+- the sparse overlay slice preserved the active-tile rebuild digests while improving wall-clock across all three named scenarios
+- the new regression proves water and retardant decay correctly while a persistent barrier on the same treated cell remains intact
+- the remaining obvious core hotspot is duplicate spread-cost work inside the active front update path
 
 ## File map
 - `CMakeLists.txt`

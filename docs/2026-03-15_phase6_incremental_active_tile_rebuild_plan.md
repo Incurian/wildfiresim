@@ -63,7 +63,7 @@ Excluded:
 - [x] Add deterministic remote-ignition regression coverage
 - [x] Run build, test, smoke-demo, and benchmark validation
 - [x] Record measured impact and any digest changes in docs
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 
