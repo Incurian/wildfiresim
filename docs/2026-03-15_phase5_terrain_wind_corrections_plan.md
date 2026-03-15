@@ -41,7 +41,7 @@ Excluded:
 
 - `src/engine.cpp`: add the terrain wind exposure/shelter helper and integrate it into the local spread calculation
 - `include/wf/engine.hpp`: only if a new config knob is required for bounded tuning
-- `tests/test_engine.cpp` or a new focused terrain-spread test file: add deterministic fixtures for exposure/shelter behavior
+- `tests/test_engine_terrain.cpp`: add deterministic fixtures for exposure/shelter behavior
 - `tests/support/wf_fixture_builders.*`: extend fixture helpers only if the new tests need reusable terrain setups
 - `MODEL_NOTES.md`: refresh the modeled-feature description and next-upgrade list
 - `docs/toolchain_and_determinism.md`: record runtime impact after validation
@@ -59,19 +59,34 @@ Excluded:
 
 ## Current Status
 
-- Phase 4 is complete locally and is the prerequisite baseline for this slice
-- the repo has the terrain inputs needed for a bounded correction, so this is the first Phase 5 candidate that does not require external data
-- implementation has not started yet
+- Phase 5 terrain wind correction implementation is complete locally
+- the correction is bounded, config-gated, and integrated into the existing spread path rather than introducing a separate terrain solver
+- deterministic regression coverage, protocol smoke, Unreal smoke, and benchmark validation are complete
+
+## Validation Evidence
+
+- `powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug`
+- `powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`
+- `powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug`
+- benchmark snapshot:
+  - `small_smoke`: `1327.17 ms`, digest `700cad20b5fb37c4`
+  - `interactive_medium`: `12969.56 ms`, digest `d651a8c404d14c8d`
+  - `acreage_stress`: `31757.15 ms`, digest `b84a1b5a219f1bac`
+- smoke markers:
+  - protocol: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+  - Unreal: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
 
 ## Implementation Checklist
 
 - [x] Create the focused Phase 5 plan and record it in `AGENTS.md`
-- [ ] Checkpoint the completed Phase 4 slice in git
-- [ ] Add the bounded terrain wind exposure/shelter correction in the core spread path
-- [ ] Add deterministic regression coverage for exposed and lee-sheltered cases
-- [ ] Run core, protocol, Unreal smoke, and benchmark validation
-- [ ] Record runtime impact and behavior notes in docs
-- [ ] Create a post-validation checkpoint commit for the completed Phase 5 slice
+- [x] Checkpoint the completed Phase 4 slice in git
+- [x] Add the bounded terrain wind exposure/shelter correction in the core spread path
+- [x] Add deterministic regression coverage for exposed and lee-sheltered cases
+- [x] Run core, protocol, Unreal smoke, and benchmark validation
+- [x] Record runtime impact and behavior notes in docs
+- [x] Create a post-validation checkpoint commit for the completed Phase 5 slice
 
 ## Documentation Updates
 

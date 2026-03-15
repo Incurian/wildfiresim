@@ -19,6 +19,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - a versioned JSON-line messaging protocol over TCP
 - an authoritative bridge runtime plus a reference CLI client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
+- a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 - the original `wildfire_demo` smoke surface
 
 The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The next major systems step is Phase 5: calibration and bounded fidelity upgrades.
@@ -113,15 +114,15 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 4 Unreal client landing:
+Observed locally on March 15, 2026 after the first Phase 5 terrain-wind slice:
 
 - protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
 - Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.37 s`, digest `14688a2a8bdc2311`
-- `interactive_medium`: about `12.98 s`, digest `184bc6ccc283ae3e`
-- `acreage_stress`: about `31.40 s`, digest `ac7189d516a7e267`
+- `small_smoke`: about `1.33 s`, digest `700cad20b5fb37c4`
+- `interactive_medium`: about `12.97 s`, digest `d651a8c404d14c8d`
+- `acreage_stress`: about `31.76 s`, digest `b84a1b5a219f1bac`
 
-The synthetic benchmark snapshot is unchanged from the validated Phase 3 baseline, which is the expected outcome for a client-only slice. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+The Phase 5 terrain correction changes simulation behavior, so the benchmark digests moved as expected while wall-clock stayed in the same general band as the previous baseline. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

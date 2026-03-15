@@ -9,6 +9,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - vectoring of wind and slope contributions
 - ellipse-based projection from head fire to arbitrary front normals
 - blended open/sheltered wind adjustment via canopy cover
+- bounded terrain-aware wind exposure and lee-shelter correction using the imported slope field
 - verified Scott/Burgan standard fuel loads, characteristic SAV, bed depth, heat content, and dead moisture of extinction inputs
 
 ### Moisture
@@ -79,10 +80,9 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 ## Best next upgrades that still fit the realtime budget
 
-1. add terrain channelling and lee-wind sheltering corrections
-2. calibrate spotting distance/rate distributions against observed case studies
-3. add historical-perimeter regression fixtures and case-study validation
-4. make moisture updating active-tile aware for very large domains
-5. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
-6. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+1. calibrate spotting distance/rate distributions against observed case studies
+2. add historical-perimeter regression fixtures and case-study validation
+3. make moisture updating active-tile aware for very large domains
+4. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
+5. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
 

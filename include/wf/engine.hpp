@@ -56,7 +56,9 @@ struct EngineConfig {
     double phi_reinit_interval_s = 20.0;
     bool enable_crown_fire = true;
     bool enable_spotting = true;
+    bool enable_terrain_wind_correction = true;
     bool stream_tile_payloads = true;
+    float terrain_wind_effect_scale = 0.35f;
 
     // Event-model controls.
     double spotting_interval_s = 10.0;

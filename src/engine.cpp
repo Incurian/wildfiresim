@@ -83,6 +83,25 @@ float interpolateWindAdjustment(const FuelModel& fuel, float canopy_cover) {
     return fuel.wind_adjustment_open * (1.0f - shelter) + fuel.wind_adjustment_sheltered * shelter;
 }
 
+float terrainWindFactor(const EngineConfig& config, Vec2f wind_mps, Vec2f topo_slope) {
+    if (!config.enable_terrain_wind_correction || config.terrain_wind_effect_scale <= 0.0f) {
+        return 1.0f;
+    }
+
+    const float wind_speed_mps = wind_mps.length();
+    const float tan_slope = topo_slope.length();
+    if (wind_speed_mps <= kEpsilon || tan_slope <= 0.02f) {
+        return 1.0f;
+    }
+
+    const Vec2f wind_dir = wind_mps / wind_speed_mps;
+    const Vec2f upslope_dir = topo_slope / tan_slope;
+    const float alignment = std::clamp(dot(wind_dir, upslope_dir), -1.0f, 1.0f);
+    const float relief = std::clamp(tan_slope / 0.75f, 0.0f, 1.0f);
+    const float factor = 1.0f + relief * alignment * config.terrain_wind_effect_scale;
+    return std::clamp(factor, 0.70f, 1.35f);
+}
+
 float estimateCuringFraction(bool dynamic_herbaceous, float live_herb_moisture) {
     if (!dynamic_herbaceous) {
         return 0.0f;
@@ -585,13 +604,14 @@ WildfireEngine::SpreadResult WildfireEngine::computeSpread(std::size_t x, std::s
     }
 
     const auto weather = weather_timeline_.empty() ? WeatherSample{} : weather_timeline_.sample(x, y, sim_time_s_);
+    const Vec2f topo_slope{landscape_.slope_x[idx], landscape_.slope_y[idx]};
     const float canopy_cover = std::clamp(landscape_.canopy_cover[idx], 0.0f, 1.0f);
     const float wind_adj = std::clamp(interpolateWindAdjustment(fuel, canopy_cover), 0.05f, 1.0f);
-    const Vec2f midflame_wind = weather.wind_mps * wind_adj;
+    const float terrain_wind_factor = terrainWindFactor(config_, weather.wind_mps, topo_slope);
+    const Vec2f midflame_wind = weather.wind_mps * (wind_adj * terrain_wind_factor);
     const float wind_speed_mps = midflame_wind.length();
     const Vec2f wind_dir = normalize(midflame_wind, normal);
 
-    const Vec2f topo_slope{landscape_.slope_x[idx], landscape_.slope_y[idx]};
     const float tan_slope = topo_slope.length();
     const Vec2f slope_dir = normalize(topo_slope, wind_dir);
 

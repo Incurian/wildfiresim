@@ -10,7 +10,7 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 3 messaging/bridge slice, and the Phase 4 minimal Unreal client slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, a validated reference client, and a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the first Phase 5 terrain wind correction slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
@@ -294,7 +294,7 @@ For continuity on the current effort, start from:
 - Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
-- Active Phase 5 plan: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
+- Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -313,11 +313,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally. Phase 5 terrain wind corrections are now the active slice; start from the focused Phase 5 plan and keep the correction bounded, deterministic, and inside the existing realtime budget.
+Phase 4 is complete locally, and the first bounded Phase 5 terrain wind correction slice is also complete locally. The next gate is to choose and plan the next bounded fidelity or performance slice before further code changes.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 4 complete, phase 5 terrain wind corrections active
+### 2026-03-15 - phase 5 terrain wind correction complete
 
 - Branch: `master`
 - Active user instruction:
@@ -329,14 +329,14 @@ Phase 4 is complete locally. Phase 5 terrain wind corrections are now the active
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
-  - `4ceb09b` (`Checkpoint through phase 3 and plan phase 4`)
+  - `3777e18` (`Complete phase 4 Unreal client and plan phase 5 terrain wind corrections`)
 - Completed slice:
   - Phase 4 minimal Unreal client on top of the validated Phase 3 bridge contract
-- Active slice:
+- Completed slice:
   - implement the first bounded Phase 5 terrain wind exposure and lee-shelter correction in the core spread path
 - Plan and reference docs:
-  - [`docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
   - [`docs/2026-03-15_phase4_minimal_unreal_client_plan.md`](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
+  - [`docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
   - [`docs/unreal_client.md`](docs/unreal_client.md)
   - [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md)
   - [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
@@ -348,23 +348,26 @@ Phase 4 is complete locally. Phase 5 terrain wind corrections are now the active
   - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
-  - created the focused Phase 5 terrain wind corrections plan
+  - completed the first bounded Phase 5 terrain wind exposure / lee-shelter correction plus deterministic regression coverage
 - Current status:
   - Phase 4 is complete locally and validated
+  - the first bounded Phase 5 terrain wind correction slice is complete locally and validated
   - the Unreal client now connects to the bridge, renders front samples, submits commands, and exits cleanly on smoke success
-  - Phase 5 planning is complete and implementation is the next immediate task
+  - the next immediate task is to choose and plan the next bounded fidelity or performance slice
 - Validation status:
+  - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
   - `scripts\protocol_smoke.ps1 -Configuration Debug`
   - `scripts\build_unreal_client.ps1 -ClientConfiguration Development`
   - `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`
+  - `scripts\benchmark.ps1 -Configuration Debug`
   - protocol smoke markers: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
   - Unreal smoke markers: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-  - current benchmark baseline remains the Phase 3 snapshot because Phase 4 did not change the core engine
+  - benchmark snapshot: `small_smoke` `1327.17 ms` / `700cad20b5fb37c4`, `interactive_medium` `12969.56 ms` / `d651a8c404d14c8d`, `acreage_stress` `31757.15 ms` / `b84a1b5a219f1bac`
 - Next gate:
-  - checkpoint the completed Phase 4 slice in git, then land the bounded Phase 5 terrain wind correction with deterministic tests and benchmark evidence
+  - draft the next focused plan
 ## Scratch Pad
 
 2026-03-15 16:02 America/Chicago
-phase 4 minimal unreal client is complete locally and phase 5 terrain wind corrections are now active
-next immediate task: checkpoint phase 4, then implement the bounded terrain wind exposure / lee-shelter correction from the focused phase 5 plan
+phase 5 terrain wind correction is complete locally and validated
+next immediate task: draft the next focused plan before further code changes

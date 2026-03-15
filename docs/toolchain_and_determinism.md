@@ -124,4 +124,19 @@ Interpretation:
 - the critical Phase 4 success condition is now repeatably validated through the managed smoke script
 - the key protocol integration bug was newline-delimited framing: Unreal must emit condensed one-line JSON because the bridge consumes JSON-lines
 
+Phase 5 terrain wind correction snapshot, observed locally on March 15, 2026 after landing the first bounded terrain-aware wind exposure / lee-shelter slice:
+
+- `scripts\test.ps1 -Configuration Debug`: `1/1 Test #1: wildfire_tests ... Passed`
+- `scripts\protocol_smoke.ps1 -Configuration Debug`: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
+- `scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development`: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
+- `small_smoke`: about `1327.17 ms`, digest `700cad20b5fb37c4`
+- `interactive_medium`: about `12969.56 ms`, digest `d651a8c404d14c8d`
+- `acreage_stress`: about `31757.15 ms`, digest `b84a1b5a219f1bac`
+
+Interpretation:
+
+- the new terrain correction intentionally changes simulation behavior, so digest changes are expected
+- wall-clock stayed close to the prior baseline, which is the required outcome for a bounded realtime-focused fidelity upgrade
+- the Unreal smoke remained green after the model change, confirming that the authoritative bridge and thin client stayed compatible with the updated spread kernel
+
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.

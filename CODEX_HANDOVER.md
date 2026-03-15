@@ -19,12 +19,14 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - load-time landscape/weather ingest for preprocessed inputs
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
+- a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
 
 Accuracy was upgraded where it still fits realtime interaction on consumer hardware:
 - verified Scott/Burgan-backed fuel catalog coverage across grass, grass-shrub, shrub, timber-understory, timber-litter, slash, and standard nonburnable IDs
 - dead/live fuel moisture fields with timelag relaxation and rain wetting
 - dynamic herbaceous curing into the dead pool
 - canopy-aware wind adjustment
+- terrain-aware wind exposure / lee-shelter correction
 - point-source acceleration
 - crown fire linkage
 - event-based spotting
@@ -47,12 +49,11 @@ This is materially better than the old heuristic, but it is still an operational
 
 ## Recommended next work, in order
 
-1. Add the first bounded terrain wind exposure and lee-shelter correction in the core spread path.
+1. Make moisture updating more active-tile aware for very large domains if benchmarks justify it.
 2. Calibrate spotting rate and distance distributions against historical incidents.
 3. Add historical-perimeter regression fixtures and case-study validation.
-4. Make moisture updating more active-tile aware for very large domains if benchmarks justify it.
-5. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
-6. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
+4. Extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks.
+5. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 
 ## Build
 
@@ -74,7 +75,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 4 Unreal client landing:
+Observed locally on March 15, 2026 after the first Phase 5 terrain-wind slice:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -97,10 +98,10 @@ Observed locally on March 15, 2026 after the Phase 4 Unreal client landing:
   - active fireline length: about `36,340 m`
   - queued commands: `105`
 - benchmark snapshot:
-  - `small_smoke`: about `1365.34 ms`, digest `14688a2a8bdc2311`
-  - `interactive_medium`: about `12977.64 ms`, digest `184bc6ccc283ae3e`
-  - `acreage_stress`: about `31404.57 ms`, digest `ac7189d516a7e267`
-- the Phase 4 Unreal slice did not change the core benchmark baseline, which is the expected outcome for a thin client-only integration
+  - `small_smoke`: about `1327.17 ms`, digest `700cad20b5fb37c4`
+  - `interactive_medium`: about `12969.56 ms`, digest `d651a8c404d14c8d`
+  - `acreage_stress`: about `31757.15 ms`, digest `b84a1b5a219f1bac`
+- the terrain-wind slice intentionally changes simulation behavior, so digest changes are expected while wall-clock should stay in the same general band as the previous baseline
 
 ## File map
 - `CMakeLists.txt`
