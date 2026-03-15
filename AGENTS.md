@@ -306,7 +306,8 @@ For continuity on the current effort, start from:
 - Completed Phase 6 benchmark repeat summary slice: [docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
 - Completed Phase 6 phase timing instrumentation slice: [docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
 - Rejected Phase 6 in-place front advance slice: [docs/2026-03-15_phase6_inplace_front_advance_plan.md](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
-- Active Phase 6 bounded phi reinit slice: [docs/2026-03-15_phase6_bounded_phi_reinit_plan.md](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
+- Rejected Phase 6 bounded phi reinit slice: [docs/2026-03-15_phase6_bounded_phi_reinit_plan.md](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
+- Active Phase 6 front-work partition slice: [docs/2026-03-15_phase6_front_work_partition_plan.md](docs/2026-03-15_phase6_front_work_partition_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -325,11 +326,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, and the phase timing instrumentation slice is now complete locally. The attempted spotting candidate scan follow-up and the attempted in-place `advanceFront()` follow-up were both rejected after benchmark review. The current active slice is bounded `reinitializePhi()` work chosen from the remaining measured hotspots.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, and the phase timing instrumentation slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted in-place `advanceFront()` follow-up, and the attempted bounded `reinitializePhi()` follow-up were all rejected after benchmark review. The current active slice is front-work partitioning to reduce how many cells pay the full spread-cost path.
 
 ## Current Handoff
 
-### 2026-03-15 - phase 6 bounded phi reinit plan active
+### 2026-03-15 - phase 6 front-work partition plan active
 
 - Branch: `master`
 - Active user instruction:
@@ -343,8 +344,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 - Previous baseline head:
   - `ac46dd9` (`Add benchmark phase timing instrumentation`)
 - Active slice:
-  - Phase 6 bounded `reinitializePhi()` work to stop paying a full-domain reinit cost when the fire occupies only a small region
+  - Phase 6 front-work partitioning to restrict full spread-cost work to the front and use a cheaper interior burn-decay path elsewhere
 - Plan and reference docs:
+  - [`docs/2026-03-15_phase6_front_work_partition_plan.md`](docs/2026-03-15_phase6_front_work_partition_plan.md)
   - [`docs/2026-03-15_phase6_bounded_phi_reinit_plan.md`](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
   - [`docs/2026-03-15_phase6_inplace_front_advance_plan.md`](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
   - [`docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md`](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
@@ -376,17 +378,18 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
   - the phase timing instrumentation slice is committed at `ac46dd9`
-  - the measured `interactive_medium` breakdown still points to `computeStableDt` and `reinitializePhi` after the direct `advanceFront()` rewrite was rejected
-  - the bounded `reinitializePhi()` plan is now active because the current implementation still performs a full-domain sweep and propagation every interval
-  - the runtime is currently at the `ac46dd9` baseline while the next hotspot slice is being implemented
+  - the direct `advanceFront()` rewrite and bounded `reinitializePhi()` rewrite both preserved digest stability but regressed runtime enough to be rejected
+  - the remaining evidence still points to over-broad front work as the most plausible path to a real win
+  - the runtime is currently at the `ac46dd9` baseline while the front-work partition slice is being implemented
 - Validation status:
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
   - `scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases`
   - baseline repeat summary from `ac46dd9`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11229.98 wall_ms_avg=11236.70 wall_ms_max=11243.41 digest=d47c2039e4d8e966`
-  - rejected experiment repeat summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11387.64 wall_ms_avg=11419.53 wall_ms_max=11451.41 digest=d47c2039e4d8e966` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11440.79 wall_ms_avg=11458.52 wall_ms_max=11476.25 digest=d47c2039e4d8e966`
+  - rejected `advanceFront()` experiment repeat summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11387.64 wall_ms_avg=11419.53 wall_ms_max=11451.41 digest=d47c2039e4d8e966` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11440.79 wall_ms_avg=11458.52 wall_ms_max=11476.25 digest=d47c2039e4d8e966`
+  - rejected bounded `reinitializePhi()` summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11682.06 wall_ms_avg=11684.75 wall_ms_max=11687.43 digest=d47c2039e4d8e966`
 - Next gate:
-  - add bounded reinit-region selection, preserve delayed-ignition coverage, and re-measure the `reinit_phi` bucket
+  - partition front work from interior burn decay, then re-measure `build_front_work`, `stable_dt`, and `advance_front`
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -452,4 +455,12 @@ next immediate task: open the next hotspot plan, starting with `reinitializePhi`
 2026-03-15 21:33 America/Chicago
 phase 6 bounded phi reinit plan is recorded and active
 next immediate task: bound the periodic `reinitializePhi()` path to active tiles plus pending hints, with a full-domain fallback
+
+2026-03-15 22:12 America/Chicago
+phase 6 bounded phi reinit experiment was rejected after benchmark regression and reverted to the `ac46dd9` baseline
+next immediate task: open the front-work partition follow-up plan to cut full spread-cost work on interior burning cells
+
+2026-03-15 22:19 America/Chicago
+phase 6 front-work partition plan is recorded and active
+next immediate task: distinguish true front cells from interior burning cells and route only the front cells through the full spread-cost path
 
