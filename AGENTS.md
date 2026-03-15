@@ -311,7 +311,7 @@ For continuity on the current effort, start from:
 - Rejected Phase 6 adaptive phi reinit cadence slice: [docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
 - Completed Phase 6 CFL sampling slice: [docs/2026-03-15_phase6_cfl_sampling_plan.md](docs/2026-03-15_phase6_cfl_sampling_plan.md)
 - Rejected Phase 6 in-place front advance revisit slice: [docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md](docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md)
-- Active Phase 6 chamfer phi reinit slice: [docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md](docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md)
+- Rejected Phase 6 chamfer phi reinit slice: [docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md](docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md)
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
@@ -330,11 +330,11 @@ The current roadmap still breaks down into these major phases:
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted first in-place `advanceFront()` follow-up, the attempted bounded `reinitializePhi()` follow-up, the attempted adaptive phi reinit cadence follow-up, and the attempted in-place `advanceFront()` revisit were all rejected after benchmark review. The current active slice is a chamfer-based `reinitializePhi()` follow-up on the CFL-sampling baseline.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted first in-place `advanceFront()` follow-up, the attempted bounded `reinitializePhi()` follow-up, the attempted adaptive phi reinit cadence follow-up, the attempted in-place `advanceFront()` revisit, and the attempted chamfer phi reinit follow-up were all rejected after benchmark review. The repo is at a clean checkpoint and the next slice likely needs an explicit product decision because additional gains now look increasingly tied to more aggressive model approximations.
 
 ## Current Handoff
 
-### 2026-03-16 - phase 6 chamfer phi reinit plan active
+### 2026-03-16 - phase 6 chamfer phi reinit rejected
 
 - Branch: `master`
 - Active user instruction:
@@ -346,8 +346,8 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Previous baseline head:
--  - `9d5cba2` (`Plan front advance revisit`)
-- Active slice:
+  - `ba64fee` (`Sample CFL scans on large front sets`)
+- Rejected slice:
   - Phase 6 chamfer-based `reinitializePhi()` follow-up to replace heap-driven distance propagation with a faster approximate sweep
 - Plan and reference docs:
   - [`docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md`](docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md)
@@ -386,9 +386,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
 - Current status:
   - the CFL sampling slice is committed at `ba64fee`
-  - the in-place `advanceFront()` revisit preserved digest stability but still regressed total wall-clock enough to be rejected
+  - the in-place `advanceFront()` revisit and the chamfer phi reinit follow-up both preserved digest stability but still regressed total wall-clock enough to be rejected
   - the current repeated `interactive_medium` phase sample at the CFL-sampling baseline is `build_front_work_ms≈534-535`, `stable_dt_ms≈1324-1328`, `advance_front_ms≈2822-2838`, `reinit_phi_ms≈2093-2095`
-  - the active follow-up now targets `reinitializePhi()` algorithm cost directly instead of more storage rewrites
+  - the repo is currently back at the `ba64fee` runtime baseline after rejecting both latest follow-ups
 - Validation status:
   - `scripts\configure.ps1`
   - `scripts\build.ps1 -Configuration Debug`
@@ -405,8 +405,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - rejected in-place revisit summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7516.44 wall_ms_avg=7532.43 wall_ms_max=7548.42 digest=31d4d4945bd00bab`
   - rejected bounded `reinitializePhi()` summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11682.06 wall_ms_avg=11684.75 wall_ms_max=11687.43 digest=d47c2039e4d8e966`
   - rejected adaptive cadence summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8773.70 wall_ms_avg=8847.36 wall_ms_max=8921.02 digest=e9890958bbcdb866`
+  - rejected chamfer reinit summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7311.73 wall_ms_avg=7437.04 wall_ms_max=7562.35 digest=31d4d4945bd00bab` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7463.70 wall_ms_avg=7468.34 wall_ms_max=7472.98 digest=31d4d4945bd00bab`
 - Next gate:
-  - replace heap-driven phi reinit propagation with a deterministic chamfer sweep and re-measure the `reinit_phi` bucket
+  - decide whether to keep pushing more aggressive model approximations for additional performance or to hold the current `ba64fee` baseline and pivot to another project phase
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -512,4 +513,8 @@ next immediate task: open a more structural `reinitializePhi()` follow-up instea
 2026-03-16 01:10 America/Chicago
 phase 6 chamfer phi reinit plan is recorded and active
 next immediate task: replace heap-driven phi reinit propagation with a deterministic chamfer sweep
+
+2026-03-16 01:36 America/Chicago
+phase 6 chamfer phi reinit follow-up was rejected after repeated benchmark review and reverted to the `ba64fee` baseline
+next immediate task: decide whether to keep pushing more aggressive approximations or pivot away from this performance lane
 
