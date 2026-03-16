@@ -1,0 +1,4 @@
+format=wf_grib_weather_source_v1
+target_grid=../geotiff_sample/elevation_m.tif
+grib_glob=gfs_0p25_20260312_00_f*.grb2
+precip_mmph_scale=3600

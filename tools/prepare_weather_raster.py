@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -52,6 +53,17 @@ class WeatherSourceFrame:
 
 def trim(value: str) -> str:
     return value.strip()
+
+
+def ensure_gdal_data() -> Optional[Path]:
+    configured = os.environ.get("GDAL_DATA")
+    if configured:
+        return Path(configured)
+    candidate = Path(rasterio.__file__).resolve().parent / "gdal_data"
+    if candidate.is_dir():
+        os.environ["GDAL_DATA"] = str(candidate)
+        return candidate
+    return None
 
 
 def parse_key_value_file(path: Path) -> Dict[str, str]:
@@ -426,6 +438,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    ensure_gdal_data()
     args = parse_args()
     manifest = load_manifest(Path(args.source_manifest).resolve())
     output_dir = Path(args.output_dir).resolve()

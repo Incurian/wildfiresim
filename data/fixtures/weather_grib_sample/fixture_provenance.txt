@@ -1,0 +1,14 @@
+Source: NOAA NOMADS GFS 0.25 degree filter endpoint
+Downloaded: March 16, 2026
+
+Files:
+- gfs_0p25_20260312_00_f000.grb2
+  URL: https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?file=gfs.t00z.pgrb2.0p25.f000&lev_10_m_above_ground=on&lev_2_m_above_ground=on&lev_surface=on&var_UGRD=on&var_VGRD=on&var_TMP=on&var_RH=on&var_PRATE=on&subregion=&leftlon=-123&rightlon=-122&toplat=38&bottomlat=37&dir=%2Fgfs.20260312%2F00%2Fatmos
+- gfs_0p25_20260312_00_f001.grb2
+  URL: https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl?file=gfs.t00z.pgrb2.0p25.f001&lev_10_m_above_ground=on&lev_2_m_above_ground=on&lev_surface=on&var_UGRD=on&var_VGRD=on&var_TMP=on&var_RH=on&var_PRATE=on&subregion=&leftlon=-123&rightlon=-122&toplat=38&bottomlat=37&dir=%2Fgfs.20260312%2F00%2Fatmos
+
+Notes:
+- the checked-in fixture is a bounded geographic subset near 37 to 38 degrees north and -123 to -122 degrees east-west
+- the managed fixture uses `../geotiff_sample/elevation_m.tif` as the target grid because the generalized raster-weather path requires an explicit projected CRS on the target raster
+- the GRIB metadata adapter relies on the real provider tags from these files, including `GRIB_ELEMENT`, `GRIB_SHORT_NAME`, `GRIB_VALID_TIME`, and `GRIB_PDS_PDTN`
+- the duplicate `PRATE` bands in `f001` are intentionally preserved so the bounded `precip_mmph_pds_pdtn=0` filter remains covered by the fixture

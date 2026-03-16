@@ -18,6 +18,7 @@ Primary surfaces:
 - `tools/prepare_landscape_geotiff.py`
 - `tools/prepare_weather_geotiff.py`
 - `tools/prepare_weather_raster.py`
+- `tools/prepare_weather_grib.py`
 - `scripts/prepare_landscape.ps1`
 - `scripts/install_gis_deps.ps1`
 - `scripts/prepare_landscape_landfire.ps1`
@@ -26,6 +27,7 @@ Primary surfaces:
 - `scripts/prepare_landscape_geotiff.ps1`
 - `scripts/prepare_weather_geotiff.ps1`
 - `scripts/prepare_weather_raster.ps1`
+- `scripts/prepare_weather_grib.ps1`
 
 ## Supported Inputs
 
@@ -400,6 +402,47 @@ Rules:
 - `rh_pct` and `precip_mmph` bounds are validated after applying the manifest scale factors
 - the tool emits aligned `.asc` weather rasters plus a generated `wf_weather_manifest_v1` and generated runtime-style frame table
 
+### GRIB weather source manifest
+
+The bounded GRIB weather preparation entrypoint is also a line-based manifest.
+
+Required keys:
+
+- `format=wf_grib_weather_source_v1`
+- `target_grid`
+- `grib_glob`
+
+Optional keys:
+
+- `wind_component_scale`
+- `temp_c_scale`
+- `rh_pct_scale`
+- `precip_mmph_scale`
+- `<field>_element`
+- `<field>_short_name`
+- `<field>_comment_contains`
+- `<field>_expected_unit`
+- `<field>_pds_pdtn`
+
+Supported field names for the optional metadata-filter keys:
+
+- `wind_u_mps`
+- `wind_v_mps`
+- `temp_c`
+- `rh_pct`
+- `precip_mmph`
+
+Rules:
+
+- relative paths resolve from the GRIB source manifest directory
+- `target_grid` points at any rasterio-readable target raster that already carries the projected output CRS and affine transform
+- `grib_glob` is resolved relative to the manifest directory and must match one or more local `.grb`, `.grb2`, `.grib`, or `.grib2` files
+- the adapter scans GRIB band metadata and groups matches by `GRIB_VALID_TIME`, falling back to `GRIB_REF_TIME + GRIB_FORECAST_SECONDS` when needed
+- field matching is bounded to `GRIB_ELEMENT`, `GRIB_SHORT_NAME`, optional `GRIB_COMMENT` substring matching, and optional `GRIB_PDS_PDTN`
+- the checked-in defaults match the GFS subset fixture: `UGRD` and `VGRD` at `10-HTGL`, `TMP` and `RH` at `2-HTGL`, and `PRATE` at `0-SFC` with `GRIB_PDS_PDTN=0`
+- each valid time must resolve exactly one matching band per required weather field after the configured filters are applied
+- the adapter emits a generated `wf_raster_weather_source_v1` manifest plus selector frame table, then the existing raster-weather preprocessor emits the final `wf_weather_manifest_v1`
+
 ## Normalization Rules
 
 - `canopy_cover` is scaled, clamped nonnegative, then clamped to `[0, 1]`
@@ -413,6 +456,7 @@ Rules:
 - the offline vegetation-package builder preserves the same scaling keys and slope-mode choices when it emits a runtime landscape manifest
 - the offline GeoTIFF preprocessor preserves the same scaling keys and slope-mode choices when it emits aligned Arc ASCII intermediates for the landscape-package builder
 - the offline raw-weather GeoTIFF preprocessor preserves the same weather scaling keys when it emits aligned Arc ASCII keyframes plus a runtime weather manifest
+- the offline GRIB weather adapter preserves that same seam by autodiscovering local GRIB bands into a generated `wf_raster_weather_source_v1` manifest before reuse of the raster-weather preprocessor
 - the offline LANDFIRE adapter preserves the same runtime seam by auto-generating a generic GeoTIFF source manifest plus an identity mapping CSV for direct fuel-model rasters
 - the offline LANDFIRE bundle autodiscovery step preserves that same seam by auto-generating a `wf_landfire_landscape_source_v1` manifest from a local directory or zip archive before reuse of the LANDFIRE adapter
 - the offline LFPS downloader preserves that same seam by downloading or replaying an LFPS archive, splitting the multiband GeoTIFF, converting slope/aspect back into direct slope components, and auto-generating a `wf_landfire_landscape_source_v1` manifest before reuse of the LANDFIRE adapter
@@ -425,6 +469,7 @@ Checked-in sample inputs live under:
 - `data/fixtures/geotiff_sample/`
 - `data/fixtures/weather_geotiff_sample/`
 - `data/fixtures/weather_raster_sample/`
+- `data/fixtures/weather_grib_sample/`
 - `data/fixtures/landfire_sample/`
 - `data/fixtures/landfire_bundle_sample/`
 - `data/fixtures/landfire_lfps_sample/`
@@ -495,6 +540,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_raster.ps1 -Con
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_raster\Debug\ingest_sample\weather\weather.manifest
 ```
 
+GRIB weather smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_grib.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib\Debug\ingest_sample\weather\weather.manifest
+```
+
 The managed ingest smoke script runs `wildfire_ingest_smoke.exe` against either the checked-in aligned manifest or an emitted package. The managed aligned-raster prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
 
 The managed GeoTIFF prep script first runs `tools\prepare_landscape_geotiff.py` to emit aligned Arc ASCII intermediates under `out\prepared_landscape_geotiff\<Configuration>\ingest_sample\aligned`, then reuses `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
@@ -502,6 +555,8 @@ The managed GeoTIFF prep script first runs `tools\prepare_landscape_geotiff.py` 
 The managed raw-weather GeoTIFF prep script runs `tools\prepare_weather_geotiff.py`, which now forwards into the generalized raster-weather implementation while preserving the original GeoTIFF manifest contract, and emits a generated `wf_weather_manifest_v1`, generated frame table, and aligned Arc ASCII weather rasters under `out\prepared_weather_geotiff\<Configuration>\ingest_sample\weather`.
 
 The managed raster-weather prep script runs `tools\prepare_weather_raster.py` to emit a generated `wf_weather_manifest_v1`, generated frame table, and aligned Arc ASCII weather rasters under `out\prepared_weather_raster\<Configuration>\ingest_sample\weather`.
+
+The managed GRIB weather prep script first runs `tools\prepare_weather_grib.py` to scan local GRIB metadata and emit a generated `wf_raster_weather_source_v1` manifest plus selector frame table under `out\prepared_weather_grib\<Configuration>\ingest_sample\generated`, then reuses `scripts\prepare_weather_raster.ps1` to emit the final runtime weather package under `...\weather`.
 
 The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py` to emit a generated GeoTIFF source manifest plus identity mapping CSV under `out\prepared_landscape_landfire\<Configuration>\ingest_sample\generated`, then reuses `tools\prepare_landscape_geotiff.py` and `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
 
@@ -520,9 +575,9 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 - live LFPS end-to-end smoke coverage still depends on a user-owned email address and the external LFPS job queue, even though the repo now has a hardened LFPS submit/status/download workflow, products-catalog resolution, persisted run metadata, archive reuse, and deterministic archive-backed validation
 - local provider-style archive autodiscovery is now supported for bounded filename patterns, but broader provider/package variants are still not covered
 - provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
-- weather preprocessing now supports both explicit GeoTIFF frame sets and broader raster-weather selectors through `wf_raster_weather_source_v1`, but provider-specific download automation and metadata autodiscovery are still missing
+- weather preprocessing now supports explicit GeoTIFF frame sets, broader raster-weather selectors through `wf_raster_weather_source_v1`, and bounded local GRIB metadata autodiscovery through `wf_grib_weather_source_v1`, but provider-side download automation is still missing
 - no runtime GIS parsing inside the solver loop
-- the optional raw-GeoTIFF, raw-weather GeoTIFF, explicit LANDFIRE, LANDFIRE bundle, and LFPS paths depend on Python plus `rasterio` from `requirements-gis.txt`
+- the optional raw-GeoTIFF, raw-weather GeoTIFF, raster-weather, GRIB weather, explicit LANDFIRE, LANDFIRE bundle, and LFPS paths depend on Python plus `rasterio` from `requirements-gis.txt`
 
 These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 

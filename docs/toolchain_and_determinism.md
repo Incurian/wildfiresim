@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
@@ -54,6 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_raster.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_grib.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug
@@ -67,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -Bridge
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
 
-The optional raster-preparation workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, `scripts\prepare_weather_raster.ps1`, `scripts\prepare_landscape_landfire.ps1`, `scripts\prepare_landscape_landfire_bundle.ps1`, or `scripts\prepare_landscape_landfire_lfps.ps1` is used.
+The optional raster-preparation workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, `scripts\prepare_weather_raster.ps1`, `scripts\prepare_weather_grib.ps1`, `scripts\prepare_landscape_landfire.ps1`, `scripts\prepare_landscape_landfire_bundle.ps1`, or `scripts\prepare_landscape_landfire_lfps.ps1` is used. The Python weather-prep tools now auto-detect rasterio's packaged `gdal_data` directory when `GDAL_DATA` is unset so local GRIB workflows resolve their lookup tables without extra shell setup.
 
 The raw-weather GeoTIFF compatibility workflow validates the existing runtime weather seam through the generalized raster-weather implementation:
 
@@ -96,6 +97,24 @@ Observed locally on March 16, 2026:
 - Windows-side NetCDF selector probe opened `NETCDF:"E:\wildfiresim\out\netcdf_probe.nc":wind_u` as `netCDF 4 3 2 EPSG:32610`
 - `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
 - emitted-weather ingest smoke digest: `81ab3321ce84a3af`
+
+The bounded GRIB weather workflow validates the same runtime weather seam through provider-style metadata autodiscovery before reusing the generalized raster-weather path:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_grib.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_raster.ps1 -Configuration Debug -SourceManifest out\prepared_weather_grib\Debug\ingest_sample\generated\weather_raster_source.manifest -OutputDir out\prepared_weather_grib_rerun\Debug\ingest_sample
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib\Debug\ingest_sample\weather\weather.manifest
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib_rerun\Debug\ingest_sample\weather\weather.manifest
+```
+
+Observed locally on March 16, 2026:
+
+- the managed GRIB workflow autodetected rasterio's packaged `gdal_data` directory under `C:\Users\inc\anaconda3\Lib\site-packages\rasterio\gdal_data`
+- `GRIB_WEATHER_READY ... grib_files=2 frames=2`
+- `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
+- emitted-weather ingest smoke digest: `bc31a3138ee807f7`
+- rerun through the generated raster-weather manifest reproduced the same digest: `bc31a3138ee807f7`
 
 The provider-specific LANDFIRE workflow validates the same runtime package seam through a thin adapter layer:
 
