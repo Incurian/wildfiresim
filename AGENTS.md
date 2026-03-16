@@ -437,7 +437,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the module-level documentation follow-up with user-facing and developer-facing readmes for each top-level repo area
   - completed the release-readiness cleanup follow-up that closed the four-item review backlog with regression coverage and managed validation
 - Current status:
-  - clean `master` before starting this slice, with the cleanup now validated locally and ready to commit
+  - clean `master` at `b65a6b7` (`Fix release-readiness cleanup issues`)
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
@@ -468,5 +468,5 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 ## Scratch Pad
 
 2026-03-16 18:16 CDT
-release-readiness cleanup fixes landed locally; sequential managed validation is green and the remaining work is roadmap or productization scope, not a dangling engineering blocker from the March 16 review
+release-readiness cleanup fixes committed in `b65a6b7`; sequential managed validation is green and the remaining work is roadmap or productization scope, not a dangling engineering blocker from the March 16 review
 
