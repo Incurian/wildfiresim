@@ -335,7 +335,8 @@ The engine is still transport-agnostic:
 
 - `submit(CommandPayload)` is the inbound command path
 - `attachRealtimeSink(...)` is the outbound push path
-- `buildFrameDelta(...)` supports pull-style synchronization
+- `buildFrameDelta(...)` supports consumptive pull-style synchronization for edge-triggered frame metadata
+- `peekFrameDelta(...)` preserves a non-consuming snapshot path for validation and benchmarking
 
 ```
 
@@ -1043,7 +1044,8 @@ public:
     void advanceTo(double target_time_s);
 
     [[nodiscard]] SnapshotSummary summary() const;
-    [[nodiscard]] FrameDelta buildFrameDelta(bool include_tile_payloads) const;
+    [[nodiscard]] FrameDelta buildFrameDelta(bool include_tile_payloads);
+    [[nodiscard]] FrameDelta peekFrameDelta(bool include_tile_payloads) const;
 
     [[nodiscard]] const DynamicFields& dynamicFields() const { return dynamic_; }
     [[nodiscard]] const LandscapeStatic& landscape() const { return landscape_; }
@@ -1059,6 +1061,9 @@ private:
         Vec2f heading{1.0f, 0.0f};
     };
 
+    [[nodiscard]] FrameDelta composeFrameDelta(
+        bool include_tile_payloads,
+        const std::vector<AppliedCommandInfo>& applied_commands) const;
     [[nodiscard]] WorldGridSpec spec() const;
     void requireLandscapeLoaded() const;
     void ensureDynamicAllocated();
@@ -1831,6 +1836,8 @@ void WildfireEngine::initializeEmpty() {
     next_moisture_update_time_s_ = 0.0;
     next_phi_reinit_time_s_ = 0.0;
     next_spotting_time_s_ = 0.0;
+    command_queue_.clear();
+    next_command_sequence_ = 1;
     recently_applied_commands_.clear();
 }
 
@@ -1900,9 +1907,22 @@ void WildfireEngine::advanceTo(double target_time_s) {
         applyDueCommands(sim_time_s_);
         rebuildActiveTiles();
 
-        if (active_tiles_.empty() && command_queue_.empty()) {
-            sim_time_s_ = target_time_s;
-            break;
+        if (active_tiles_.empty()) {
+            if (command_queue_.empty()) {
+                sim_time_s_ = target_time_s;
+                break;
+            }
+
+            const double next_command_time_s = commandTime(command_queue_.front().payload);
+            if (next_command_time_s > sim_time_s_ + 1.0e-9) {
+                sim_time_s_ = std::min(target_time_s, next_command_time_s);
+                if (sim_time_s_ + 1.0e-9 >= target_time_s) {
+                    applyDueCommands(sim_time_s_);
+                    rebuildActiveTiles();
+                    break;
+                }
+                continue;
+            }
         }
 
         const double dt = std::min({computeStableDt(), config_.max_dt_s, target_time_s - sim_time_s_});
@@ -1922,7 +1942,6 @@ void WildfireEngine::advanceTo(double target_time_s) {
 
         if (realtime_sink_ && sim_time_s_ >= next_publish_time_s_) {
             realtime_sink_->onFrame(buildFrameDelta(config_.stream_tile_payloads));
-            recently_applied_commands_.clear();
             next_publish_time_s_ = sim_time_s_ + config_.target_publish_interval_s;
         }
     }
@@ -2718,12 +2737,24 @@ Bounds2f WildfireEngine::activeBounds() const {
     return b;
 }
 
-FrameDelta WildfireEngine::buildFrameDelta(bool include_tile_payloads) const {
+FrameDelta WildfireEngine::buildFrameDelta(bool include_tile_payloads) {
+    auto applied_commands = std::move(recently_applied_commands_);
+    recently_applied_commands_.clear();
+    return composeFrameDelta(include_tile_payloads, applied_commands);
+}
+
+FrameDelta WildfireEngine::peekFrameDelta(bool include_tile_payloads) const {
+    return composeFrameDelta(include_tile_payloads, recently_applied_commands_);
+}
+
+FrameDelta WildfireEngine::composeFrameDelta(
+    bool include_tile_payloads,
+    const std::vector<AppliedCommandInfo>& applied_commands) const {
     FrameDelta frame;
     frame.sim_time_s = sim_time_s_;
     frame.active_bounds_m = activeBounds();
     frame.front_samples = extractFrontSamples();
-    frame.applied_commands = recently_applied_commands_;
+    frame.applied_commands = applied_commands;
 
     if (!include_tile_payloads) {
         return frame;

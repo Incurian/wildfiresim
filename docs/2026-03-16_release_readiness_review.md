@@ -25,6 +25,14 @@ The goal was to answer one question:
 
 - fixing the issues recorded here
 
+## Follow-Up Status
+
+All four findings recorded below were remediated locally in the follow-up cleanup slice:
+
+- [`docs/2026-03-16_release_readiness_cleanup_plan.md`](2026-03-16_release_readiness_cleanup_plan.md)
+
+Managed validation is green after that remediation pass, so these findings no longer stand as unresolved blockers on their own.
+
 ## Validation Baseline
 
 Validated locally from WSL through the Windows-first managed entrypoints:
@@ -51,6 +59,11 @@ Impact:
 
 - reusing a `WildfireEngine` instance across scenarios can replay stale scheduled commands from the prior run
 
+Resolution status:
+
+- fixed locally by clearing `command_queue_` and resetting `next_command_sequence_` inside `initializeEmpty()`
+- covered by an engine regression that verifies pending commands do not survive a reset boundary
+
 ### 2. `buildFrameDelta()` does not consume `applied_commands`
 
 Severity: high
@@ -66,6 +79,12 @@ Impact:
 - pull-style consumers and bridge clients can receive the same applied-command metadata repeatedly
 - the buffer can grow without bound in long runs
 
+Resolution status:
+
+- fixed locally by making `buildFrameDelta()` consume `recently_applied_commands_` once per export
+- a new `peekFrameDelta()` helper preserves non-consuming snapshots for digest and benchmark code
+- covered by an engine regression that verifies a second frame export does not replay the same command metadata
+
 ### 3. Bridge sessions are not reclaimed until shutdown
 
 Severity: medium
@@ -78,6 +97,11 @@ Evidence:
 Impact:
 
 - a long-lived bridge with transient clients accumulates dead sessions and joinable thread objects
+
+Resolution status:
+
+- fixed locally by reaping disconnected sessions from the bridge accept and simulation loops
+- bridge stats now expose `tracked_session_count` so reclamation can be asserted in tests
 
 ### 4. Idle runs with only future queued commands still advance in no-op timesteps
 
@@ -93,19 +117,25 @@ Impact:
 - unnecessary runtime cost on a public API path
 - avoidable idle-loop work for command-scheduled scenarios
 
+Resolution status:
+
+- fixed locally by fast-forwarding idle windows directly to the next scheduled command time or requested target time
+- covered by an engine regression that verifies a future-command-only advance applies the command without taking solver timesteps
+
 ## Recommendation
 
-Do not call the current repo `v1` until findings 1 and 2 are fixed.
+The original recommendation was to avoid a `v1` tag until findings 1 and 2 were fixed, and to strongly consider fixing findings 3 and 4 in the same pass.
 
-Findings 3 and 4 are not as severe, but they are still strong candidates for the same release-readiness cleanup pass.
+That cleanup pass is now complete locally, and the managed validation surfaces remain green. This review therefore no longer records unresolved cleanup blockers by itself; whether to call the repo `v1` is now a product decision rather than an open engineering defect from this pass.
 
 ## Cleanup Checklist
 
-- [ ] clear queued commands during engine reinitialization
-- [ ] define and implement consumptive semantics for `applied_commands` in the pull-style frame path
-- [ ] reclaim disconnected bridge sessions before runtime shutdown
-- [ ] fast-forward idle time when only future scheduled commands remain
+- [x] clear queued commands during engine reinitialization
+- [x] define and implement consumptive semantics for `applied_commands` in the pull-style frame path
+- [x] reclaim disconnected bridge sessions before runtime shutdown
+- [x] fast-forward idle time when only future scheduled commands remain
 
 ## Documentation Updates
 
 - [`AGENTS.md`](../AGENTS.md)
+- [`docs/2026-03-16_release_readiness_cleanup_plan.md`](2026-03-16_release_readiness_cleanup_plan.md)

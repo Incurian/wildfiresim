@@ -152,6 +152,8 @@ Current `frame` fields include:
 
 Protocol v1 keeps tile payloads empty in the bridge path.
 
+`applied_commands` is edge-triggered synchronization metadata. Once a frame export includes a given applied command, later exports do not replay that same command again unless a new command is applied.
+
 ## Delivery Semantics
 
 ### Control messages
@@ -181,7 +183,7 @@ Primary runtime pieces:
 The bridge uses the existing engine seams only:
 
 - inbound commands map to `submit(CommandPayload)`
-- outbound frame data maps to `buildFrameDelta(false)` plus `summary()`
+- outbound frame data maps to consumptive `buildFrameDelta(false)` plus `summary()`
 
 ## Smoke Workflow
 

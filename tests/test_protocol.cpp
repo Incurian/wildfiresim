@@ -9,6 +9,7 @@
 #include <chrono>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 namespace {
 
@@ -49,6 +50,17 @@ wf::ProtocolMessage readMessage(const wf::Socket& socket, std::string& buffer, i
         }
         buffer.append(read_buffer, received);
     }
+}
+
+wf::BridgeSimulationSetup makeBridgeSetup() {
+    wf::BridgeSimulationSetup setup;
+    setup.engine_config = wf::fixtures::makeBaseConfig(20.0f, 24);
+    setup.engine_config.enable_spotting = false;
+    setup.fuel_catalog = wf::FuelCatalog::makeScottBurgan40Catalog();
+    setup.landscape = wf::fixtures::makeSyntheticLandscape(96, 96, 20.0f);
+    setup.weather = wf::fixtures::makeSyntheticWeather(96, 96, 20.0f);
+    setup.ignitions = wf::fixtures::makeInitialIgnitions(setup.landscape.fuel_model_id.spec());
+    return setup;
 }
 
 } // namespace
@@ -111,20 +123,12 @@ WF_TEST(protocol_round_trips_frame_message) {
 }
 
 WF_TEST(bridge_runtime_accepts_client_and_roundtrips_protocol_flow) {
-    wf::BridgeSimulationSetup setup;
-    setup.engine_config = wf::fixtures::makeBaseConfig(20.0f, 24);
-    setup.engine_config.enable_spotting = false;
-    setup.fuel_catalog = wf::FuelCatalog::makeScottBurgan40Catalog();
-    setup.landscape = wf::fixtures::makeSyntheticLandscape(96, 96, 20.0f);
-    setup.weather = wf::fixtures::makeSyntheticWeather(96, 96, 20.0f);
-    setup.ignitions = wf::fixtures::makeInitialIgnitions(setup.landscape.fuel_model_id.spec());
-
     wf::BridgeConfig config;
     config.port = 0;
     config.sim_rate = 40.0;
     config.frame_publish_interval_s = 5.0;
 
-    wf::BridgeRuntime runtime(config, std::move(setup));
+    wf::BridgeRuntime runtime(config, makeBridgeSetup());
     runtime.start();
 
     const wf::Socket socket = wf::connectTcp("127.0.0.1", runtime.localPort());
@@ -188,3 +192,35 @@ WF_TEST(bridge_runtime_accepts_client_and_roundtrips_protocol_flow) {
     runtime.stop();
 }
 
+WF_TEST(bridge_runtime_reclaims_disconnected_sessions) {
+    wf::BridgeConfig config;
+    config.port = 0;
+    config.sim_rate = 20.0;
+
+    wf::BridgeRuntime runtime(config, makeBridgeSetup());
+    runtime.start();
+
+    {
+        wf::Socket socket = wf::connectTcp("127.0.0.1", runtime.localPort());
+        std::string read_buffer;
+        sendMessage(socket, wf::ProtocolMessage{wf::ProtocolMessageKind::Hello, "c1", std::nullopt, wf::HelloMessage{"disconnect-client"}});
+        const wf::ProtocolMessage welcome = readMessage(socket, read_buffer, 4000);
+        WF_ASSERT(welcome.kind == wf::ProtocolMessageKind::Welcome);
+        socket.close();
+    }
+
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(4);
+    while (true) {
+        const auto stats = runtime.stats();
+        if (stats.accepted_session_count == 1 &&
+            stats.active_session_count == 0 &&
+            stats.tracked_session_count == 0) {
+            break;
+        }
+
+        WF_ASSERT(std::chrono::steady_clock::now() < deadline);
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+
+    runtime.stop();
+}

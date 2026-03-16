@@ -37,6 +37,7 @@ struct BridgeStats {
     std::uint64_t published_frame_revision = 0;
     std::size_t active_session_count = 0;
     std::size_t accepted_session_count = 0;
+    std::size_t tracked_session_count = 0;
     double sim_time_s = 0.0;
 };
 
@@ -64,6 +65,7 @@ private:
     void simulationLoop();
     void sessionLoop(const std::shared_ptr<SessionState>& session);
     void publishFrameLocked();
+    void reapDisconnectedSessions();
     void log(const std::string& line) const;
 
     BridgeConfig config_{};

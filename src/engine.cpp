@@ -328,6 +328,8 @@ void WildfireEngine::initializeEmpty() {
     overlay_decay_indices_.clear();
     std::fill(overlay_decay_mask_.begin(), overlay_decay_mask_.end(), static_cast<std::uint8_t>(0));
     pending_active_tile_hints_.clear();
+    command_queue_.clear();
+    next_command_sequence_ = 1;
     force_full_active_tile_rebuild_ = true;
     next_publish_time_s_ = 0.0;
     next_phi_reinit_time_s_ = 0.0;
@@ -412,9 +414,26 @@ void WildfireEngine::advanceTo(double target_time_s) {
             rebuildActiveTiles();
         });
 
-        if (active_tiles_.empty() && command_queue_.empty() && overlay_decay_indices_.empty()) {
-            sim_time_s_ = target_time_s;
-            break;
+        if (active_tiles_.empty() && overlay_decay_indices_.empty()) {
+            if (command_queue_.empty()) {
+                sim_time_s_ = target_time_s;
+                break;
+            }
+
+            const double next_command_time_s = commandTime(command_queue_.front().payload);
+            if (next_command_time_s > sim_time_s_ + 1.0e-9) {
+                sim_time_s_ = std::min(target_time_s, next_command_time_s);
+                if (sim_time_s_ + 1.0e-9 >= target_time_s) {
+                    measurePhase(maybeCounter(phase_timing_stats_.apply_due_commands_ms), [&] {
+                        applyDueCommands(sim_time_s_);
+                    });
+                    measurePhase(maybeCounter(phase_timing_stats_.rebuild_active_tiles_ms), [&] {
+                        rebuildActiveTiles();
+                    });
+                    break;
+                }
+                continue;
+            }
         }
 
         const auto active_front_work = measurePhase(maybeCounter(phase_timing_stats_.build_active_front_work_ms), [&] {
@@ -456,7 +475,6 @@ void WildfireEngine::advanceTo(double target_time_s) {
         if (realtime_sink_ && sim_time_s_ >= next_publish_time_s_) {
             measurePhase(maybeCounter(phase_timing_stats_.publish_frame_ms), [&] {
                 realtime_sink_->onFrame(buildFrameDelta(config_.stream_tile_payloads));
-                recently_applied_commands_.clear();
             });
             next_publish_time_s_ = sim_time_s_ + config_.target_publish_interval_s;
         }
@@ -1560,12 +1578,24 @@ Bounds2f WildfireEngine::activeBounds() const {
     return b;
 }
 
-FrameDelta WildfireEngine::buildFrameDelta(bool include_tile_payloads) const {
+FrameDelta WildfireEngine::buildFrameDelta(bool include_tile_payloads) {
+    auto applied_commands = std::move(recently_applied_commands_);
+    recently_applied_commands_.clear();
+    return composeFrameDelta(include_tile_payloads, applied_commands);
+}
+
+FrameDelta WildfireEngine::peekFrameDelta(bool include_tile_payloads) const {
+    return composeFrameDelta(include_tile_payloads, recently_applied_commands_);
+}
+
+FrameDelta WildfireEngine::composeFrameDelta(
+    bool include_tile_payloads,
+    const std::vector<AppliedCommandInfo>& applied_commands) const {
     FrameDelta frame;
     frame.sim_time_s = sim_time_s_;
     frame.active_bounds_m = activeBounds();
     frame.front_samples = extractFrontSamples();
-    frame.applied_commands = recently_applied_commands_;
+    frame.applied_commands = applied_commands;
 
     if (!include_tile_payloads) {
         return frame;
@@ -1636,4 +1666,3 @@ SnapshotSummary WildfireEngine::summary() const {
 }
 
 } // namespace wf
-

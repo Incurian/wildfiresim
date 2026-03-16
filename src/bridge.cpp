@@ -128,6 +128,7 @@ BridgeStats BridgeRuntime::stats() const {
                 ++out.active_session_count;
             }
         }
+        out.tracked_session_count = sessions_.size();
     }
     out.accepted_session_count = static_cast<std::size_t>(accepted_session_count_.load());
     {
@@ -139,6 +140,7 @@ BridgeStats BridgeRuntime::stats() const {
 
 void BridgeRuntime::acceptLoop() {
     while (!stop_requested_.load()) {
+        reapDisconnectedSessions();
         try {
             SocketAddress peer;
             Socket client = acceptTcp(listener_, 100, &peer);
@@ -171,6 +173,7 @@ void BridgeRuntime::simulationLoop() {
     double next_publish_time_s = frame_publish_interval_s;
 
     while (!stop_requested_.load()) {
+        reapDisconnectedSessions();
         const auto now = std::chrono::steady_clock::now();
         const double wall_elapsed_s = std::chrono::duration<double>(now - wall_start).count();
         if (config_.run_for_s > 0.0 && wall_elapsed_s >= config_.run_for_s) {
@@ -212,6 +215,29 @@ void BridgeRuntime::publishFrameLocked() {
     message.payload = payload;
     published_frame_json_ = serializeProtocolMessage(message) + "\n";
 }
+
+void BridgeRuntime::reapDisconnectedSessions() {
+    std::vector<std::shared_ptr<SessionState>> finished_sessions;
+    {
+        std::lock_guard<std::mutex> lock(sessions_mutex_);
+        auto write_it = sessions_.begin();
+        for (auto it = sessions_.begin(); it != sessions_.end(); ++it) {
+            if ((*it)->stop_requested.load()) {
+                finished_sessions.push_back(*it);
+            } else {
+                *write_it++ = *it;
+            }
+        }
+        sessions_.erase(write_it, sessions_.end());
+    }
+
+    for (const auto& session : finished_sessions) {
+        if (session->thread.joinable()) {
+            session->thread.join();
+        }
+    }
+}
+
 void BridgeRuntime::sessionLoop(const std::shared_ptr<SessionState>& session) {
     auto nextMessageId = [&]() {
         return std::to_string(next_server_message_id_.fetch_add(1));
@@ -420,4 +446,3 @@ void BridgeRuntime::log(const std::string& line) const {
 }
 
 } // namespace wf
-

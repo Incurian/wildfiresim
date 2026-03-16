@@ -89,7 +89,7 @@ int runScenario(const wf::BenchmarkScenario& scenario, int repeat, bool phases) 
         const auto wall_end = std::chrono::steady_clock::now();
         const auto wall_ms = std::chrono::duration<double, std::milli>(wall_end - wall_begin).count();
 
-        const auto frame = engine.buildFrameDelta(false);
+        const auto frame = engine.peekFrameDelta(false);
         const wf::BenchmarkMetrics metrics{
             .scenario_name = scenario.name,
             .wall_time_ms = wall_ms,
@@ -167,4 +167,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-

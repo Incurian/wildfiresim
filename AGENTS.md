@@ -52,7 +52,6 @@ Known current gaps:
 - the repo now has bounded aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF compatibility, broader raster-weather, local GRIB metadata autodiscovery, GFS/NOMADS weather download plus latest-cycle discovery automation, HRRR/NOMADS provider coverage, explicit LANDFIRE, LANDFIRE bundle, and hardened LFPS ingest preparation paths, but it still lacks broader weather-provider coverage beyond GFS and HRRR and live LFPS end-to-end smoke that uses a user-owned email address plus the external job queue
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
-- the March 16, 2026 release-readiness review also recorded four near-term cleanup items before a `v1` tag call: clear queued commands during engine reinitialization, stop replaying old `applied_commands` through `buildFrameDelta()`, reclaim disconnected bridge sessions before runtime shutdown, and fast-forward idle time when only future scheduled commands remain
 
 ## Canonical Design Invariants
 
@@ -359,6 +358,7 @@ For continuity on the current effort, start from:
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
 - Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
 - Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
+- Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -378,7 +378,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - release readiness review recorded locally
+### 2026-03-16 - release readiness cleanup validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -390,11 +390,13 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `6796629` (`Add module-level user and developer readmes`)
+  - `024c787` (`Record release-readiness cleanup backlog`)
 - Landed slice:
-  - recorded a full release-readiness review and a concrete four-item cleanup list before any `v1` tag decision
+  - remediated the four recorded release-readiness cleanup items around engine reset, pull-style frame command export semantics, bridge session reclamation, and idle fast-forward behavior
 - Plan and reference docs:
+  - [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
   - [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
+  - [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
   - [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
   - [`docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`](docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md)
   - [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
@@ -433,8 +435,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
   - completed the module-level documentation follow-up with user-facing and developer-facing readmes for each top-level repo area
+  - completed the release-readiness cleanup follow-up that closed the four-item review backlog with regression coverage and managed validation
 - Current status:
-  - clean `master` at `6796629` before starting this slice
+  - clean `master` before starting this slice, with the cleanup now validated locally and ready to commit
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
@@ -446,69 +449,24 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - bounded provider-side GFS/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
   - bounded provider-side HRRR/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_hrrr_nomads` workflow on top of those same seams
   - top-level module directories now have paired user-facing and developer-facing readmes for navigation and maintenance notes
-  - the immediate release-readiness cleanup list is now:
-    - clear queued commands during engine reinitialization
-    - make `buildFrameDelta()` stop replaying old `applied_commands`
-    - reclaim disconnected bridge sessions before runtime shutdown
-    - fast-forward idle time when only future scheduled commands remain
+  - the March 16, 2026 release-readiness cleanup items are now closed locally:
+    - `initializeEmpty()` clears queued commands and resets command sequencing
+    - `buildFrameDelta()` consumes `applied_commands` once per export, while `peekFrameDelta()` preserves non-consuming snapshots for validation and benchmarking
+    - disconnected bridge sessions are reclaimed during normal runtime operation
+    - idle runs with only future queued commands fast-forward to the next command time or requested target without no-op solver stepping
   - the remaining weather gap is broader provider coverage beyond GFS and HRRR, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
 - Validation status:
-  - clean `master` at `6796629` before this slice
+  - `scripts\build.ps1 -Configuration Debug`: passed
   - `scripts\test.ps1 -Configuration Debug`: passed
   - `scripts\ingest_smoke.ps1 -Configuration Debug`: `digest=d90591dcdc092a2c`
   - `scripts\protocol_smoke.ps1 -Configuration Debug`: passed with `PROTOCOL_CLIENT_SUCCESS`
   - `scripts\smoke_demo.ps1 -Configuration Debug`: passed and reached the normal 720 s summary
-  - module doc-pair presence check returned `OK` for `include`, `src`, `scripts`, `tools`, `tests`, `examples`, `data`, `docs`, and `ue_client`
-  - `README.md` now includes a `## Module Docs` index pointing at each module's `README.md` and `README.dev.md`
-  - live `curl -fsSL https://lfps.usgs.gov/api/healthCheck`: `{"message":"The service is up","success":true}`
-  - live `curl -fsSL https://lfps.usgs.gov/api/products`: reachable and returned `LFPS_PRODUCTS count=130`
-  - Windows-side rasterio driver probe: `{'GTiff': 'GeoTIFF', 'netCDF': 'Network Common Data Format', 'GRIB': 'GRIdded Binary (.grb, .grb2)'}`
-  - Windows-side NetCDF probe: rasterio opened `NETCDF:"E:\wildfiresim\out\netcdf_probe.nc":wind_u` as `netCDF 4 3 2 EPSG:32610`
-  - Windows-side rasterio install includes packaged `gdal_data` under `C:\Users\inc\anaconda3\Lib\site-packages\rasterio\gdal_data`
-  - historical NOMADS GFS filter downloads for `gfs.t00z.pgrb2.0p25.f000` and `f001` on March 12, 2026 succeeded locally against `https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl`
-  - live NOMADS directory listings on March 16, 2026 exposed dated `gfs.YYYYMMDD/` directories, dated cycle directories, and publish-ready `gfs.tHHz.pgrb2.0p25.f000` listings under `.../atmos/`
-  - live NOMADS HRRR surfaces on March 16, 2026 exposed `https://nomads.ncep.noaa.gov/cgi-bin/filter_hrrr_2d.pl`, dated `hrrr.YYYYMMDD` product listings, and `hrrr.tHHz.wrfsfcfFF.grib2` publish-ready files under the `conus/` listing
-  - `scripts\install_gis_deps.ps1`: `GIS_DEPS_READY rasterio=1.4.4`
-  - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug`: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=explicit`, `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
-  - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample`: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=E:\wildfiresim\data\fixtures\landfire_lfps_sample\products_catalog.json`
-  - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample -ReuseExistingArchive`: `LANDFIRE_LFPS_READY ... download_mode=cache job_id=offline layers=7`, `LANDFIRE_LFPS_LANDSCAPE_READY ... download_mode=cache`
-  - `scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug`: `LANDFIRE_BUNDLE_READY ... slope_mode=direct_components discovered_layers=7`, `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
-  - `scripts\prepare_weather_geotiff.ps1 -Configuration Debug`: `RASTER_WEATHER_READY ... source_format=wf_geotiff_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
-  - `scripts\prepare_weather_raster.ps1 -Configuration Debug`: `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
-  - `scripts\prepare_weather_grib.ps1 -Configuration Debug`: `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GRIB_WEATHER_PACKAGE_READY ...`
-  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug`: `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00`
-  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle`: `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00`
-  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle -UseLiveDownload -OutputDir out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample`: `GFS_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12`
-  - `scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug`: `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `HRRR_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus`
-  - `scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug -ResolveLatestCycle -OutputDir out\prepared_weather_hrrr_nomads_latest\Debug\ingest_sample`: `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `HRRR_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus`
-  - `scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug -ResolveLatestCycle -UseLiveDownload -OutputDir out\prepared_weather_hrrr_nomads_latest_live\Debug\ingest_sample`: `HRRR_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=17 domain=conus files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `HRRR_NOMADS_WEATHER_PACKAGE_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=17 domain=conus`
-  - `scripts\prepare_weather_raster.ps1 -Configuration Debug -SourceManifest out\prepared_weather_grib\Debug\ingest_sample\generated\weather_raster_source.manifest -OutputDir out\prepared_weather_grib_rerun\Debug\ingest_sample`: `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
-  - `scripts\prepare_landscape_geotiff.ps1 -Configuration Debug`: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
-  - `scripts\prepare_landscape_landfire.ps1 -Configuration Debug`: `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_bundle\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_geotiff\Debug\ingest_sample\weather\weather.manifest`: `digest=81ab3321ce84a3af`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_raster\Debug\ingest_sample\weather\weather.manifest`: `digest=81ab3321ce84a3af`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib_rerun\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_hrrr_nomads\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_hrrr_nomads_latest\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_hrrr_nomads_latest_live\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest`: `digest=81ab3321ce84a3af`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`: `digest=d90591dcdc092a2c`
-  - alias-resolution metadata recorded resolved layers under `out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample\lfps\lfps_run.json`
-  - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
+  - focused regressions now cover engine reset queue clearing, one-shot `applied_commands` export behavior, idle future-command fast-forwarding, and disconnected bridge session reclamation
 - Next gate:
-  - fix the four recorded release-readiness cleanup items before making a `v1` tag call
+  - user decision on whether to tag or frame the current baseline as `v1`, or to continue into deferred roadmap work despite the cleanup blockers now being closed
 
 ## Scratch Pad
 
-2026-03-16 15:08 CDT
-phase 2 HRRR NOMADS weather adapter validated locally on top of d2c4d8b
-explicit-cycle and fixture-backed latest-cycle resolution both used 20260316/12 while live latest-cycle resolution used 20260316/17 from the official HRRR listings
+2026-03-16 18:16 CDT
+release-readiness cleanup fixes landed locally; sequential managed validation is green and the remaining work is roadmap or productization scope, not a dangling engineering blocker from the March 16 review
 

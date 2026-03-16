@@ -157,7 +157,7 @@ StateDigest computeStateDigest(const WildfireEngine& engine) {
     digest.appendGrid(dynamic.barrier_decay_lambda_ps);
     digest.appendGrid(dynamic.cell_state);
 
-    const auto frame = engine.buildFrameDelta(false);
+    const auto frame = engine.peekFrameDelta(false);
     digest.appendBounds(frame.active_bounds_m);
     appendFrontSamples(digest, frame.front_samples);
     digest.appendSize(frame.applied_commands.size());

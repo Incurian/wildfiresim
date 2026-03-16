@@ -153,7 +153,8 @@ public:
     void advanceTo(double target_time_s);
 
     [[nodiscard]] SnapshotSummary summary() const;
-    [[nodiscard]] FrameDelta buildFrameDelta(bool include_tile_payloads) const;
+    [[nodiscard]] FrameDelta buildFrameDelta(bool include_tile_payloads);
+    [[nodiscard]] FrameDelta peekFrameDelta(bool include_tile_payloads) const;
 
     [[nodiscard]] const DynamicFields& dynamicFields() const { return dynamic_; }
     [[nodiscard]] const LandscapeStatic& landscape() const { return landscape_; }
@@ -217,6 +218,9 @@ private:
 
     [[nodiscard]] std::vector<FrontSample> extractFrontSamples() const;
     [[nodiscard]] Bounds2f activeBounds() const;
+    [[nodiscard]] FrameDelta composeFrameDelta(
+        bool include_tile_payloads,
+        const std::vector<AppliedCommandInfo>& applied_commands) const;
 
     EngineConfig config_{};
     FuelCatalog fuel_catalog_{};
