@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
@@ -52,6 +52,7 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
@@ -63,7 +64,20 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -Bridge
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
 
-The optional raw-GeoTIFF workflow depends on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1` or `scripts\prepare_landscape_landfire.ps1` is used.
+The optional raw-GeoTIFF workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, or `scripts\prepare_landscape_landfire.ps1` is used.
+
+The raw-weather GeoTIFF workflow validates the existing runtime weather seam through an offline preprocessing step:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_geotiff\Debug\ingest_sample\weather\weather.manifest
+```
+
+Observed locally on March 16, 2026:
+
+- `GEOTIFF_WEATHER_READY ... frames=2 width=4 height=3 cell_size_m=30`
+- emitted-weather ingest smoke digest: `81ab3321ce84a3af`
 
 The provider-specific LANDFIRE workflow validates the same runtime package seam through a thin adapter layer:
 

@@ -157,7 +157,9 @@ The next landed follow-up is the optional rasterio-backed raw GeoTIFF preprocess
 
 The next landed follow-up is the provider-specific LANDFIRE landscape adapter documented in `docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`.
 
-The next remaining data-pipeline gap is remote LANDFIRE/download automation and any raw weather-product preprocessing that should sit on top of the same offline seam.
+The next landed follow-up is the raw-weather GeoTIFF preprocessing path documented in `docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`.
+
+The next remaining data-pipeline gap is remote LANDFIRE/download automation and any broader operational weather-product support that should sit on top of the same offline seam.
 
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 

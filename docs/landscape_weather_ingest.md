@@ -14,10 +14,12 @@ Primary surfaces:
 - `src/scenario_prep.cpp`
 - `tools/prepare_landscape_landfire.py`
 - `tools/prepare_landscape_geotiff.py`
+- `tools/prepare_weather_geotiff.py`
 - `scripts/prepare_landscape.ps1`
 - `scripts/install_gis_deps.ps1`
 - `scripts/prepare_landscape_landfire.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
+- `scripts/prepare_weather_geotiff.ps1`
 
 ## Supported Inputs
 
@@ -245,6 +247,35 @@ Rules:
 - `precip_mmph` raster values must be nonnegative
 - wind and temperature rasters are accepted as signed scalar fields
 
+### GeoTIFF weather source manifest
+
+The optional raw-weather preparation entrypoint is also a line-based manifest.
+
+Required keys:
+
+- `format=wf_geotiff_weather_source_v1`
+- `target_grid`
+- `frames_csv`
+
+Optional keys:
+
+- `wind_component_scale`
+- `temp_c_scale`
+- `rh_pct_scale`
+- `precip_mmph_scale`
+
+Rules:
+
+- relative paths resolve from the weather source manifest directory
+- `target_grid` defines the output width, height, affine transform, and CRS for the aligned Arc ASCII weather intermediates
+- the target grid must use a projected CRS, be north-up, and use square pixels
+- the source `frames_csv` uses the same header as the runtime weather frame table, but the paths may point at raw rasterio-readable rasters instead of Arc ASCII
+- source frame-table paths resolve relative to the source frame-table directory
+- all weather rasters are treated as continuous fields and are resampled with bilinear interpolation
+- aligned outputs may not contain nodata once emitted
+- `rh_pct` and `precip_mmph` bounds are validated after applying the manifest scale factors
+- the tool emits aligned `.asc` weather rasters plus a generated `wf_weather_manifest_v1` and generated runtime-style frame table
+
 ## Normalization Rules
 
 - `canopy_cover` is scaled, clamped nonnegative, then clamped to `[0, 1]`
@@ -257,6 +288,7 @@ Rules:
 - weather path loading accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
 - the offline vegetation-package builder preserves the same scaling keys and slope-mode choices when it emits a runtime landscape manifest
 - the offline GeoTIFF preprocessor preserves the same scaling keys and slope-mode choices when it emits aligned Arc ASCII intermediates for the landscape-package builder
+- the offline raw-weather GeoTIFF preprocessor preserves the same weather scaling keys when it emits aligned Arc ASCII keyframes plus a runtime weather manifest
 - the offline LANDFIRE adapter preserves the same runtime seam by auto-generating a generic GeoTIFF source manifest plus an identity mapping CSV for direct fuel-model rasters
 
 ## Sample Fixtures And Smoke Paths
@@ -265,6 +297,7 @@ Checked-in sample inputs live under:
 
 - `data/fixtures/ingest_sample/`
 - `data/fixtures/geotiff_sample/`
+- `data/fixtures/weather_geotiff_sample/`
 - `data/fixtures/landfire_sample/`
 
 Aligned-raster smoke validation:
@@ -293,9 +326,19 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
+Raw-weather GeoTIFF smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_geotiff\Debug\ingest_sample\weather\weather.manifest
+```
+
 The managed ingest smoke script runs `wildfire_ingest_smoke.exe` against either the checked-in aligned manifest or an emitted package. The managed aligned-raster prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
 
 The managed GeoTIFF prep script first runs `tools\prepare_landscape_geotiff.py` to emit aligned Arc ASCII intermediates under `out\prepared_landscape_geotiff\<Configuration>\ingest_sample\aligned`, then reuses `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
+
+The managed raw-weather prep script runs `tools\prepare_weather_geotiff.py` to emit a generated `wf_weather_manifest_v1`, generated frame table, and aligned Arc ASCII weather rasters under `out\prepared_weather_geotiff\<Configuration>\ingest_sample\weather`.
 
 The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py` to emit a generated GeoTIFF source manifest plus identity mapping CSV under `out\prepared_landscape_landfire\<Configuration>\ingest_sample\generated`, then reuses `tools\prepare_landscape_geotiff.py` and `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
 
@@ -310,9 +353,9 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 - no remote LANDFIRE download automation
 - no provider-specific archive autodiscovery; the LANDFIRE adapter still relies on explicit manifest paths
 - provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
-- no raw weather-product preprocessing through the optional GIS path yet
+- raw weather preprocessing currently supports explicit local rasterio-readable rasters through `wf_geotiff_weather_source_v1`; broader operational product families and external service automation are still missing
 - no runtime GIS parsing inside the solver loop
-- the optional raw-GeoTIFF and LANDFIRE paths depend on Python plus `rasterio` from `requirements-gis.txt`
+- the optional raw-GeoTIFF, raw-weather GeoTIFF, and LANDFIRE paths depend on Python plus `rasterio` from `requirements-gis.txt`
 
 These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 

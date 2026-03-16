@@ -1,0 +1,7 @@
+format=wf_geotiff_weather_source_v1
+target_grid=weather_frame0_wind_u.tif
+frames_csv=weather_source_frames.csv
+wind_component_scale=0.1
+temp_c_scale=0.1
+rh_pct_scale=0.1
+precip_mmph_scale=0.1
