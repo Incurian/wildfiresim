@@ -71,7 +71,7 @@ Autodiscovery responsibilities:
 - [x] Add the managed preparation script and checked-in sample bundle fixture
 - [x] Validate the end-to-end bundle-to-landscape-package workflow
 - [x] Update the repo docs and current handoff
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Validation Evidence
 

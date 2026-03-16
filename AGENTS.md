@@ -372,6 +372,8 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
   - `055211e` (`Refresh raw weather preprocessing handoff`)
+- Checkpoint commit:
+  - `898685c` (`Add LANDFIRE bundle autodiscovery workflow`)
 - Landed slice:
   - added bounded local LANDFIRE bundle autodiscovery for directory or zip inputs, emitted the existing LANDFIRE source manifest seam, and reused the current preparation path unchanged through a managed bundle workflow
 - Plan and reference docs:
@@ -438,5 +440,5 @@ next immediate task: implement local bundle extraction and filename autodiscover
 
 2026-03-16 20:02 America/Chicago
 phase 2 LANDFIRE bundle autodiscovery validated locally
-next immediate task: checkpoint the slice, then continue with true remote LANDFIRE/download automation or another bounded operational-weather follow-up from clean `master`
+next immediate task: continue with true remote LANDFIRE/download automation or another bounded operational-weather follow-up from clean `master`
 
