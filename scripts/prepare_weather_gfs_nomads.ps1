@@ -6,6 +6,8 @@ param(
 
   [string]$ExistingGribDir = "",
 
+  [string]$CycleListingRoot = "",
+
   [string]$OutputDir = "",
 
   [int]$RequestRetries = 3,
@@ -13,6 +15,8 @@ param(
   [double]$RequestRetryDelaySeconds = 3,
 
   [double]$TimeoutSeconds = 60,
+
+  [switch]$ResolveLatestCycle,
 
   [switch]$UseLiveDownload
 )
@@ -23,11 +27,20 @@ $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $usingDefaultSourceManifest = -not $SourceManifest
 if ($usingDefaultSourceManifest) {
-  $SourceManifest = Join-Path $repoRoot "data\fixtures\weather_gfs_nomads_sample\weather_gfs_nomads_source.manifest"
+  $defaultManifestName = if ($ResolveLatestCycle) {
+    "weather_gfs_nomads_latest_source.manifest"
+  } else {
+    "weather_gfs_nomads_source.manifest"
+  }
+  $SourceManifest = Join-Path $repoRoot "data\fixtures\weather_gfs_nomads_sample\$defaultManifestName"
 }
 
 if (-not $UseLiveDownload -and -not $ExistingGribDir -and $usingDefaultSourceManifest) {
   $ExistingGribDir = Join-Path $repoRoot "data\fixtures\weather_grib_sample"
+}
+
+if (-not $UseLiveDownload -and -not $CycleListingRoot -and $ResolveLatestCycle -and $usingDefaultSourceManifest) {
+  $CycleListingRoot = Join-Path $repoRoot "data\fixtures\weather_gfs_nomads_sample\listings"
 }
 
 $usingDefaultOutput = -not $OutputDir
@@ -65,6 +78,14 @@ $toolArgs = @(
 if ($existingGribDirResolved) {
   $toolArgs += @("--existing-grib-dir", $existingGribDirResolved)
 }
+if ($CycleListingRoot) {
+  if ($CycleListingRoot -match '^[a-zA-Z]+://') {
+    $cycleListingRootResolved = $CycleListingRoot
+  } else {
+    $cycleListingRootResolved = (Resolve-Path $CycleListingRoot).Path
+  }
+  $toolArgs += @("--cycle-listing-root", $cycleListingRootResolved)
+}
 
 & python $nomadsTool @toolArgs
 if ($LASTEXITCODE -ne 0) {
@@ -79,14 +100,26 @@ if ($LASTEXITCODE -ne 0) {
 
 $metadataPath = Join-Path $nomadsDir "weather_nomads_run.json"
 $downloadMode = if ($existingGribDirResolved) { "fixture" } else { "live" }
+$resolvedCycleDate = ""
+$resolvedCycleHour = ""
+$cycleSelector = if ($ResolveLatestCycle) { "latest_available" } else { "explicit" }
 if (Test-Path $metadataPath) {
   try {
     $metadata = Get-Content -Raw $metadataPath | ConvertFrom-Json
     if ($metadata.download.mode) {
       $downloadMode = $metadata.download.mode
     }
+    if ($metadata.cycle.selector) {
+      $cycleSelector = $metadata.cycle.selector
+    }
+    if ($metadata.cycle.resolved_date_utc) {
+      $resolvedCycleDate = $metadata.cycle.resolved_date_utc
+    }
+    if ($metadata.cycle.resolved_hour_utc -ne $null) {
+      $resolvedCycleHour = "{0:D2}" -f [int]$metadata.cycle.resolved_hour_utc
+    }
   } catch {
   }
 }
 
-Write-Output "GFS_NOMADS_WEATHER_PACKAGE_READY source_manifest=$sourceManifestResolved generated_manifest=$generatedManifest metadata_path=$metadataPath final_manifest=$(Join-Path $resolvedOutput 'weather\weather.manifest') download_mode=$downloadMode"
+Write-Output "GFS_NOMADS_WEATHER_PACKAGE_READY source_manifest=$sourceManifestResolved generated_manifest=$generatedManifest metadata_path=$metadataPath final_manifest=$(Join-Path $resolvedOutput 'weather\weather.manifest') download_mode=$downloadMode cycle_selector=$cycleSelector cycle_date_utc=$resolvedCycleDate cycle_hour_utc=$resolvedCycleHour"

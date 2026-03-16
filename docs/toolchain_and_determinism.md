@@ -122,16 +122,20 @@ The GFS/NOMADS weather workflow validates the provider-download layer on top of 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug
-powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -UseLiveDownload -OutputDir out\prepared_weather_gfs_nomads_live\Debug\ingest_sample
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle -UseLiveDownload -OutputDir out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads\Debug\ingest_sample\weather\weather.manifest
-powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads_live\Debug\ingest_sample\weather\weather.manifest
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample\weather\weather.manifest
 ```
 
 Observed locally on March 16, 2026:
 
-- `GFS_NOMADS_READY ... download_mode=fixture files=2`
-- `GFS_NOMADS_READY ... download_mode=live files=2`
-- both emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
+- `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00 files=2`
+- `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00 files=2`
+- `GFS_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 files=2`
+- the fixture-backed latest-cycle metadata recorded `listing_root=E:\wildfiresim\data\fixtures\weather_gfs_nomads_sample\listings`
+- the live latest-cycle metadata recorded `listing_root=https://nomads.ncep.noaa.gov/pub/data/nccf/com/gfs/prod/`
+- all emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
 
 The provider-specific LANDFIRE workflow validates the same runtime package seam through a thin adapter layer:
 

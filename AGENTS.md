@@ -10,7 +10,7 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 2 raw-weather GeoTIFF preprocessing follow-up, the Phase 2 broader raster-weather operational adapter follow-up, the Phase 2 GRIB weather metadata adapter follow-up, the Phase 2 GFS NOMADS weather download follow-up, the Phase 2 provider-specific LANDFIRE landscape adapter follow-up, the Phase 2 LANDFIRE bundle autodiscovery follow-up, the Phase 2 LFPS remote download automation follow-up, the Phase 2 LFPS operational hardening follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned, raw-raster, raw-weather, broader raster-weather, GRIB weather, GFS/NOMADS weather, LANDFIRE-style, and LFPS-style fixtures plus a LANDFIRE bundle archive, an offline vegetation-package builder, optional rasterio-backed landscape GeoTIFF plus generalized weather-raster, GRIB-metadata, and GFS/NOMADS download preprocessing stages, provider-specific LANDFIRE adapters on top of that seam including an operationally hardened LFPS downloader with catalog resolution, run metadata, and archive reuse, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 2 raw-weather GeoTIFF preprocessing follow-up, the Phase 2 broader raster-weather operational adapter follow-up, the Phase 2 GRIB weather metadata adapter follow-up, the Phase 2 GFS NOMADS weather download follow-up, the Phase 2 GFS NOMADS cycle-discovery follow-up, the Phase 2 provider-specific LANDFIRE landscape adapter follow-up, the Phase 2 LANDFIRE bundle autodiscovery follow-up, the Phase 2 LFPS remote download automation follow-up, the Phase 2 LFPS operational hardening follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned, raw-raster, raw-weather, broader raster-weather, GRIB weather, GFS/NOMADS weather, LANDFIRE-style, and LFPS-style fixtures plus a LANDFIRE bundle archive, an offline vegetation-package builder, optional rasterio-backed landscape GeoTIFF plus generalized weather-raster, GRIB-metadata, and GFS/NOMADS download plus latest-cycle-discovery preprocessing stages, provider-specific LANDFIRE adapters on top of that seam including an operationally hardened LFPS downloader with catalog resolution, run metadata, and archive reuse, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
@@ -48,7 +48,7 @@ The repository currently contains:
 
 Known current gaps:
 
-- the repo now has bounded aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF compatibility, broader raster-weather, local GRIB metadata autodiscovery, GFS/NOMADS weather download automation, explicit LANDFIRE, LANDFIRE bundle, and hardened LFPS ingest preparation paths, but it still lacks broader weather-provider coverage or automatic cycle discovery and live LFPS end-to-end smoke that uses a user-owned email address plus the external job queue
+- the repo now has bounded aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF compatibility, broader raster-weather, local GRIB metadata autodiscovery, GFS/NOMADS weather download plus latest-cycle discovery automation, explicit LANDFIRE, LANDFIRE bundle, and hardened LFPS ingest preparation paths, but it still lacks broader weather-provider coverage and live LFPS end-to-end smoke that uses a user-owned email address plus the external job queue
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
 
@@ -76,7 +76,7 @@ Primary implementation roots:
 - `include/wf/ingest.hpp`, `src/ingest.cpp`: manifest parsing, Arc ASCII normalization, and weather-path loading
 - `include/wf/scenario_prep.hpp`, `src/scenario_prep.cpp`: offline vegetation-source mapping and landscape-package emission
 - `tools/prepare_landscape_geotiff.py`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`: optional rasterio-backed raw-GeoTIFF reprojection/alignment workflow
-- `tools/prepare_weather_gfs_nomads.py`, `tools/prepare_weather_grib.py`, `tools/prepare_weather_raster.py`, `tools/prepare_weather_geotiff.py`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_geotiff.ps1`: optional rasterio-backed weather preprocessing into the runtime weather-manifest seam through the original GeoTIFF contract, the broader raster-weather selector contract, a bounded GRIB metadata adapter, and a live-capable GFS/NOMADS download adapter
+- `tools/prepare_weather_gfs_nomads.py`, `tools/prepare_weather_grib.py`, `tools/prepare_weather_raster.py`, `tools/prepare_weather_geotiff.py`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_geotiff.ps1`: optional rasterio-backed weather preprocessing into the runtime weather-manifest seam through the original GeoTIFF contract, the broader raster-weather selector contract, a bounded GRIB metadata adapter, and a live-capable GFS/NOMADS download adapter with latest-available cycle discovery
 - `tools/prepare_landscape_landfire.py`, `scripts/prepare_landscape_landfire.ps1`: provider-specific LANDFIRE adapter that auto-generates the generic GeoTIFF manifest and identity fuel mapping for direct fuel-model rasters
 - `tools/prepare_landscape_landfire_bundle.py`, `scripts/prepare_landscape_landfire_bundle.ps1`: bounded local bundle extraction plus filename autodiscovery that emits the existing LANDFIRE source manifest seam
 - `tools/prepare_landscape_landfire_lfps.py`, `scripts/prepare_landscape_landfire_lfps.ps1`: operationally hardened LFPS downloader/preparation workflow with catalog-backed layer resolution, persisted run metadata, resume/reuse controls, and archive replay into the existing LANDFIRE source manifest seam
@@ -328,6 +328,7 @@ For continuity on the current effort, start from:
 - Validated Phase 2 weather raster operational adapter plan: [`docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`](docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md)
 - Validated Phase 2 GRIB weather metadata adapter plan: [`docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`](docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md)
 - Validated Phase 2 GFS NOMADS weather download plan: [`docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md)
+- Validated Phase 2 GFS NOMADS cycle discovery plan: [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
@@ -370,7 +371,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - phase 2 gfs nomads weather download validated locally
+### 2026-03-16 - phase 2 gfs nomads cycle discovery validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -382,10 +383,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `0a94bb8` (`Add GRIB weather metadata adapter`)
+  - `7d10331` (`Add GFS NOMADS weather download workflow`)
 - Landed slice:
-  - added a live-capable NOAA NOMADS GFS provider adapter that downloads or reuses local GRIB subsets, emits `wf_grib_weather_source_v1`, and reuses the existing GRIB plus raster-weather preparation seam
+  - extended the existing NOAA NOMADS GFS provider adapter with bounded latest-available cycle discovery backed by official directory listings and deterministic local listing fixtures
 - Plan and reference docs:
+  - [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
   - [`docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md)
   - [`docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`](docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md)
   - [`docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`](docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md)
@@ -412,6 +414,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the Phase 2 broader raster-weather operational adapter follow-up with a generalized rasterio preparation tool, managed preparation script, checked-in NetCDF fixture, and digest-matched runtime weather-manifest emission through explicit path/subdataset/band selectors
   - completed the Phase 2 GRIB weather metadata adapter follow-up with a local metadata-expander, managed preparation script, checked-in GFS subset fixture, generated raster-weather source manifest emission, and digest-matched reruns through the emitted raster-weather seam
   - completed the Phase 2 GFS NOMADS weather download follow-up with a live-capable NOMADS provider adapter, managed preparation script, checked-in NOMADS source-manifest fixture, and digest-matched emission through both fixture-backed and live-download paths
+  - completed the Phase 2 GFS NOMADS cycle-discovery follow-up with a latest-cycle selector, deterministic local listing fixtures, official listing-backed live discovery, and digest-matched emission through both fixture-backed and live latest-cycle paths
   - completed the Phase 2 LANDFIRE landscape adapter follow-up with a provider-specific source manifest, checked-in direct-fuel sample fixture, auto-generated identity mapping, and a managed preparation wrapper on top of the existing GeoTIFF seam
   - completed the Phase 2 LFPS remote-download follow-up with a live-capable LFPS source manifest, managed preparation wrapper, checked-in LFPS-style multiband archive fixture, live `healthCheck` reachability validation, and digest-matched package emission
   - completed the Phase 2 LFPS operational hardening follow-up with catalog-backed layer resolution, persisted run metadata, archive reuse, and an alias-resolution LFPS fixture on top of the same preparation seam
@@ -419,6 +422,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
+  - clean `master` at `7d10331` before starting this slice
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
@@ -427,16 +431,17 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - bounded local LANDFIRE bundle autodiscovery is now available through the managed `prepare_landscape_landfire_bundle` workflow on top of the same offline seam
   - operationally hardened LFPS remote download automation is now available through the managed `prepare_landscape_landfire_lfps` workflow on top of the same offline seam, with catalog-backed layer resolution, `lfps_run.json` metadata, resume/reuse controls, and checked-in archive plus products-catalog fixtures for deterministic validation
   - bounded local GRIB weather metadata autodiscovery is now available through the managed `prepare_weather_grib` workflow on top of the current raster-weather seam
-  - bounded provider-side GFS/NOMADS weather download automation is now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
-  - the remaining weather gap is broader provider coverage or automatic cycle discovery on top of those seams, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
+  - bounded provider-side GFS/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
+  - the remaining weather gap is broader provider coverage on top of those seams, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
 - Validation status:
-  - clean `master` at `0a94bb8` before this slice
+  - clean `master` at `7d10331` before this slice
   - live `curl -fsSL https://lfps.usgs.gov/api/healthCheck`: `{"message":"The service is up","success":true}`
   - live `curl -fsSL https://lfps.usgs.gov/api/products`: reachable and returned `LFPS_PRODUCTS count=130`
   - Windows-side rasterio driver probe: `{'GTiff': 'GeoTIFF', 'netCDF': 'Network Common Data Format', 'GRIB': 'GRIdded Binary (.grb, .grb2)'}`
   - Windows-side NetCDF probe: rasterio opened `NETCDF:"E:\wildfiresim\out\netcdf_probe.nc":wind_u` as `netCDF 4 3 2 EPSG:32610`
   - Windows-side rasterio install includes packaged `gdal_data` under `C:\Users\inc\anaconda3\Lib\site-packages\rasterio\gdal_data`
   - historical NOMADS GFS filter downloads for `gfs.t00z.pgrb2.0p25.f000` and `f001` on March 12, 2026 succeeded locally against `https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl`
+  - live NOMADS directory listings on March 16, 2026 exposed dated `gfs.YYYYMMDD/` directories, dated cycle directories, and publish-ready `gfs.tHHz.pgrb2.0p25.f000` listings under `.../atmos/`
   - `scripts\install_gis_deps.ps1`: `GIS_DEPS_READY rasterio=1.4.4`
   - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug`: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=explicit`, `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
   - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample`: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=E:\wildfiresim\data\fixtures\landfire_lfps_sample\products_catalog.json`
@@ -445,8 +450,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - `scripts\prepare_weather_geotiff.ps1 -Configuration Debug`: `RASTER_WEATHER_READY ... source_format=wf_geotiff_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
   - `scripts\prepare_weather_raster.ps1 -Configuration Debug`: `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
   - `scripts\prepare_weather_grib.ps1 -Configuration Debug`: `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GRIB_WEATHER_PACKAGE_READY ...`
-  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug`: `GFS_NOMADS_READY ... download_mode=fixture files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture`
-  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -UseLiveDownload -OutputDir out\prepared_weather_gfs_nomads_live\Debug\ingest_sample`: `GFS_NOMADS_READY ... download_mode=live files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=live`
+  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug`: `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00`
+  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle`: `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00`
+  - `scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug -ResolveLatestCycle -UseLiveDownload -OutputDir out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample`: `GFS_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 files=2`, `GRIB_WEATHER_READY ... grib_files=2 frames=2`, `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`, `GFS_NOMADS_WEATHER_PACKAGE_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12`
   - `scripts\prepare_weather_raster.ps1 -Configuration Debug -SourceManifest out\prepared_weather_grib\Debug\ingest_sample\generated\weather_raster_source.manifest -OutputDir out\prepared_weather_grib_rerun\Debug\ingest_sample`: `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
   - `scripts\prepare_landscape_geotiff.ps1 -Configuration Debug`: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
   - `scripts\prepare_landscape_landfire.ps1 -Configuration Debug`: `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
@@ -458,7 +464,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_grib_rerun\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads_live\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_gfs_nomads_latest_live\Debug\ingest_sample\weather\weather.manifest`: `digest=bc31a3138ee807f7`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest`: `digest=81ab3321ce84a3af`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
@@ -466,11 +472,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - alias-resolution metadata recorded resolved layers under `out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample\lfps\lfps_run.json`
   - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
 - Next gate:
-  - the next natural weather slice is broader provider coverage or automatic cycle discovery, unless work shifts to live LFPS end-to-end smoke or another roadmap bucket
+  - the next natural weather slice is broader provider coverage, unless work shifts to live LFPS end-to-end smoke or another roadmap bucket
 
 ## Scratch Pad
 
-2026-03-16 15:00 CDT
-phase 2 GFS/NOMADS weather download validated locally and docs refreshed
-weather now covers selector-based raster, local GRIB metadata, and bounded live GFS/NOMADS download automation
+2026-03-16 13:23 CDT
+phase 2 GFS/NOMADS cycle discovery validated locally on top of 7d10331
+fixture-backed latest-cycle resolution chose 20260312/00 from the checked-in local listings and live latest-cycle resolution chose 20260316/12 from the official NOMADS listings
 

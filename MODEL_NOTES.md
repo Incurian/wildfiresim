@@ -93,7 +93,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 - once a burning cell is well inside the burned region and no longer touches positive `phi`, the runtime now advances it with a cheaper burn-fraction / intensity-decay path instead of re-solving full spread every step
 - large spread-work sets now use deterministic CFL sampling with conservative ROS inflation instead of exhaustive timestep scanning over every spread-work cell
 - runtime landscape ingest still consumes aligned Arc ASCII rasters; generic raw GeoTIFF support, broader raster-weather support, the local GRIB metadata adapter, the GFS/NOMADS weather downloader, the LANDFIRE direct-fuel adapter, local LANDFIRE bundle autodiscovery, and LFPS remote download automation all exist only in the optional rasterio preprocessing tools, and live end-to-end LFPS validation still depends on a user-owned email address plus the external job queue even though the LFPS seam now has retries, health-check preflight, recovery metadata, archive reuse, and catalog-backed acronym resolution
-- weather ingest now supports scalar timelines, pre-aligned gridded Arc ASCII keyframes, the raw-weather GeoTIFF compatibility path, broader raster-weather selectors, bounded GRIB metadata autodiscovery for local files, and bounded live GFS/NOMADS downloads, but it still does not cover broader provider families or automatic latest-cycle discovery
+- weather ingest now supports scalar timelines, pre-aligned gridded Arc ASCII keyframes, the raw-weather GeoTIFF compatibility path, broader raster-weather selectors, bounded GRIB metadata autodiscovery for local files, and bounded live GFS/NOMADS downloads plus latest-cycle discovery, but it still does not cover broader provider families
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms
 - no ember size spectrum or explicit firebrand lofting physics
 - no fuel consumption submodel beyond burn fraction / duration and intensity decay
@@ -102,7 +102,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 Priority has shifted away from additional fire-physics work until the remaining data, integration, and operational surfaces are in place.
 
-1. extend ingest and offline preprocessing where it still fits the realtime budget, starting with broader provider coverage or automatic cycle discovery on top of the current raster-weather, GRIB, and GFS/NOMADS seams
+1. extend ingest and offline preprocessing where it still fits the realtime budget, starting with broader provider coverage on top of the current raster-weather, GRIB, and GFS/NOMADS seams
 2. continue performance and operational hardening before adding more model complexity
 3. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
 4. defer further fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields
