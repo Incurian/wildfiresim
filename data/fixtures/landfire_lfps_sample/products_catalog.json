@@ -1,0 +1,125 @@
+{
+  "products": [
+    {
+      "productName": "Aspect",
+      "theme": "Topography",
+      "layerName": "ASP2020",
+      "acronym": "Asp",
+      "version": "2.2.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Elevation",
+      "theme": "Topography",
+      "layerName": "ELEV2020",
+      "acronym": "Elev",
+      "version": "2.2.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Slope Degrees",
+      "theme": "Topography",
+      "layerName": "SLPD2020",
+      "acronym": "SlpD",
+      "version": "2.2.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "40 Scott and Burgan Fire Behavior Fuel Models",
+      "theme": "Fuels",
+      "layerName": "250FBFM40",
+      "acronym": "FBFM40",
+      "version": "2.5.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Base Height",
+      "theme": "Fuels",
+      "layerName": "250CBH",
+      "acronym": "CBH",
+      "version": "2.5.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Bulk Density",
+      "theme": "Fuels",
+      "layerName": "250CBD",
+      "acronym": "CBD",
+      "version": "2.5.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Cover",
+      "theme": "Fuels",
+      "layerName": "250CC",
+      "acronym": "CC",
+      "version": "2.5.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "40 Scott and Burgan Fire Behavior Fuel Models",
+      "theme": "Fuels",
+      "layerName": "240FBFM40",
+      "acronym": "FBFM40",
+      "version": "2.4.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Base Height",
+      "theme": "Fuels",
+      "layerName": "240CBH",
+      "acronym": "CBH",
+      "version": "2.4.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Bulk Density",
+      "theme": "Fuels",
+      "layerName": "240CBD",
+      "acronym": "CBD",
+      "version": "2.4.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    },
+    {
+      "productName": "Forest Canopy Cover",
+      "theme": "Fuels",
+      "layerName": "240CC",
+      "acronym": "CC",
+      "version": "2.4.0",
+      "conus": true,
+      "ak": true,
+      "hi": true,
+      "geoAreas": "All"
+    }
+  ]
+}

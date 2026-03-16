@@ -117,16 +117,23 @@ The LFPS LANDFIRE workflow validates the same runtime package seam through a liv
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample -ReuseExistingArchive
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps\Debug\ingest_sample\landscape\landscape.manifest
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
 Observed locally on March 16, 2026:
 
 - live LFPS `healthCheck`: `{"message":"The service is up","success":true}`
-- `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7`
+- live LFPS `products`: reachable and returned `LFPS_PRODUCTS count=130`
+- `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=explicit`
+- `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=E:\wildfiresim\data\fixtures\landfire_lfps_sample\products_catalog.json`
+- `LANDFIRE_LFPS_READY ... download_mode=cache job_id=offline layers=7`
 - `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
 - `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
+- alias-resolution metadata recorded resolved layers under `out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample\lfps\lfps_run.json`
 - emitted-package ingest smoke digest: `d90591dcdc092a2c`
 
 For repeated local comparisons, prefer the benchmark runner's built-in repeat summary:

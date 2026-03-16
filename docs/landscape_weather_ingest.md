@@ -219,17 +219,30 @@ Optional keys:
 - `output_projection`
 - `output_resolution`
 - `resample_method`
+- `resolve_layers`
+- `products_catalog_json`
+- `elevation_layer_version`
+- `slope_degrees_layer_version`
+- `aspect_degrees_layer_version`
+- `fuel_model_id_layer_version`
+- `canopy_cover_pct_layer_version`
+- `canopy_base_height_dm_layer_version`
+- `canopy_bulk_density_gpm3_layer_version`
 - `burnable_mask_layer`
+- `burnable_mask_layer_version`
 - `fuel_model_id_nodata`
 
 Rules:
 
 - the manifest records LFPS job inputs rather than local raster paths
-- the required layer-role keys define the exact `Layer_List` order used for live LFPS submission and fallback band mapping
+- the required layer-role keys define the exact `Layer_List` order used for live LFPS submission and fallback band mapping after any optional catalog resolution
+- when `resolve_layers=true`, each layer key may contain either a catalog acronym such as `FBFM40` or an exact LFPS layer code; the tool resolves those values through the live LFPS `/api/products` catalog or a local `products_catalog_json` fixture before submission
+- optional per-layer `*_layer_version` keys pin catalog resolution to a specific version; without them, acronym-based resolution chooses the latest unique version for that acronym
 - when `scripts/prepare_landscape_landfire_lfps.ps1` runs without `-DownloadArchive`, the tool submits the LFPS job, polls the job status, downloads the returned zip archive, extracts the multiband GeoTIFF, and emits a generated `wf_landfire_landscape_source_v1` manifest
 - when `-DownloadArchive` is provided, the tool replays a local LFPS-style zip archive for deterministic validation through the same downstream seam
+- the managed wrapper exposes `-ResumeJobId`, `-ReuseExistingArchive`, and `-SkipHealthCheck` for live-job recovery and local archive reuse
 - LFPS slope/aspect products are converted back into direct `slope_x_permille` and `slope_y_permille` rasters before the generated LANDFIRE manifest is emitted so the downstream package shape stays aligned with the existing validated landscape path
-- the LFPS tool emits a generated `wf_landfire_landscape_source_v1` manifest, then the existing LANDFIRE adapter, GeoTIFF preprocessor, and landscape builder emit the final runtime package
+- the LFPS tool emits `lfps_run.json` with resolved layers, job progress, download metadata, archive digest, and emitted outputs, then emits a generated `wf_landfire_landscape_source_v1` manifest before the existing LANDFIRE adapter, GeoTIFF preprocessor, and landscape builder emit the final runtime package
 
 ### Vegetation mapping CSV
 
@@ -418,6 +431,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
+LANDFIRE LFPS alias-resolution smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug -SourceManifest data\fixtures\landfire_lfps_sample\landfire_lfps_source_resolved.manifest -DownloadArchive data\fixtures\landfire_lfps_sample\landfire_lfps_download.zip -OutputDir out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample -ReuseExistingArchive
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps_resolved\Debug\ingest_sample\landscape\landscape.manifest
+```
+
 Raw-weather GeoTIFF smoke validation:
 
 ```powershell
@@ -436,7 +457,7 @@ The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py
 
 The managed LANDFIRE bundle prep script first runs `tools\prepare_landscape_landfire_bundle.py` to extract and autodiscover a local bundle archive under `out\prepared_landscape_landfire_bundle\<Configuration>\ingest_sample\autodiscovered`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
 
-The managed LFPS prep script first runs `tools\prepare_landscape_landfire_lfps.py` to either submit/poll/download a live LFPS job or replay a local LFPS-style archive under `out\prepared_landscape_landfire_lfps\<Configuration>\ingest_sample\lfps`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
+The managed LFPS prep script first runs `tools\prepare_landscape_landfire_lfps.py` to either submit/poll/download a live LFPS job or replay a local LFPS-style archive under `out\prepared_landscape_landfire_lfps\<Configuration>\ingest_sample\lfps`, emits `lfps_run.json` plus a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
 
 The same smoke path can also run the checked-in gridded weather fixture:
 
@@ -446,7 +467,7 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 ## Current Limits
 
-- live LFPS end-to-end smoke coverage still depends on a user-owned email address and the external LFPS job queue, even though the repo now has a real LFPS submit/status/download workflow plus deterministic archive-backed validation
+- live LFPS end-to-end smoke coverage still depends on a user-owned email address and the external LFPS job queue, even though the repo now has a hardened LFPS submit/status/download workflow, products-catalog resolution, persisted run metadata, archive reuse, and deterministic archive-backed validation
 - local provider-style archive autodiscovery is now supported for bounded filename patterns, but broader provider/package variants are still not covered
 - provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
 - raw weather preprocessing currently supports explicit local rasterio-readable rasters through `wf_geotiff_weather_source_v1`; broader operational product families and external service automation are still missing
