@@ -52,6 +52,7 @@ Known current gaps:
 - the repo now has bounded aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF compatibility, broader raster-weather, local GRIB metadata autodiscovery, GFS/NOMADS weather download plus latest-cycle discovery automation, HRRR/NOMADS provider coverage, explicit LANDFIRE, LANDFIRE bundle, and hardened LFPS ingest preparation paths, but it still lacks broader weather-provider coverage beyond GFS and HRRR and live LFPS end-to-end smoke that uses a user-owned email address plus the external job queue
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
+- the March 16, 2026 release-readiness review also recorded four near-term cleanup items before a `v1` tag call: clear queued commands during engine reinitialization, stop replaying old `applied_commands` through `buildFrameDelta()`, reclaim disconnected bridge sessions before runtime shutdown, and fast-forward idle time when only future scheduled commands remain
 
 ## Canonical Design Invariants
 
@@ -177,6 +178,7 @@ When changing behavior or project direction:
 - Update [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) when build/runtime conventions or benchmark baselines materially change.
 - Update [`docs/planning_sop.md`](docs/planning_sop.md) if the repo's planning process changes.
 - Record temporary breakages or known limitations if they cannot be fixed immediately.
+- For release-readiness review findings that are concrete enough to drive the next slice, record them in a focused doc under [`docs/`](docs/) and mirror the resulting blocker list in `## Current Handoff`.
 
 ### Planning
 
@@ -356,6 +358,7 @@ For continuity on the current effort, start from:
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
 - Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
+- Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -375,7 +378,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - module readmes documentation slice validated locally
+### 2026-03-16 - release readiness review recorded locally
 
 - Branch: `master`
 - Active user instruction:
@@ -387,10 +390,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `56a7ed1` (`Add HRRR NOMADS weather adapter`)
+  - `6796629` (`Add module-level user and developer readmes`)
 - Landed slice:
-  - added user-facing `README.md` and developer-facing `README.dev.md` files for each top-level module directory, aligned the Unreal client readme with the same convention, and linked the module doc index from the repo root
+  - recorded a full release-readiness review and a concrete four-item cleanup list before any `v1` tag decision
 - Plan and reference docs:
+  - [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
   - [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
   - [`docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`](docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md)
   - [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
@@ -428,8 +432,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
+  - completed the module-level documentation follow-up with user-facing and developer-facing readmes for each top-level repo area
 - Current status:
-  - clean `master` at `56a7ed1` before starting this slice
+  - clean `master` at `6796629` before starting this slice
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
@@ -441,9 +446,18 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - bounded provider-side GFS/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
   - bounded provider-side HRRR/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_hrrr_nomads` workflow on top of those same seams
   - top-level module directories now have paired user-facing and developer-facing readmes for navigation and maintenance notes
+  - the immediate release-readiness cleanup list is now:
+    - clear queued commands during engine reinitialization
+    - make `buildFrameDelta()` stop replaying old `applied_commands`
+    - reclaim disconnected bridge sessions before runtime shutdown
+    - fast-forward idle time when only future scheduled commands remain
   - the remaining weather gap is broader provider coverage beyond GFS and HRRR, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
 - Validation status:
-  - clean `master` at `56a7ed1` before this slice
+  - clean `master` at `6796629` before this slice
+  - `scripts\test.ps1 -Configuration Debug`: passed
+  - `scripts\ingest_smoke.ps1 -Configuration Debug`: `digest=d90591dcdc092a2c`
+  - `scripts\protocol_smoke.ps1 -Configuration Debug`: passed with `PROTOCOL_CLIENT_SUCCESS`
+  - `scripts\smoke_demo.ps1 -Configuration Debug`: passed and reached the normal 720 s summary
   - module doc-pair presence check returned `OK` for `include`, `src`, `scripts`, `tools`, `tests`, `examples`, `data`, `docs`, and `ue_client`
   - `README.md` now includes a `## Module Docs` index pointing at each module's `README.md` and `README.dev.md`
   - live `curl -fsSL https://lfps.usgs.gov/api/healthCheck`: `{"message":"The service is up","success":true}`
@@ -490,7 +504,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - alias-resolution metadata recorded resolved layers under `out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample\lfps\lfps_run.json`
   - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
 - Next gate:
-  - choose the next non-data roadmap bucket, with packaged Unreal validation, planning backends, or deferred calibration work as the main remaining options if weather and LANDFIRE stay parked
+  - fix the four recorded release-readiness cleanup items before making a `v1` tag call
 
 ## Scratch Pad
 
