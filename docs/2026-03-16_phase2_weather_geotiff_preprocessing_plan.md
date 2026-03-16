@@ -78,7 +78,7 @@ Generated output responsibilities:
 - [x] Add the managed preparation script and checked-in raw-weather sample fixture
 - [x] Validate the end-to-end raw-weather-to-runtime-weather workflow
 - [x] Update the repo docs and current handoff
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Validation Evidence
 

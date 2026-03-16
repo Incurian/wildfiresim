@@ -370,6 +370,8 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
   - `9d83dcc` (`Add LANDFIRE landscape adapter workflow`)
+- Checkpoint commit:
+  - `fd76d12` (`Add raw weather GeoTIFF preprocessing workflow`)
 - Landed slice:
   - added a rasterio-backed raw-weather preprocessing path that converts raw weather rasters into the existing `wf_weather_manifest_v1` Arc ASCII keyframe seam through a managed preparation workflow and checked-in raw-weather fixture
 - Plan and reference docs:
@@ -423,5 +425,5 @@ next immediate task: implement the raw-weather GeoTIFF preprocessing slice recor
 
 2026-03-16 19:19 America/Chicago
 phase 2 raw-weather GeoTIFF preprocessing validated locally
-next immediate task: checkpoint the slice, then continue with remote LANDFIRE/download automation or another bounded operational-weather follow-up
+next immediate task: continue with remote LANDFIRE/download automation or another bounded operational-weather follow-up from clean `master`
 
