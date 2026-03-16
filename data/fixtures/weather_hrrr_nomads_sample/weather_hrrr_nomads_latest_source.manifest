@@ -1,0 +1,9 @@
+format=wf_hrrr_nomads_weather_source_v1
+target_grid=../geotiff_sample/elevation_m.tif
+cycle_selector=latest_available
+forecast_hours=0,1
+leftlon=-123
+rightlon=-122
+toplat=38
+bottomlat=37
+precip_mmph_scale=3600

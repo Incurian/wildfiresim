@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_weather_hrrr_nomads.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
@@ -56,6 +56,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Co
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_raster.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_grib.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_gfs_nomads.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug
@@ -69,7 +70,7 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -Bridge
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
 
-The optional raster-preparation workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, `scripts\prepare_weather_raster.ps1`, `scripts\prepare_weather_grib.ps1`, `scripts\prepare_weather_gfs_nomads.ps1`, `scripts\prepare_landscape_landfire.ps1`, `scripts\prepare_landscape_landfire_bundle.ps1`, or `scripts\prepare_landscape_landfire_lfps.ps1` is used. The Python weather-prep tools now auto-detect rasterio's packaged `gdal_data` directory when `GDAL_DATA` is unset so local GRIB workflows resolve their lookup tables without extra shell setup.
+The optional raster-preparation workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, `scripts\prepare_weather_raster.ps1`, `scripts\prepare_weather_grib.ps1`, `scripts\prepare_weather_gfs_nomads.ps1`, `scripts\prepare_weather_hrrr_nomads.ps1`, `scripts\prepare_landscape_landfire.ps1`, `scripts\prepare_landscape_landfire_bundle.ps1`, or `scripts\prepare_landscape_landfire_lfps.ps1` is used. The Python weather-prep tools now auto-detect rasterio's packaged `gdal_data` directory when `GDAL_DATA` is unset so local GRIB workflows resolve their lookup tables without extra shell setup.
 
 The raw-weather GeoTIFF compatibility workflow validates the existing runtime weather seam through the generalized raster-weather implementation:
 
@@ -135,6 +136,26 @@ Observed locally on March 16, 2026:
 - `GFS_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 files=2`
 - the fixture-backed latest-cycle metadata recorded `listing_root=E:\wildfiresim\data\fixtures\weather_gfs_nomads_sample\listings`
 - the live latest-cycle metadata recorded `listing_root=https://nomads.ncep.noaa.gov/pub/data/nccf/com/gfs/prod/`
+- all emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
+
+The HRRR/NOMADS weather workflow validates a second provider layer on top of that same GRIB seam:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug -ResolveLatestCycle
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_hrrr_nomads.ps1 -Configuration Debug -ResolveLatestCycle -UseLiveDownload -OutputDir out\prepared_weather_hrrr_nomads_latest_live\Debug\ingest_sample
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_hrrr_nomads\Debug\ingest_sample\weather\weather.manifest
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_hrrr_nomads_latest_live\Debug\ingest_sample\weather\weather.manifest
+```
+
+Observed locally on March 16, 2026:
+
+- `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`
+- `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`
+- `HRRR_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=17 domain=conus files=2`
+- the fixture-backed latest-cycle metadata recorded `listing_root=E:\wildfiresim\data\fixtures\weather_hrrr_nomads_sample\listings`
+- the live latest-cycle metadata recorded `listing_root=https://nomads.ncep.noaa.gov/pub/data/nccf/com/hrrr/prod/`
 - all emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
 
 The provider-specific LANDFIRE workflow validates the same runtime package seam through a thin adapter layer:

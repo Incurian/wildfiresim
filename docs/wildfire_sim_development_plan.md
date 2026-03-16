@@ -173,7 +173,9 @@ The next landed follow-up is the GFS NOMADS weather download path documented in 
 
 The next landed follow-up is the GFS NOMADS cycle-discovery path documented in `docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`.
 
-The next remaining weather gap is broader provider coverage on top of that same offline seam. Live LFPS end-to-end submit smoke also still depends on a user-owned email address plus the external job queue.
+The next landed follow-up is the HRRR NOMADS weather adapter path documented in `docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`.
+
+The next remaining weather gap is broader provider coverage beyond the current GFS and HRRR seams. Live LFPS end-to-end submit smoke also still depends on a user-owned email address plus the external job queue.
 
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 

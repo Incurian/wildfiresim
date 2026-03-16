@@ -1,0 +1,9 @@
+HRRR CONUS subset fixture captured from the official NOMADS HRRR 2D filter on March 16, 2026.
+Cycle date UTC: 20260316
+Cycle hour UTC: 12
+Forecast hours: 00, 01
+Bounding box: leftlon=-123 rightlon=-122 toplat=38 bottomlat=37
+Filter endpoint: https://nomads.ncep.noaa.gov/cgi-bin/filter_hrrr_2d.pl
+Files:
+- hrrr_conus_20260316_12_f00.grb2
+- hrrr_conus_20260316_12_f01.grb2

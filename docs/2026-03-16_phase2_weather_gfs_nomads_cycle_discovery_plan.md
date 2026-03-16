@@ -62,7 +62,7 @@ Excluded:
 - [x] Add deterministic listing fixtures and wrapper support
 - [x] Validate fixture-backed and live latest-cycle paths
 - [x] Update the repo docs and current handoff
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Documentation Updates
 
