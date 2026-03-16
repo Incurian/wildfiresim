@@ -98,6 +98,7 @@ Detailed references currently live here:
 - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md): authoritative one-file handoff, architecture summary, next-step roadmap, and current source snapshot
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, included features, simplifications, and recommended upgrades
 - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md): canonical repo-level roadmap from the current engine baseline to a validated realtime closed loop
+- [`docs/first_time_setup.md`](docs/first_time_setup.md): detailed first-time setup, onboarding, and validated end-to-end bring-up path
 - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md): manifest schema, supported raster/weather inputs, normalization rules, and sample ingest workflow
 - [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md): source citation, field mapping, transforms, and nonburnable alias notes for the verified catalog
 - [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md): completed Phase 3 slice plan and validation record
@@ -356,6 +357,7 @@ For continuity on the current effort, start from:
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+- First-time setup guide slice: [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
 - Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
 - Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
 - Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
@@ -378,7 +380,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - release readiness cleanup validated locally
+### 2026-03-16 - first-time setup guide documented locally
 
 - Branch: `master`
 - Active user instruction:
@@ -390,83 +392,37 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `024c787` (`Record release-readiness cleanup backlog`)
+  - `03b95e0` (`Refresh release-readiness cleanup handoff`)
 - Landed slice:
-  - remediated the four recorded release-readiness cleanup items around engine reset, pull-style frame command export semantics, bridge session reclamation, and idle fast-forward behavior
+  - added a dedicated first-time setup and onboarding guide for fresh-machine bring-up, then linked it from the root README and module indexes
 - Plan and reference docs:
-  - [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
-  - [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
-  - [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
-  - [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
-  - [`docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`](docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md)
-  - [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
-  - [`docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md)
-  - [`docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`](docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md)
-  - [`docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`](docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md)
-  - [`docs/2026-03-16_phase2_lfps_operational_hardening_plan.md`](docs/2026-03-16_phase2_lfps_operational_hardening_plan.md)
-  - [`docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`](docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md)
-  - [`docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`](docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md)
-  - [`docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`](docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md)
-  - [`docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`](docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md)
-  - [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
-  - [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
+  - [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
+  - [`docs/first_time_setup.md`](docs/first_time_setup.md)
   - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
-  - [`README.md`](README.md)
-  - [`MODEL_NOTES.md`](MODEL_NOTES.md)
-  - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
-  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
   - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
+  - [`docs/unreal_client.md`](docs/unreal_client.md)
+  - [`README.md`](README.md)
+  - [`docs/README.md`](docs/README.md)
+  - [`scripts/README.md`](scripts/README.md)
   - [`AGENTS.md`](AGENTS.md)
 - Implemented locally before and including this slice:
-  - completed Phase 1 verified fuel catalog replacement and provenance capture
-  - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
-  - completed the Phase 2 vegetation scenario package builder follow-up with a new source-manifest format, explicit vegetation-to-fuel mapping CSV, offline package-emission tooling, managed script wrappers, and fixture-backed regression coverage
-  - completed the Phase 2 raw-GeoTIFF follow-up with optional GIS dependency pinning, a repo-owned rasterio preparation tool, managed preparation scripts, and a checked-in raw-raster fixture
-  - completed the Phase 2 raw-weather GeoTIFF follow-up with a repo-owned rasterio preparation tool, managed preparation script, checked-in raw-weather fixture, and digest-matched runtime weather-manifest emission
-  - completed the Phase 2 broader raster-weather operational adapter follow-up with a generalized rasterio preparation tool, managed preparation script, checked-in NetCDF fixture, and digest-matched runtime weather-manifest emission through explicit path/subdataset/band selectors
-  - completed the Phase 2 GRIB weather metadata adapter follow-up with a local metadata-expander, managed preparation script, checked-in GFS subset fixture, generated raster-weather source manifest emission, and digest-matched reruns through the emitted raster-weather seam
-  - completed the Phase 2 GFS NOMADS weather download follow-up with a live-capable NOMADS provider adapter, managed preparation script, checked-in NOMADS source-manifest fixture, and digest-matched emission through both fixture-backed and live-download paths
-  - completed the Phase 2 GFS NOMADS cycle-discovery follow-up with a latest-cycle selector, deterministic local listing fixtures, official listing-backed live discovery, and digest-matched emission through both fixture-backed and live latest-cycle paths
-  - completed the Phase 2 HRRR NOMADS weather adapter follow-up with an HRRR CONUS provider adapter, managed preparation script, checked-in HRRR GRIB subset and listing fixtures, and digest-matched emission through explicit-cycle, fixture-backed latest-cycle, and live latest-cycle paths
-  - completed the Phase 2 LANDFIRE landscape adapter follow-up with a provider-specific source manifest, checked-in direct-fuel sample fixture, auto-generated identity mapping, and a managed preparation wrapper on top of the existing GeoTIFF seam
-  - completed the Phase 2 LFPS remote-download follow-up with a live-capable LFPS source manifest, managed preparation wrapper, checked-in LFPS-style multiband archive fixture, live `healthCheck` reachability validation, and digest-matched package emission
-  - completed the Phase 2 LFPS operational hardening follow-up with catalog-backed layer resolution, persisted run metadata, archive reuse, and an alias-resolution LFPS fixture on top of the same preparation seam
-  - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
-  - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
-  - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
-  - completed the module-level documentation follow-up with user-facing and developer-facing readmes for each top-level repo area
-  - completed the release-readiness cleanup follow-up that closed the four-item review backlog with regression coverage and managed validation
+  - completed the detailed first-time setup guide with explicit prerequisites, shell guidance, ordered checkpoints, success markers, optional GIS and Unreal sections, and common first-run failure notes
+  - linked that guide from the root README, docs module index, and scripts module README so fresh-machine onboarding is discoverable from the normal repo entrypoints
 - Current status:
-  - clean `master` at `b65a6b7` (`Fix release-readiness cleanup issues`)
-  - runtime ingest remains manifest-driven Arc ASCII at load time
-  - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
-  - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
-  - provider-specific LANDFIRE preparation is now available through the managed `prepare_landscape_landfire` workflow on top of the same offline seam
-  - WSL is now a validated editing surface for this repo, while managed build/test still runs through the Windows PowerShell entrypoints
-  - bounded local LANDFIRE bundle autodiscovery is now available through the managed `prepare_landscape_landfire_bundle` workflow on top of the same offline seam
-  - operationally hardened LFPS remote download automation is now available through the managed `prepare_landscape_landfire_lfps` workflow on top of the same offline seam, with catalog-backed layer resolution, `lfps_run.json` metadata, resume/reuse controls, and checked-in archive plus products-catalog fixtures for deterministic validation
-  - bounded local GRIB weather metadata autodiscovery is now available through the managed `prepare_weather_grib` workflow on top of the current raster-weather seam
-  - bounded provider-side GFS/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
-  - bounded provider-side HRRR/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_hrrr_nomads` workflow on top of those same seams
-  - top-level module directories now have paired user-facing and developer-facing readmes for navigation and maintenance notes
-  - the March 16, 2026 release-readiness cleanup items are now closed locally:
-    - `initializeEmpty()` clears queued commands and resets command sequencing
-    - `buildFrameDelta()` consumes `applied_commands` once per export, while `peekFrameDelta()` preserves non-consuming snapshots for validation and benchmarking
-    - disconnected bridge sessions are reclaimed during normal runtime operation
-    - idle runs with only future queued commands fast-forward to the next command time or requested target without no-op solver stepping
-  - the remaining weather gap is broader provider coverage beyond GFS and HRRR, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
+  - docs-only slice on top of a clean `master` baseline
+  - the repo now has a dedicated first-time onboarding document rather than only a short build-and-validate command section
+  - the new guide explicitly tells first-time developers to get the fixture-backed core loop green before optional GIS or Unreal follow-on work
+  - WSL remains a validated editing surface, but the guide keeps the Windows PowerShell entrypoints as the canonical first-run build/test path
 - Validation status:
-  - `scripts\build.ps1 -Configuration Debug`: passed
-  - `scripts\test.ps1 -Configuration Debug`: passed
-  - `scripts\ingest_smoke.ps1 -Configuration Debug`: `digest=d90591dcdc092a2c`
-  - `scripts\protocol_smoke.ps1 -Configuration Debug`: passed with `PROTOCOL_CLIENT_SUCCESS`
-  - `scripts\smoke_demo.ps1 -Configuration Debug`: passed and reached the normal 720 s summary
-  - focused regressions now cover engine reset queue clearing, one-shot `applied_commands` export behavior, idle future-command fast-forwarding, and disconnected bridge session reclamation
+  - docs-only slice; no runtime or build logic changed
+  - the guide content was checked against the managed scripts and current workflow docs for real command shapes and success markers
+  - the new guide is linked from `README.md`, `docs/README.md`, and `scripts/README.md`
+  - `git diff --check`: passed
 - Next gate:
-  - user decision on whether to tag or frame the current baseline as `v1`, or to continue into deferred roadmap work despite the cleanup blockers now being closed
+  - user review on whether more release-polish docs are still needed before a `v1` call
 
 ## Scratch Pad
 
-2026-03-16 18:16 CDT
-release-readiness cleanup fixes committed in `b65a6b7`; sequential managed validation is green and the remaining work is roadmap or productization scope, not a dangling engineering blocker from the March 16 review
+2026-03-16 18:44 CDT
+first-time setup guide documented locally with explicit prerequisites, first-run checkpoints, success markers, optional GIS and Unreal follow-ons, and common failure modes
 

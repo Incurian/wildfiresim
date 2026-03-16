@@ -35,6 +35,18 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 
 The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog. Runtime ingest remains preprocessed-data-first, but the repo now includes optional offline GIS stages for generic raw landscape GeoTIFF reprojection/alignment and broader weather preprocessing through a backward-compatible GeoTIFF entrypoint, explicit raster path/subdataset/band selectors, a local GRIB metadata adapter, and a live-capable NOAA NOMADS GFS downloader, along with provider-specific LANDFIRE adapters for explicit direct-fuel manifests, local bundle autodiscovery, and LFPS remote-download products before the engine loads the final package. The roadmap continues to prioritize the remaining data, integration, performance, and planning surfaces ahead of further fire-physics work.
 
+## First-Time Setup
+
+If you are bringing up the repo on a fresh machine, start with [`docs/first_time_setup.md`](docs/first_time_setup.md) before using the shorter command reference below.
+
+That guide covers:
+
+- prerequisites and shell selection
+- the recommended first successful validation chain
+- expected success markers for configure, build, test, ingest, protocol, and demo steps
+- optional Python GIS and Unreal follow-on setup
+- common first-run failure modes
+
 ## Build And Validate
 
 Preferred workflow from PowerShell:
