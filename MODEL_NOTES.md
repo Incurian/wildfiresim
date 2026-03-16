@@ -47,6 +47,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - optional rasterio-backed GeoTIFF reprojection and alignment into the same runtime landscape-package seam
 - optional rasterio-backed raw-weather GeoTIFF preprocessing into the same runtime weather-manifest seam
 - a provider-specific LANDFIRE manifest adapter that accepts direct FBFM40-style fuel rasters and auto-generates the identity mapping needed by the existing package builder
+- a local LANDFIRE bundle autodiscovery step that accepts a directory or zip archive, emits the existing LANDFIRE source manifest, and reuses the same downstream preparation path
 
 ## Standard inputs now in place
 
@@ -72,6 +73,7 @@ Phase 2 also adds a repo-owned ingest contract for preprocessed landscapes and w
 - raw GeoTIFF sample fixture bundle: [`data/fixtures/geotiff_sample/`](data/fixtures/geotiff_sample)
 - raw weather GeoTIFF sample fixture bundle: [`data/fixtures/weather_geotiff_sample/`](data/fixtures/weather_geotiff_sample)
 - LANDFIRE sample fixture bundle: [`data/fixtures/landfire_sample/`](data/fixtures/landfire_sample)
+- LANDFIRE bundle sample fixture bundle: [`data/fixtures/landfire_bundle_sample/`](data/fixtures/landfire_bundle_sample)
 - public importer API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
 - offline prep API: [`include/wf/scenario_prep.hpp`](include/wf/scenario_prep.hpp)
 
@@ -85,7 +87,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 - moisture fields are spatially resolved but still use light-weight timelag relaxation instead of a full Nelson-class moisture model
 - once a burning cell is well inside the burned region and no longer touches positive `phi`, the runtime now advances it with a cheaper burn-fraction / intensity-decay path instead of re-solving full spread every step
 - large spread-work sets now use deterministic CFL sampling with conservative ROS inflation instead of exhaustive timestep scanning over every spread-work cell
-- runtime landscape ingest still consumes aligned Arc ASCII rasters; generic raw GeoTIFF support, raw-weather GeoTIFF support, and the LANDFIRE direct-fuel adapter all exist only in the optional offline rasterio preprocessing tools, and remote LANDFIRE download automation is still not in the repo
+- runtime landscape ingest still consumes aligned Arc ASCII rasters; generic raw GeoTIFF support, raw-weather GeoTIFF support, the LANDFIRE direct-fuel adapter, and local LANDFIRE bundle autodiscovery all exist only in the optional offline rasterio preprocessing tools, and true remote LANDFIRE download automation is still not in the repo
 - weather ingest now supports scalar timelines, pre-aligned gridded Arc ASCII keyframes, and an optional raw-weather GeoTIFF preprocessing step, but it still does not parse broader operational product families or ingest external services directly
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms
 - no ember size spectrum or explicit firebrand lofting physics

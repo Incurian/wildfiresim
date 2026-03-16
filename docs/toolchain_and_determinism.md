@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
@@ -54,6 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -64,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -Bridge
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
 
-The optional raw-GeoTIFF workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, or `scripts\prepare_landscape_landfire.ps1` is used.
+The optional raw-GeoTIFF workflows depend on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1`, `scripts\prepare_weather_geotiff.ps1`, `scripts\prepare_landscape_landfire.ps1`, or `scripts\prepare_landscape_landfire_bundle.ps1` is used.
 
 The raw-weather GeoTIFF workflow validates the existing runtime weather seam through an offline preprocessing step:
 
@@ -89,6 +90,22 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 Observed locally on March 16, 2026:
 
+- `LANDFIRE_SOURCE_READY ... fuel_ids=9`
+- `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
+- `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
+- emitted-package ingest smoke digest: `d90591dcdc092a2c`
+
+The local LANDFIRE bundle workflow validates the same runtime package seam through zip extraction plus filename autodiscovery:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_bundle\Debug\ingest_sample\landscape\landscape.manifest
+```
+
+Observed locally on March 16, 2026:
+
+- `LANDFIRE_BUNDLE_READY ... slope_mode=direct_components discovered_layers=7`
 - `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
 - `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`

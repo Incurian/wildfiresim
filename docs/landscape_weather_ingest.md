@@ -13,11 +13,13 @@ Primary surfaces:
 - `include/wf/scenario_prep.hpp`
 - `src/scenario_prep.cpp`
 - `tools/prepare_landscape_landfire.py`
+- `tools/prepare_landscape_landfire_bundle.py`
 - `tools/prepare_landscape_geotiff.py`
 - `tools/prepare_weather_geotiff.py`
 - `scripts/prepare_landscape.ps1`
 - `scripts/install_gis_deps.ps1`
 - `scripts/prepare_landscape_landfire.ps1`
+- `scripts/prepare_landscape_landfire_bundle.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
 - `scripts/prepare_weather_geotiff.ps1`
 
@@ -159,6 +161,38 @@ Rules:
 - canopy cover, canopy base height, and canopy bulk density fields automatically apply the existing `0.01`, `0.1`, and `0.001` scale factors
 - the LANDFIRE adapter emits a generated identity mapping CSV plus a generated generic GeoTIFF source manifest, then the existing GeoTIFF preprocessor and landscape builder emit the final runtime package
 
+### LANDFIRE bundle autodiscovery
+
+The repo also supports a local bundle-driven preparation entrypoint through `tools/prepare_landscape_landfire_bundle.py` and `scripts/prepare_landscape_landfire_bundle.ps1`.
+
+Input shape:
+
+- a local directory or `.zip` archive
+- raster filenames that include bounded LANDFIRE-style tokens for required layers
+
+Required autodiscovery roles:
+
+- `fuel_model_id` via filenames containing `fbfm40`
+- `elevation_m` via filenames containing `elev`, `elevation`, or `dem`
+- `canopy_cover_pct` via filenames containing `cc` or `canopy_cover`
+- `canopy_base_height_dm` via filenames containing `cbh` or `canopy_base_height`
+- `canopy_bulk_density_gpm3` via filenames containing `cbd` or `canopy_bulk_density`
+
+Optional autodiscovery roles:
+
+- `burnable_mask`
+- direct slope components via `slpx` and `slpy`
+- slope/aspect via `slope` and `aspect`
+
+Rules:
+
+- the bundle tool recursively scans raster files inside the directory or extracted zip archive
+- exactly one file must match each required role
+- if both direct slope components are found, they are preferred
+- otherwise, if both slope and aspect are found, they are used
+- otherwise slope is derived from elevation
+- the bundle tool emits a generated `wf_landfire_landscape_source_v1` manifest, then the existing LANDFIRE adapter, GeoTIFF preprocessor, and landscape builder emit the final runtime package
+
 ### Vegetation mapping CSV
 
 The mapping table must use the exact header:
@@ -290,6 +324,7 @@ Rules:
 - the offline GeoTIFF preprocessor preserves the same scaling keys and slope-mode choices when it emits aligned Arc ASCII intermediates for the landscape-package builder
 - the offline raw-weather GeoTIFF preprocessor preserves the same weather scaling keys when it emits aligned Arc ASCII keyframes plus a runtime weather manifest
 - the offline LANDFIRE adapter preserves the same runtime seam by auto-generating a generic GeoTIFF source manifest plus an identity mapping CSV for direct fuel-model rasters
+- the offline LANDFIRE bundle autodiscovery step preserves that same seam by auto-generating a `wf_landfire_landscape_source_v1` manifest from a local directory or zip archive before reuse of the LANDFIRE adapter
 
 ## Sample Fixtures And Smoke Paths
 
@@ -299,6 +334,7 @@ Checked-in sample inputs live under:
 - `data/fixtures/geotiff_sample/`
 - `data/fixtures/weather_geotiff_sample/`
 - `data/fixtures/landfire_sample/`
+- `data/fixtures/landfire_bundle_sample/`
 
 Aligned-raster smoke validation:
 
@@ -326,6 +362,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
+LANDFIRE bundle smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_bundle\Debug\ingest_sample\landscape\landscape.manifest
+```
+
 Raw-weather GeoTIFF smoke validation:
 
 ```powershell
@@ -342,6 +386,8 @@ The managed raw-weather prep script runs `tools\prepare_weather_geotiff.py` to e
 
 The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py` to emit a generated GeoTIFF source manifest plus identity mapping CSV under `out\prepared_landscape_landfire\<Configuration>\ingest_sample\generated`, then reuses `tools\prepare_landscape_geotiff.py` and `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
 
+The managed LANDFIRE bundle prep script first runs `tools\prepare_landscape_landfire_bundle.py` to extract and autodiscover a local bundle archive under `out\prepared_landscape_landfire_bundle\<Configuration>\ingest_sample\autodiscovered`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
+
 The same smoke path can also run the checked-in gridded weather fixture:
 
 ```powershell
@@ -350,12 +396,12 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 ## Current Limits
 
-- no remote LANDFIRE download automation
-- no provider-specific archive autodiscovery; the LANDFIRE adapter still relies on explicit manifest paths
+- no true remote LANDFIRE download automation
+- local provider-style archive autodiscovery is now supported for bounded filename patterns, but broader provider/package variants are still not covered
 - provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
 - raw weather preprocessing currently supports explicit local rasterio-readable rasters through `wf_geotiff_weather_source_v1`; broader operational product families and external service automation are still missing
 - no runtime GIS parsing inside the solver loop
-- the optional raw-GeoTIFF, raw-weather GeoTIFF, and LANDFIRE paths depend on Python plus `rasterio` from `requirements-gis.txt`
+- the optional raw-GeoTIFF, raw-weather GeoTIFF, explicit LANDFIRE, and LANDFIRE bundle paths depend on Python plus `rasterio` from `requirements-gis.txt`
 
 These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 
