@@ -151,9 +151,11 @@ Heavy parsing, reprojection, and normalization should happen offline or at load 
 
 ### Follow-On Priority
 
-The next data-pipeline slice is a vegetation-scenario package builder that maps source vegetation-class rasters into runtime `fuel_model_id` packages using an explicit mapping CSV while keeping the existing manifest-driven ingest seam unchanged.
+The vegetation-scenario package builder is complete and documented in `docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`.
 
-See `docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md` for the active focused plan.
+The next landed follow-up is the optional rasterio-backed raw GeoTIFF preprocessor documented in `docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`.
+
+The next remaining data-pipeline gap is provider-specific LANDFIRE/download automation and any raw weather-product preprocessing that should sit on top of the same offline seam.
 
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 
@@ -341,5 +343,4 @@ Define success as:
 - clear separation between the fast interactive path and any slower planning path
 
 That closed loop is the leverage point. Once it exists, every later improvement has somewhere stable to land.
-
 

@@ -16,7 +16,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - active-band signed-distance front tracking
 - runtime suppression overlays
 - transport-agnostic core engine seams
-- load-time landscape/weather ingest for preprocessed inputs and offline vegetation-scenario package preparation
+- load-time landscape/weather ingest for preprocessed inputs, offline vegetation-scenario package preparation, and optional rasterio-backed GeoTIFF preprocessing into the same runtime package seam
 - gridded Arc ASCII weather-keyframe ingest through a repo-owned weather manifest
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
@@ -36,7 +36,7 @@ Accuracy was upgraded where it still fits realtime interaction on consumer hardw
 - point-source acceleration
 - crown fire linkage
 - event-based spotting
-- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, and vegetation-class-to-package preprocessing
+- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, vegetation-class-to-package preprocessing, and optional raw GeoTIFF reprojection/alignment before package emission
 
 ## Important truths for the next developer
 
@@ -49,14 +49,14 @@ This is materially better than the old heuristic, but it is still an operational
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver, even though runtime updates are now localized around the active region with per-cell catch-up
-- ingest is load-time only and intentionally limited to aligned Arc ASCII rasters plus scalar weather CSV, but the repo now includes an offline vegetation-source manifest builder that emits standard runtime landscape packages from aligned source rasters; raw GeoTIFF/reprojection tooling is still out of scope
+- ingest is load-time only and still normalizes aligned Arc ASCII packages at runtime, but the repo now also includes an optional offline rasterio-based GeoTIFF preprocessor that reprojects and aligns raw rasters into the same package seam; LANDFIRE download automation is still out of scope
 - the validated Unreal surface is the editor target plus the headless smoke loop; packaged game-target validation remains deferred
 - there is no coupled atmosphere/plume model
 - legacy fuel ID `0` is still a repo-local alias that maps to `99 / NB9` behavior for existing fixtures
 
 ## Recommended next work, in order
 
-1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting with the next source-data usability gap after the new vegetation-package builder.
+1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting from provider-specific conventions or download automation on top of the new raw-GeoTIFF preprocessing seam.
 2. Continue performance review only where repeated benchmark evidence clearly earns another landing.
 3. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 4. Defer additional fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields.
@@ -71,6 +71,8 @@ powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -83,7 +85,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 spread-cost reduction slice:
+Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and the raw-GeoTIFF ingest follow-up:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -96,25 +98,27 @@ Observed locally on March 15, 2026 after the Phase 6 spread-cost reduction slice
   - `Wildfire render update`
   - `Wildfire command ack`
   - `Wildfire smoke success`
+- raw GeoTIFF prep:
+  - `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
 - landscape package prep:
   - `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
 - ingest smoke:
   - `INGEST_SMOKE ... sim_time_s=120 ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
   - the emitted landscape package produced the same ingest smoke digest as the checked-in direct landscape fixture
 - smoke demo summary at `720 s`:
-  - active tiles: `21`
-  - burning cells: `11,347`
-  - burned cells: `2,857`
-  - burned area: about `1403.95 acres`
-  - active fireline length: about `34,640 m`
-  - queued commands: `107`
+  - active tiles: `22`
+  - burning cells: `11,300`
+  - burned cells: `2,668`
+  - burned area: about `1380.63 acres`
+  - active fireline length: about `34,600 m`
+  - queued commands: `117`
 - benchmark snapshot:
-  - `small_smoke`: about `1230.43 ms`, digest `6bfd2f076a01be50`
-  - `interactive_medium`: about `11376.53 ms`, digest `d47c2039e4d8e966`
-  - `acreage_stress`: about `28323.07 ms`, digest `5d4ea94371e44223`
-- the active-front work-list slice preserved the sparse-overlay baseline digests while improving wall-clock across all three named scenarios
-- the latest hot-path win comes from scanning/filtering active tiles and deriving `phi` gradients once per step instead of once in the CFL pass and again in the front advance
-- the next likely hotspot to review is spotting/event-generation cost rather than another pass over the same front-advance loop
+  - `small_smoke`: about `935.99 ms`, digest `b1ec98127907602b`
+  - `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
+  - `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
+- the raw-GeoTIFF preparation path reproduced the same ingest smoke digest as the checked-in direct landscape fixture after reprojection/alignment and package emission
+- the current core-runtime performance baseline remains the validated Phase 6 CFL-sampling numbers above
+- the next likely data-pipeline follow-up is provider-specific automation on top of the new raw-raster seam rather than another format rewrite
 
 ## File map
 - `CMakeLists.txt`
@@ -2960,8 +2964,4 @@ int main() {
 }
 
 ```
-
-
-
-
 

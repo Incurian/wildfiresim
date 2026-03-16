@@ -2,22 +2,26 @@
 
 ## Overview
 
-Phase 2 adds a bounded ingest contract for preprocessed landscape and weather inputs.
+Phase 2 adds a bounded ingest contract for landscape and weather inputs, plus optional offline preparation paths for turning source rasters into the runtime package format.
 
 The runtime does not parse GIS formats inside the timestep loop. Instead, the loader normalizes repo-supported inputs into engine-native `LandscapeStatic` and `WeatherTimeline` objects before simulation starts.
 
-Primary API surface:
+Primary surfaces:
 
 - `include/wf/ingest.hpp`
 - `src/ingest.cpp`
 - `include/wf/scenario_prep.hpp`
 - `src/scenario_prep.cpp`
+- `tools/prepare_landscape_geotiff.py`
+- `scripts/prepare_landscape.ps1`
+- `scripts/install_gis_deps.ps1`
+- `scripts/prepare_landscape_geotiff.ps1`
 
 ## Supported Inputs
 
 ### Landscape manifest
 
-The entrypoint is a line-based manifest with `key=value` pairs.
+The runtime entrypoint is a line-based manifest with `key=value` pairs.
 
 Required keys:
 
@@ -48,7 +52,7 @@ Relative paths resolve from the manifest directory.
 
 ### Vegetation source manifest
 
-The repo now also supports an offline source-manifest format for preparing runtime landscape packages from vegetation-class rasters.
+The repo also supports an offline source-manifest format for preparing runtime landscape packages from aligned vegetation-class rasters.
 
 Required keys:
 
@@ -77,6 +81,45 @@ Exactly one slope mode must be selected:
 
 The builder reads this source manifest, validates that all referenced rasters share the same geometry, maps vegetation classes through the provided CSV, and emits a standard `wf_landscape_manifest_v1` package.
 
+### GeoTIFF landscape source manifest
+
+The raw-raster preparation entrypoint is also a line-based manifest.
+
+Required keys:
+
+- `format=wf_geotiff_landscape_source_v1`
+- `target_grid`
+- `vegetation_id`
+- `fuel_mapping_csv`
+- `elevation_m`
+- `canopy_cover`
+- `canopy_base_height_m`
+- `canopy_bulk_density`
+
+Optional keys:
+
+- `burnable_mask`
+- `fuel_model_id_nodata`
+- `canopy_cover_scale`
+- `canopy_base_height_scale`
+- `canopy_bulk_density_scale`
+- `slope_component_scale`
+
+Exactly one slope mode must be selected:
+
+- direct components: `slope_x` and `slope_y`
+- slope/aspect rasters: `slope_degrees` and `aspect_degrees`
+- derived slope: `derive_slope_from_elevation=true`
+
+Rules:
+
+- relative paths resolve from the GeoTIFF manifest directory
+- `target_grid` defines the output width, height, affine transform, and CRS for the aligned Arc ASCII intermediates
+- the target grid must use a projected CRS, be north-up, and use square pixels
+- categorical rasters (`vegetation_id`, `burnable_mask`) are resampled with nearest-neighbor
+- continuous rasters (`elevation_m`, canopy fields, slope fields) are resampled with bilinear interpolation
+- the tool emits aligned `.asc` layers plus a generated `vegetation_source.manifest`, then the existing landscape builder emits the final runtime package
+
 ### Vegetation mapping CSV
 
 The mapping table must use the exact header:
@@ -88,12 +131,12 @@ source_id,fuel_model_id
 Rules:
 
 - `source_id` values must be unique
-- every non-nodata vegetation class present in the source raster must appear in the mapping csv
+- every non-nodata vegetation class present in the source raster must appear in the mapping CSV
 - `fuel_model_id` values are written directly into the emitted runtime package, so standard nonburnable IDs and the repo-local `0` alias behave exactly as they do elsewhere in the runtime
 
 ### Arc ASCII rasters
 
-Supported landscape layers are aligned Arc ASCII rasters.
+Supported runtime and intermediate landscape layers are aligned Arc ASCII rasters.
 
 Assumptions:
 
@@ -107,6 +150,16 @@ Nodata handling:
 - `fuel_model_id` may use `NODATA_value`; those cells map to `fuel_model_id_nodata` and become nonburnable by default
 - `burnable_mask` may use `NODATA_value`; those cells import as `0`
 - nodata is not accepted in elevation, canopy, slope, or aspect rasters
+
+### GeoTIFF rasters
+
+The optional offline GIS stage accepts single-band rasters that `rasterio` can open naturally, with GeoTIFF being the checked-in validation format.
+
+Assumptions:
+
+- each source raster carries a CRS and affine transform that `rasterio` can interpret
+- source rasters may differ in CRS, cell size, extent, and alignment; the offline tool resolves that into the target grid before the C++ runtime sees the data
+- nodata values are propagated into the Arc ASCII intermediates for categorical layers and are not accepted in required continuous outputs once they reach the runtime builder
 
 ### Weather CSV
 
@@ -164,16 +217,18 @@ Rules:
 - direct slope components are imported as unitless rise/run gradients after `slope_component_scale`
 - slope/aspect imports treat aspect as downslope azimuth clockwise from north and convert it into upslope `slope_x` and `slope_y` components
 - elevation-derived slope uses finite differences over the imported elevation grid
-- weather path loading now accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
-- the offline vegetation-package builder preserves the existing scaling keys and slope-mode choices when it emits a runtime landscape manifest
+- weather path loading accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
+- the offline vegetation-package builder preserves the same scaling keys and slope-mode choices when it emits a runtime landscape manifest
+- the offline GeoTIFF preprocessor preserves the same scaling keys and slope-mode choices when it emits aligned Arc ASCII intermediates for the landscape-package builder
 
-## Sample Fixture And Smoke Path
+## Sample Fixtures And Smoke Paths
 
 Checked-in sample inputs live under:
 
 - `data/fixtures/ingest_sample/`
+- `data/fixtures/geotiff_sample/`
 
-Smoke validation:
+Aligned-raster smoke validation:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
@@ -183,9 +238,17 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape\Debug\ingest_sample\landscape.manifest
 ```
 
-The managed smoke script runs `wildfire_ingest_smoke.exe` against the checked-in sample manifest and weather CSV.
+Raw-GeoTIFF smoke validation:
 
-The managed landscape-prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest
+```
+
+The managed ingest smoke script runs `wildfire_ingest_smoke.exe` against either the checked-in aligned manifest or an emitted package. The managed aligned-raster prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
+
+The managed GeoTIFF prep script first runs `tools\prepare_landscape_geotiff.py` to emit aligned Arc ASCII intermediates under `out\prepared_landscape_geotiff\<Configuration>\ingest_sample\aligned`, then reuses `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
 
 The same smoke path can also run the checked-in gridded weather fixture:
 
@@ -195,11 +258,11 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 ## Current Limits
 
-- no raw GeoTIFF parsing in this repo
-- no reprojection or alignment of mismatched raster sources
 - no LANDFIRE download automation
-- no embedded provider-specific vegetation heuristics beyond the explicit user-supplied mapping csv
-- no runtime parsing inside the solver loop
+- no provider-specific vegetation heuristics beyond the explicit user-supplied mapping CSV
+- no raw weather-product preprocessing through the optional GIS path yet
+- no runtime GIS parsing inside the solver loop
+- the optional raw-GeoTIFF path depends on Python plus `rasterio` from `requirements-gis.txt`
 
-These exclusions are intentional. They keep the ingest slice aligned with the project's realtime-first performance budget and zero-extra-dependency constraint.
+These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 

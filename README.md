@@ -17,7 +17,8 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - a bounded load-time ingest path for aligned Arc ASCII landscape layers and scalar weather CSV timelines
 - gridded weather ingest for preprocessed Arc ASCII keyframes via a repo-owned weather manifest
 - an offline vegetation-scenario package builder that maps source vegetation classes into runtime fuel IDs and emits a standard landscape manifest package
-- checked-in ingest fixtures plus dedicated ingest smoke and landscape-prep executables/scripts
+- an optional rasterio-backed GeoTIFF preprocessing path that reprojects and aligns raw rasters into the existing landscape-package seam
+- checked-in ingest fixtures plus dedicated ingest smoke, landscape-prep, and GeoTIFF-prep executables/scripts
 - a versioned JSON-line messaging protocol over TCP
 - an authoritative bridge runtime plus a reference CLI client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
@@ -28,7 +29,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - reusable active-front work lists across CFL selection and front advancement
 - the original `wildfire_demo` smoke surface
 
-The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The roadmap now prioritizes remaining data, integration, performance, and planning surfaces ahead of further fire-physics work. The newest landed data slice adds vegetation-scenario packaging from aligned Arc ASCII source rasters via an explicit mapping CSV.
+The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog. Runtime ingest remains preprocessed-data-first, but the repo now includes an optional offline GIS stage for raw GeoTIFF reprojection/alignment before the engine loads the final package. The roadmap continues to prioritize remaining data, integration, performance, and planning surfaces ahead of further fire-physics work.
 
 ## Build And Validate
 
@@ -47,6 +48,14 @@ powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -Client
 powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
 
+Optional raw-GeoTIFF workflow:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest
+```
+
 Useful benchmark options:
 
 ```powershell
@@ -56,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration De
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases
 ```
 
-The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest, and `-Phases` adds opt-in `BENCHMARK_PHASES` output for hotspot review.
+The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. `scripts\install_gis_deps.ps1` installs the optional Python GIS dependency set from [`requirements-gis.txt`](requirements-gis.txt) into the active Python environment and verifies that `rasterio` imports cleanly. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest, and `-Phases` adds opt-in `BENCHMARK_PHASES` output for hotspot review.
 
 ## Fuel Catalog Provenance
 
@@ -72,17 +81,21 @@ The runtime does not parse the CSV at startup. `src/fuel.cpp` contains the compi
 
 ## Landscape And Weather Ingest
 
-Phase 2 adds a reproducible ingest contract built around manifest-driven Arc ASCII rasters and a scalar weather CSV, plus a follow-on offline builder for vegetation-class-driven landscape packaging:
+Phase 2 now provides a manifest-driven ingest contract plus two offline preparation paths:
 
 - runtime ingest API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
 - runtime ingest implementation: [`src/ingest.cpp`](src/ingest.cpp)
 - scenario-prep API: [`include/wf/scenario_prep.hpp`](include/wf/scenario_prep.hpp)
 - scenario-prep implementation: [`src/scenario_prep.cpp`](src/scenario_prep.cpp)
-- managed builder script: [`scripts/prepare_landscape.ps1`](scripts/prepare_landscape.ps1)
+- aligned-raster builder script: [`scripts/prepare_landscape.ps1`](scripts/prepare_landscape.ps1)
+- raw-GeoTIFF builder script: [`scripts/prepare_landscape_geotiff.ps1`](scripts/prepare_landscape_geotiff.ps1)
+- optional GIS dependency installer: [`scripts/install_gis_deps.ps1`](scripts/install_gis_deps.ps1)
+- GeoTIFF preprocessing tool: [`tools/prepare_landscape_geotiff.py`](tools/prepare_landscape_geotiff.py)
 - contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
-- checked-in sample fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
+- checked-in aligned fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
+- checked-in raw GeoTIFF fixture: [`data/fixtures/geotiff_sample/`](data/fixtures/geotiff_sample)
 
-The runtime ingest layer is load-time only. It normalizes preprocessed rasters into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. The new builder takes an aligned vegetation-class raster plus an explicit mapping CSV and emits a standard runtime landscape package. Weather input can now arrive either as the original scalar CSV or as a gridded Arc ASCII weather manifest. Raw GeoTIFF parsing, reprojection, and operational weather-product download tooling still remain later-phase work.
+The runtime ingest layer is load-time only. It normalizes landscape/weather packages into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. The offline builders now support either aligned vegetation-class rasters plus an explicit mapping CSV or raw GeoTIFF rasters that need reprojection and alignment first. Weather input can arrive either as the original scalar CSV or as a gridded Arc ASCII weather manifest. LANDFIRE download automation and provider-specific source conventions remain later data-pipeline work.
 
 ## Messaging Bridge
 
@@ -110,15 +123,17 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Project Layout
 
-- `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, and messaging/bridge surfaces
-- `src/`: core spread kernel, verified fuel catalog, ingest normalization, messaging/bridge runtime, geometry, moisture/weather logic, and validation support code
+- `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, scenario-prep surfaces, and messaging/bridge surfaces
+- `src/`: core spread kernel, verified fuel catalog, ingest normalization, scenario preparation, messaging/bridge runtime, geometry, moisture/weather logic, and validation support code
 - `examples/demo_main.cpp`: smoke/demo executable
-- `tools/`: benchmark runner, ingest smoke executable, landscape package builder, bridge/runtime tools, and reusable benchmark scenarios
+- `tools/`: benchmark runner, ingest smoke executable, landscape package builders, the raw-GeoTIFF preprocessing tool, bridge/runtime tools, and reusable benchmark scenarios
 - `tests/`: repo-owned test harness plus focused unit/integration tests
-- `scripts/`: managed configure/build/test/prepare-landscape/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
+- `scripts/`: managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
 - `data/fuel/`: checked-in canonical fuel source tables used for provenance and validation
-- `data/fixtures/ingest_sample/`: checked-in sample ingest inputs for importer validation and smoke coverage
-- `docs/`: roadmap, planning SOP, toolchain notes, provenance notes, Unreal workflow notes, and focused phase plans
+- `data/fixtures/ingest_sample/`: checked-in aligned ingest inputs for importer validation and smoke coverage
+- `data/fixtures/geotiff_sample/`: checked-in raw GeoTIFF inputs for optional GIS-prep smoke coverage
+- `requirements-gis.txt`: optional Python GIS dependency pinning for the raw-GeoTIFF workflow
+- `docs/`: roadmap, planning SOP, toolchain notes, ingest contract notes, provenance notes, Unreal workflow notes, and focused phase plans
 - `ue_client/`: Unreal project, runtime module, and repo-owned demo client code
 - `MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities
 - `CODEX_HANDOVER.md`: single-file architecture and source snapshot for continuity
@@ -126,15 +141,16 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 15, 2026 after the Phase 6 spread-cost reduction slice:
+Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and the Phase 2 raw-GeoTIFF follow-up validation:
 
-- protocol smoke: `BRIDGE_READY`, `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `PROTOCOL_CLIENT_SUCCESS`
-- Unreal smoke: `BRIDGE_SESSION_ACCEPTED`, `BRIDGE_COMMAND_ACCEPTED`, `Wildfire connected`, `Wildfire render update`, `Wildfire command ack`, `Wildfire smoke success`
-- `small_smoke`: about `1.23 s`, digest `6bfd2f076a01be50`
-- `interactive_medium`: about `11.38 s`, digest `d47c2039e4d8e966`
-- `acreage_stress`: about `28.32 s`, digest `5d4ea94371e44223`
+- raw GeoTIFF prep: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
+- landscape package prep: `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
+- ingest smoke through the emitted raw-GeoTIFF package: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
+- `small_smoke`: about `935.99 ms`, digest `b1ec98127907602b`
+- `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
+- `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
 
-This slice reuses a prefiltered active-front work list across the CFL scan and the later front advance. The benchmark digests stayed fixed relative to the sparse overlay decay baseline, and wall-clock improved again across all three named scenarios in this local Debug run. See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

@@ -10,7 +10,7 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the first Phase 5 terrain wind correction slice are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in importer fixtures, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and a bounded terrain-aware wind exposure / lee-shelter correction in the core spread path
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned and raw-raster fixtures, an offline vegetation-package builder, an optional rasterio-backed GeoTIFF preprocessing stage, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
@@ -33,13 +33,13 @@ Rules:
 The repository currently contains:
 
 - [`docs/`](docs/): roadmap, planning SOP, toolchain notes, ingest contract notes, and focused phase plans
-- [`scripts/`](scripts/): managed configure/build/test/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
+- [`scripts/`](scripts/): managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
 - `include/wf/`: public API, math/grid helpers, ingest interfaces, weather, commands, fuel catalog, streaming, snapshot types, validation helpers, protocol/bridge surfaces, and engine interfaces
 - `src/`: ingest normalization, geometry helpers, weather/moisture updates, fuel catalog implementation, protocol/bridge runtime support, validation support, and the wildfire engine kernel
-- `tools/`: benchmark runner, ingest smoke executable, bridge/runtime tools, reference protocol client, and benchmark scenario definitions
+- `tools/`: benchmark runner, ingest smoke executable, landscape-prep tools, the raw-GeoTIFF preparation tool, bridge/runtime tools, reference protocol client, and benchmark scenario definitions
 - `tests/`: repo-owned test harness, unit/integration coverage, and synthetic fixture builders
 - `examples/`: the `wildfire_demo` sanity-check executable
-- [`data/`](data/): checked-in verified fuel tables and importer sample fixtures
+- [`data/`](data/): checked-in verified fuel tables plus aligned-raster and raw-GeoTIFF importer sample fixtures
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
 - [`README.md`](README.md): developer-facing project overview and workflow
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
@@ -48,7 +48,7 @@ The repository currently contains:
 
 Known current gaps:
 
-- the repo now has a bounded ingest path for preprocessed Arc ASCII rasters plus scalar or gridded weather manifests, but it still lacks raw GeoTIFF/LANDFIRE automation and reprojection
+- the repo now has bounded aligned-raster and optional raw-GeoTIFF ingest preparation paths, but it still lacks provider-specific LANDFIRE/download automation and raw weather-product preprocessing
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
 
@@ -73,7 +73,9 @@ These rules come from the handover and current implementation and should remain 
 Primary implementation roots:
 
 - `include/wf/types.hpp`, `include/wf/grid.hpp`, `include/wf/geometry.hpp`: shared math, geometry, and grid primitives
-- `include/wf/ingest.hpp`, `src/ingest.cpp`: manifest parsing, Arc ASCII normalization, and weather CSV loading
+- `include/wf/ingest.hpp`, `src/ingest.cpp`: manifest parsing, Arc ASCII normalization, and weather-path loading
+- `include/wf/scenario_prep.hpp`, `src/scenario_prep.cpp`: offline vegetation-source mapping and landscape-package emission
+- `tools/prepare_landscape_geotiff.py`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`: optional rasterio-backed raw-GeoTIFF reprojection/alignment workflow
 - `include/wf/weather.hpp`, `src/weather.cpp`: weather timeline interpolation and moisture-field updates
 - `include/wf/fuel.hpp`, `src/fuel.cpp`: fuel model definitions, compiled Scott/Burgan catalog mirror, dense ID lookup, and nonburnable alias handling
 - `include/wf/commands.hpp`: ignition and suppression command model
@@ -112,6 +114,9 @@ Useful current commands:
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
@@ -293,6 +298,7 @@ For continuity on the current effort, start from:
 - Phase 1 completion record: [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md)
 - Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
 - Validated Phase 2 vegetation scenario package builder plan: [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
+- Validated Phase 2 GeoTIFF ingest via rasterio plan: [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
@@ -331,11 +337,11 @@ The current roadmap still breaks down into these major phases:
 - optional planning and ensemble backends after the realtime path is trustworthy
 - deferred fire-physics improvements, calibration, and validation
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The new Phase 2 vegetation scenario package builder follow-up is now validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The Phase 2 vegetation scenario package builder follow-up is validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The Phase 2 raw-GeoTIFF ingest follow-up is also validated locally with an optional rasterio dependency, a managed preparation script, a checked-in raw fixture, and an emitted package that reproduces that same direct-ingest smoke digest after reprojection/alignment. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
 
 ## Current Handoff
 
-### 2026-03-16 - phase 2 vegetation scenario package builder validated locally
+### 2026-03-16 - phase 2 geotiff ingest via rasterio validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -346,160 +352,51 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - use timeless decision theory to deconflict with the parallel `D:\spaceswarm` agent and prefer actions that remain safe under symmetry
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
-- Base heads before this slice:
-  - repo `HEAD`: `80a541c` (`Record rejected chamfer reinit experiment`)
-  - runtime baseline: `ba64fee` (`Sample CFL scans on large front sets`)
+- Base head before this slice:
+  - `5f9840e` (`Add vegetation scenario package builder`)
 - Landed slice:
-  - added a repo-owned offline builder that maps vegetation-class rasters into runtime `fuel_model_id` packages using an explicit mapping CSV and emits a standard `wf_landscape_manifest_v1` landscape package
+  - added an optional rasterio-backed Python GIS stage that converts raw GeoTIFF inputs into aligned Arc ASCII intermediates and reuses the existing vegetation-package builder for final landscape-manifest emission
 - Plan and reference docs:
+  - [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
   - [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
-  - [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
   - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
-  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
   - [`README.md`](README.md)
+  - [`MODEL_NOTES.md`](MODEL_NOTES.md)
   - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
+  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
+  - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
   - [`AGENTS.md`](AGENTS.md)
 - Implemented locally before and including this slice:
   - completed Phase 1 verified fuel catalog replacement and provenance capture
   - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
-  - completed the Phase 2 vegetation scenario package builder follow-up with a new source-manifest format, explicit vegetation-to-fuel mapping csv, offline package-emission library/tooling, managed script wrapper, and fixture-backed regression coverage
+  - completed the Phase 2 vegetation scenario package builder follow-up with a new source-manifest format, explicit vegetation-to-fuel mapping CSV, offline package-emission tooling, managed script wrappers, and fixture-backed regression coverage
+  - completed the Phase 2 raw-GeoTIFF follow-up with optional GIS dependency pinning, a repo-owned rasterio preparation tool, managed preparation scripts, and a checked-in raw-raster fixture
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
-  - the roadmap explicitly defers additional fire-physics work until after the remaining data, integration, performance, and optional planning features
-  - the vegetation-scenario package builder is validated locally and reproduces the direct-ingest fixture smoke digest through an emitted package
-  - the runtime baseline remains `ba64fee`; this slice is a non-physics data-pipeline addition on top of that baseline
+  - runtime ingest remains manifest-driven Arc ASCII at load time
+  - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
+  - the next remaining data-pipeline gap is provider-specific LANDFIRE/download automation and raw weather-product preprocessing on top of the same offline seam
 - Validation status:
-  - `scripts\configure.ps1`
-  - `scripts\build.ps1 -Configuration Debug`
-  - `scripts\test.ps1 -Configuration Debug`
-  - `scripts\prepare_landscape.ps1 -Configuration Debug`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape\Debug\ingest_sample\landscape.manifest`
-  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`
-  - emitted package output: `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
-  - emitted-package ingest smoke: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
-  - direct-fixture ingest smoke: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
+  - `scripts\install_gis_deps.ps1`: `GIS_DEPS_READY rasterio=1.4.4`
+  - `scripts\prepare_landscape_geotiff.ps1 -Configuration Debug`: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`: `digest=d90591dcdc092a2c`
 - Next gate:
-  - checkpoint this validated slice, then choose the next non-physics follow-up from the remaining data, integration, performance, or planning work
+  - continue with provider-specific data-pipeline automation unless a sharper blocker appears
+
 ## Scratch Pad
-
-2026-03-15 14:18 America/Chicago
-phase 6 incremental active-tile rebuild plan is recorded and active
-next immediate task: replace the whole-grid active-tile rebuild with bounded candidate scanning and validate it
-
-2026-03-15 15:56 America/Chicago
-phase 6 incremental active-tile rebuild validated locally
-next immediate task: commit the slice, then open the lazy overlay decay follow-up plan
-
-2026-03-15 16:11 America/Chicago
-phase 6 lazy overlay decay plan is recorded and active
-next immediate task: replace the whole-grid overlay decay sweep with sparse overlay-active bookkeeping
-
-2026-03-15 17:14 America/Chicago
-phase 6 lazy overlay decay validated locally
-next immediate task: commit the slice, then open the spread-cost reduction follow-up plan
-
-2026-03-15 17:28 America/Chicago
-phase 6 spread-cost reduction plan is recorded and active
-next immediate task: replace duplicated pre-step `computeSpread()` work with a step-local reusable spread-work pass
-
-2026-03-15 17:36 America/Chicago
-shared spread-work caching was rejected because the current step order applies overlay decay and moisture catch-up between CFL selection and front advancement
-next immediate task: cut CFL cost with a rate-focused spread helper instead of forcing a behavior-changing cache
-
-2026-03-15 17:42 America/Chicago
-the rate-only spread helper was rejected because final ROS still depends on most of the same physics, so the likely win was too small
-next immediate task: reuse an active-front work list across CFL selection and front advancement without sharing state-sensitive spread results
-
-2026-03-15 18:20 America/Chicago
-phase 6 spread-cost reduction validated locally
-next immediate task: commit the slice, then review the next hotspot starting with spotting/event generation
-
-2026-03-15 18:34 America/Chicago
-phase 6 spotting candidate scan optimization plan is recorded and active
-next immediate task: reuse the current step's active-front work list inside `generateSpottingEvents()`
-
-2026-03-15 18:58 America/Chicago
-spotting candidate scan optimization was rejected after repeat benchmarking: digests stayed fixed, but `interactive_medium` regressed consistently enough that the slice did not earn a landing
-next immediate task: add repeat summary output and digest-consistency checks to `wildfire_benchmark`
-
-2026-03-16 11:54 America/Chicago
-phase 2 vegetation scenario package builder plan is recorded and active
-next immediate task: implement the offline builder that maps vegetation classes into a standard landscape package and validate it through the existing ingest path
 
 2026-03-16 13:08 America/Chicago
 phase 2 vegetation scenario package builder validated locally
 next immediate task: checkpoint the slice, then choose the next non-physics follow-up
 
-2026-03-15 19:18 America/Chicago
-phase 6 benchmark repeat summary tooling validated locally
-next immediate task: commit the slice, then open the phase timing instrumentation follow-up plan
+2026-03-16 13:34 America/Chicago
+phase 2 geotiff ingest via rasterio plan is recorded and active
+next immediate task: add the optional GIS dependency and validate a raw-raster smoke path
 
-2026-03-15 19:34 America/Chicago
-phase 6 phase timing instrumentation plan is recorded and active
-next immediate task: add opt-in phase timing counters and benchmark output for the main `advanceTo()` subphases
-
-2026-03-15 20:02 America/Chicago
-phase 6 phase timing instrumentation validated locally
-next immediate task: commit the slice, then choose the next optimization from the measured `advance_front`, `computeStableDt`, and `reinitializePhi` hotspots
-
-2026-03-15 20:23 America/Chicago
-phase 6 in-place front advance plan is recorded and active
-next immediate task: remove the full-grid copy path from `advanceFront()` and validate the benchmark-phase delta
-
-2026-03-15 21:17 America/Chicago
-phase 6 in-place front advance experiment was rejected after repeated benchmark regression and reverted to the `ac46dd9` baseline
-next immediate task: open the next hotspot plan, starting with `reinitializePhi`
-
-2026-03-15 21:33 America/Chicago
-phase 6 bounded phi reinit plan is recorded and active
-next immediate task: bound the periodic `reinitializePhi()` path to active tiles plus pending hints, with a full-domain fallback
-
-2026-03-15 22:12 America/Chicago
-phase 6 bounded phi reinit experiment was rejected after benchmark regression and reverted to the `ac46dd9` baseline
-next immediate task: open the front-work partition follow-up plan to cut full spread-cost work on interior burning cells
-
-2026-03-15 22:19 America/Chicago
-phase 6 front-work partition plan is recorded and active
-next immediate task: distinguish true front cells from interior burning cells and route only the front cells through the full spread-cost path
-
-2026-03-15 23:02 America/Chicago
-phase 6 front-work partition validated locally with a substantial benchmark win and intentional digest changes
-next immediate task: update docs, checkpoint the slice, then choose the next hotspot from the new baseline
-
-2026-03-15 23:14 America/Chicago
-phase 6 adaptive phi reinit cadence plan is recorded and active
-next immediate task: keep the current full-domain reinit algorithm, add accumulated-front-travel gating, and see whether the `reinit_phi` bucket can drop without another rewrite
-
-2026-03-15 23:48 America/Chicago
-phase 6 adaptive phi reinit cadence experiment was rejected after a slight overall benchmark regression and reverted to the `070347d` baseline
-next immediate task: open a direct `computeStableDt()` follow-up plan instead of tuning reinit heuristics further
-
-2026-03-15 23:55 America/Chicago
-phase 6 CFL sampling plan is recorded and active
-next immediate task: cut `computeStableDt()` cost with deterministic sampling and conservative ROS inflation
-
-2026-03-16 00:18 America/Chicago
-phase 6 CFL sampling validated locally with a further benchmark win and intentional digest changes
-next immediate task: update docs, checkpoint the slice, then choose the next hotspot from the new baseline
-
-2026-03-16 00:34 America/Chicago
-phase 6 in-place front advance revisit plan is recorded and active
-next immediate task: retest the in-place `advanceFront()` storage rewrite against the new reduced-work baseline
-
-2026-03-16 01:04 America/Chicago
-phase 6 in-place front advance revisit was rejected after a second benchmark regression and reverted to the `ba64fee` baseline
-next immediate task: open a more structural `reinitializePhi()` follow-up instead of revisiting storage writes again
-
-2026-03-16 01:10 America/Chicago
-phase 6 chamfer phi reinit plan is recorded and active
-next immediate task: replace heap-driven phi reinit propagation with a deterministic chamfer sweep
-
-2026-03-16 01:36 America/Chicago
-phase 6 chamfer phi reinit follow-up was rejected after repeated benchmark review and reverted to the `ba64fee` baseline
-next immediate task: decide whether to keep pushing more aggressive approximations or pivot away from this performance lane
-
-
-
+2026-03-16 15:09 America/Chicago
+phase 2 geotiff ingest via rasterio validated locally
+next immediate task: continue with provider-specific automation on top of the new raw-raster seam
 

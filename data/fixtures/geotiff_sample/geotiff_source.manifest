@@ -1,0 +1,15 @@
+format=wf_geotiff_landscape_source_v1
+target_grid=vegetation_id.tif
+vegetation_id=vegetation_id.tif
+fuel_mapping_csv=vegetation_to_fuel.csv
+elevation_m=elevation_m.tif
+canopy_cover=canopy_cover_pct.tif
+canopy_cover_scale=0.01
+canopy_base_height_m=canopy_base_height_dm.tif
+canopy_base_height_scale=0.1
+canopy_bulk_density=canopy_bulk_density_gpm3.tif
+canopy_bulk_density_scale=0.001
+slope_x=slope_x_permille.tif
+slope_y=slope_y_permille.tif
+slope_component_scale=0.001
+fuel_model_id_nodata=99

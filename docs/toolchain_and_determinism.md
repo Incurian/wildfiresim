@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 
@@ -49,6 +49,9 @@ From PowerShell:
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -58,6 +61,8 @@ powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -Bridge
 ```
 
 Use the managed entrypoints first. They are the canonical workflow for this repo now.
+
+The optional raw-GeoTIFF workflow depends on Python plus `rasterio` from `requirements-gis.txt`. `scripts\install_gis_deps.ps1` installs that dependency set into the active Python environment and verifies the import before `scripts\prepare_landscape_geotiff.ps1` is used.
 
 For repeated local comparisons, prefer the benchmark runner's built-in repeat summary:
 
@@ -276,3 +281,4 @@ Interpretation:
 - on this local Debug baseline, the combined front-work partition plus CFL sampling work moved `interactive_medium` from about `11236.70 ms` at `ac46dd9` to about `7402.20 ms` here, which is the clearest hotspot win so far in this follow-up cycle
 
 These numbers are a baseline for future phase comparisons, not a cross-machine performance guarantee.
+
