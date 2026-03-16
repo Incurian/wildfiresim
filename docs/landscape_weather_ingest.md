@@ -10,6 +10,8 @@ Primary API surface:
 
 - `include/wf/ingest.hpp`
 - `src/ingest.cpp`
+- `include/wf/scenario_prep.hpp`
+- `src/scenario_prep.cpp`
 
 ## Supported Inputs
 
@@ -43,6 +45,51 @@ Exactly one slope mode must be selected:
 - derived slope: `derive_slope_from_elevation=true`
 
 Relative paths resolve from the manifest directory.
+
+### Vegetation source manifest
+
+The repo now also supports an offline source-manifest format for preparing runtime landscape packages from vegetation-class rasters.
+
+Required keys:
+
+- `format=wf_vegetation_source_manifest_v1`
+- `vegetation_id`
+- `fuel_mapping_csv`
+- `elevation_m`
+- `canopy_cover`
+- `canopy_base_height_m`
+- `canopy_bulk_density`
+
+Optional keys:
+
+- `burnable_mask`
+- `fuel_model_id_nodata`
+- `canopy_cover_scale`
+- `canopy_base_height_scale`
+- `canopy_bulk_density_scale`
+- `slope_component_scale`
+
+Exactly one slope mode must be selected:
+
+- direct components: `slope_x` and `slope_y`
+- slope/aspect rasters: `slope_degrees` and `aspect_degrees`
+- derived slope: `derive_slope_from_elevation=true`
+
+The builder reads this source manifest, validates that all referenced rasters share the same geometry, maps vegetation classes through the provided CSV, and emits a standard `wf_landscape_manifest_v1` package.
+
+### Vegetation mapping CSV
+
+The mapping table must use the exact header:
+
+```text
+source_id,fuel_model_id
+```
+
+Rules:
+
+- `source_id` values must be unique
+- every non-nodata vegetation class present in the source raster must appear in the mapping csv
+- `fuel_model_id` values are written directly into the emitted runtime package, so standard nonburnable IDs and the repo-local `0` alias behave exactly as they do elsewhere in the runtime
 
 ### Arc ASCII rasters
 
@@ -118,6 +165,7 @@ Rules:
 - slope/aspect imports treat aspect as downslope azimuth clockwise from north and convert it into upslope `slope_x` and `slope_y` components
 - elevation-derived slope uses finite differences over the imported elevation grid
 - weather path loading now accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
+- the offline vegetation-package builder preserves the existing scaling keys and slope-mode choices when it emits a runtime landscape manifest
 
 ## Sample Fixture And Smoke Path
 
@@ -130,10 +178,14 @@ Smoke validation:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape\Debug\ingest_sample\landscape.manifest
 ```
 
 The managed smoke script runs `wildfire_ingest_smoke.exe` against the checked-in sample manifest and weather CSV.
+
+The managed landscape-prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
 
 The same smoke path can also run the checked-in gridded weather fixture:
 
@@ -146,6 +198,8 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 - no raw GeoTIFF parsing in this repo
 - no reprojection or alignment of mismatched raster sources
 - no LANDFIRE download automation
+- no embedded provider-specific vegetation heuristics beyond the explicit user-supplied mapping csv
 - no runtime parsing inside the solver loop
 
 These exclusions are intentional. They keep the ingest slice aligned with the project's realtime-first performance budget and zero-extra-dependency constraint.
+

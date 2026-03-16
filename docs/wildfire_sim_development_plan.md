@@ -66,9 +66,11 @@ Use this as the compressed execution order:
 3. landscape and weather ingest pipeline
 4. messaging contract, bridge runtime, and reference client
 5. minimal Unreal demo client
-6. calibration and bounded fidelity upgrades
-7. performance scaling and operational hardening
-8. optional planning and ensemble backends
+6. performance scaling and operational hardening
+7. optional planning and ensemble backends
+8. deferred fire-physics improvements, calibration, and validation
+
+Historical focused-plan filenames preserve the original phase numbering that was active when those slices landed. The roadmap order below reflects the current priority order rather than retroactively renaming completed slice records.
 
 ## 3. Detailed Phases Through The First Stable Closed Loop
 
@@ -147,6 +149,12 @@ Heavy parsing, reprojection, and normalization should happen offline or at load 
 - importer output can be validated with checked-in sample data
 - runtime execution still consumes engine-native structures without extra per-step ingest cost
 
+### Follow-On Priority
+
+The next data-pipeline slice is a vegetation-scenario package builder that maps source vegetation-class rasters into runtime `fuel_model_id` packages using an explicit mapping CSV while keeping the existing manifest-driven ingest seam unchanged.
+
+See `docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md` for the active focused plan.
+
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 
 ### Objective
@@ -208,34 +216,7 @@ The client should remain a thin visualization and messaging surface:
 - render and messaging health can be diagnosed from logs or minimal HUD output
 - the smoke path is reproducible enough to use in regression checks
 
-## Phase 5 - Calibration And Bounded Fidelity Upgrades
-
-### Objective
-
-Improve model realism where it still fits the realtime budget, using measured calibration and tightly bounded algorithmic changes rather than open-ended physical ambition.
-
-### Candidate Work
-
-- spotting rate and distance calibration against historical incidents
-- terrain wind-channeling and lee-shelter corrections
-- active-tile-aware moisture updates for larger domains
-- better suppression effectiveness tuning
-- improved initial perimeter or ignition handling
-
-### Constraint
-
-Every fidelity upgrade in this phase must clear two gates:
-
-- it improves behavior against a defined validation surface
-- it does not break the interactive performance envelope the project is targeting
-
-### Exit Criteria
-
-- at least one major fidelity gap from the handover is reduced with evidence
-- calibration assumptions are documented
-- performance impact is measured, not guessed
-
-## Phase 6 - Performance Scaling And Operational Hardening
+## Phase 5 - Performance Scaling And Operational Hardening
 
 ### Objective
 
@@ -260,7 +241,7 @@ Make the realtime path robust for larger scenarios, longer runs, and demo stabil
 
 These should wait until the main realtime path is trustworthy.
 
-## Phase 7 - Optional Planning And Ensemble Backends
+## Phase 6 - Optional Planning And Ensemble Backends
 
 ### Goal
 
@@ -276,6 +257,35 @@ Add planning-oriented capabilities that may run slower or use different assumpti
 ### Constraint
 
 Do not let planning or offline backends pollute the core realtime execution path. They can share data formats and validation fixtures, but they should not force the live loop to pay their runtime cost.
+
+## Phase 7 - Deferred Fire-Physics Improvements, Calibration, And Validation
+
+### Objective
+
+Defer additional fire-behavior-model changes until the data, integration, and operational surfaces are in place, then improve realism only where it still fits the realtime budget and has a clear validation target.
+
+Completed bounded model slices such as terrain wind correction, active-tile-aware moisture, and gridded weather ingest remain part of the current runtime. This phase is only for further fire-physics work that has not landed yet.
+
+### Candidate Work
+
+- better suppression effectiveness tuning
+- improved initial perimeter or ignition handling
+- cleanup of remaining heuristic fuel/runtime extension fields where it materially improves behavior
+- spotting rate and distance calibration against historical incidents
+- historical-perimeter regression fixtures and case-study validation
+
+### Constraint
+
+Every fidelity upgrade in this phase must clear two gates:
+
+- it improves behavior against a defined validation surface
+- it does not break the interactive performance envelope the project is targeting
+
+### Exit Criteria
+
+- at least one major fidelity gap from the handover is reduced with evidence
+- calibration assumptions are documented
+- performance impact is measured, not guessed
 
 ## 5. Cross-Cutting Tracks
 
@@ -331,3 +341,5 @@ Define success as:
 - clear separation between the fast interactive path and any slower planning path
 
 That closed loop is the leverage point. Once it exists, every later improvement has somewhere stable to land.
+
+

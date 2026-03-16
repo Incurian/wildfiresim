@@ -85,8 +85,12 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 ## Best next upgrades that still fit the realtime budget
 
-1. calibrate spotting distance/rate distributions against observed case studies
-2. add historical-perimeter regression fixtures and case-study validation
-3. extend ingest only where it still fits the realtime budget, such as gridded weather fields or better offline preprocessing hooks
-4. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+Priority has shifted away from additional fire-physics work until the remaining data, integration, and operational surfaces are in place.
+
+1. extend ingest and offline preprocessing where it still fits the realtime budget
+2. continue performance and operational hardening before adding more model complexity
+3. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
+4. defer further fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields
+5. leave spotting calibration and historical-perimeter validation at the end of that deferred model-improvement list
+
 

@@ -292,6 +292,7 @@ For continuity on the current effort, start from:
 - Toolchain baseline: [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
 - Phase 1 completion record: [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md)
 - Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
+- Validated Phase 2 vegetation scenario package builder plan: [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
@@ -326,88 +327,61 @@ The current roadmap still breaks down into these major phases:
 - landscape and weather ingest pipeline
 - messaging contract, bridge runtime, and reference client
 - minimal Unreal demo client
-- calibration and bounded fidelity upgrades
 - performance scaling and operational hardening
 - optional planning and ensemble backends after the realtime path is trustworthy
+- deferred fire-physics improvements, calibration, and validation
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The attempted spotting candidate scan follow-up, the attempted first in-place `advanceFront()` follow-up, the attempted bounded `reinitializePhi()` follow-up, the attempted adaptive phi reinit cadence follow-up, the attempted in-place `advanceFront()` revisit, and the attempted chamfer phi reinit follow-up were all rejected after benchmark review. The repo is at a clean checkpoint and the next slice likely needs an explicit product decision because additional gains now look increasingly tied to more aggressive model approximations.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The new Phase 2 vegetation scenario package builder follow-up is now validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
 
 ## Current Handoff
 
-### 2026-03-16 - phase 6 chamfer phi reinit rejected
+### 2026-03-16 - phase 2 vegetation scenario package builder validated locally
 
 - Branch: `master`
 - Active user instruction:
-  - continue executing through the active phase until a real blocker, external dependency, or user decision requires intervention
+  - continue executing until the project is complete or a real blocker requires user intervention
   - minor user interruptions for status or clarification should not stop forward execution
   - record every newly created or loaded focused plan in `AGENTS.md` along with current status
   - do not force-kill processes that were not started in this session, especially Unreal Engine processes
   - use timeless decision theory to deconflict with the parallel `D:\spaceswarm` agent and prefer actions that remain safe under symmetry
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
-- Previous baseline head:
-  - `ba64fee` (`Sample CFL scans on large front sets`)
-- Rejected slice:
-  - Phase 6 chamfer-based `reinitializePhi()` follow-up to replace heap-driven distance propagation with a faster approximate sweep
+- Base heads before this slice:
+  - repo `HEAD`: `80a541c` (`Record rejected chamfer reinit experiment`)
+  - runtime baseline: `ba64fee` (`Sample CFL scans on large front sets`)
+- Landed slice:
+  - added a repo-owned offline builder that maps vegetation-class rasters into runtime `fuel_model_id` packages using an explicit mapping CSV and emits a standard `wf_landscape_manifest_v1` landscape package
 - Plan and reference docs:
-  - [`docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md`](docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md)
-  - [`docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md`](docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md)
-  - [`docs/2026-03-15_phase6_cfl_sampling_plan.md`](docs/2026-03-15_phase6_cfl_sampling_plan.md)
-  - [`docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md`](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
-  - [`docs/2026-03-15_phase6_front_work_partition_plan.md`](docs/2026-03-15_phase6_front_work_partition_plan.md)
-  - [`docs/2026-03-15_phase6_bounded_phi_reinit_plan.md`](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
-  - [`docs/2026-03-15_phase6_inplace_front_advance_plan.md`](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
-  - [`docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md`](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
-  - [`docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md`](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
-  - [`docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md`](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
-  - [`docs/2026-03-15_phase6_spread_cost_reduction_plan.md`](docs/2026-03-15_phase6_spread_cost_reduction_plan.md)
-  - [`docs/2026-03-15_phase6_lazy_overlay_decay_plan.md`](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
-  - [`docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md`](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
-  - [`docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md`](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
-  - [`docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md`](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
-  - [`MODEL_NOTES.md`](MODEL_NOTES.md)
-  - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
+  - [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
+  - [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
+  - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
   - [`README.md`](README.md)
   - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
-  - [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
   - [`AGENTS.md`](AGENTS.md)
-- Implemented locally:
+- Implemented locally before and including this slice:
   - completed Phase 1 verified fuel catalog replacement and provenance capture
   - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
+  - completed the Phase 2 vegetation scenario package builder follow-up with a new source-manifest format, explicit vegetation-to-fuel mapping csv, offline package-emission library/tooling, managed script wrapper, and fixture-backed regression coverage
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
-  - completed the first bounded Phase 5 terrain wind exposure / lee-shelter correction plus deterministic regression coverage
-  - completed the second bounded Phase 5 active-tile-aware moisture slice with per-cell last-update tracking, active-tile-plus-halo subset selection, deterministic catch-up coverage, and corrected cadence scheduling
-  - completed the third bounded Phase 5 gridded weather ingest slice with a weather manifest format, raster-keyframe loading, checked-in fixtures, and an ingest smoke path that accepts either scalar CSV or weather manifest input
-  - completed the first Phase 6 performance follow-up slice with tile-level deduplication in the active-moisture selector and stable benchmark digests
-  - completed the second Phase 6 scaffold slice with explicit spotting calibration surfaces and deterministic spotting-helper coverage
-  - completed the third Phase 6 performance slice with bounded active-tile rebuilds seeded from prior active tiles and explicit ignition hints, plus delayed remote-ignition regression coverage
-  - completed the fourth Phase 6 performance slice with sparse overlay decay bookkeeping and deterministic mixed-overlay regression coverage
-  - completed the fifth Phase 6 performance slice with reusable active-front work lists across CFL selection and front advancement, preserving benchmark digests
+  - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
-  - the CFL sampling slice is committed at `ba64fee`
-  - the in-place `advanceFront()` revisit and the chamfer phi reinit follow-up both preserved digest stability but still regressed total wall-clock enough to be rejected
-  - the current repeated `interactive_medium` phase sample at the CFL-sampling baseline is `build_front_work_ms≈534-535`, `stable_dt_ms≈1324-1328`, `advance_front_ms≈2822-2838`, `reinit_phi_ms≈2093-2095`
-  - the repo is currently back at the `ba64fee` runtime baseline after rejecting both latest follow-ups
+  - the roadmap explicitly defers additional fire-physics work until after the remaining data, integration, performance, and optional planning features
+  - the vegetation-scenario package builder is validated locally and reproduces the direct-ingest fixture smoke digest through an emitted package
+  - the runtime baseline remains `ba64fee`; this slice is a non-physics data-pipeline addition on top of that baseline
 - Validation status:
   - `scripts\configure.ps1`
   - `scripts\build.ps1 -Configuration Debug`
   - `scripts\test.ps1 -Configuration Debug`
-  - `scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases`
-  - `scripts\smoke_demo.ps1 -Configuration Debug`
-  - `scripts\benchmark.ps1 -Configuration Debug`
-  - baseline repeat summary from `ac46dd9`: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11229.98 wall_ms_avg=11236.70 wall_ms_max=11243.41 digest=d47c2039e4d8e966`
-  - current repeat summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8693.52 wall_ms_avg=8729.49 wall_ms_max=8765.47 digest=440d6ae5947862ef`
-  - current CFL-sampling repeat summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7394.95 wall_ms_avg=7402.20 wall_ms_max=7409.45 digest=31d4d4945bd00bab`
-  - current CFL-sampling phase sample: `BENCHMARK_PHASES scenario=interactive_medium steps=203 ... build_front_work_ms≈534-535 stable_dt_ms≈1324-1328 advance_front_ms≈2822-2838 reinit_phi_ms≈2093-2095`
-  - current full benchmark snapshot: `small_smoke≈935.99 ms digest=b1ec98127907602b`, `interactive_medium≈7367.59 ms digest=31d4d4945bd00bab`, `acreage_stress≈22141.99 ms digest=0026c27f303a717f`
-  - rejected `advanceFront()` experiment repeat summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11387.64 wall_ms_avg=11419.53 wall_ms_max=11451.41 digest=d47c2039e4d8e966` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11440.79 wall_ms_avg=11458.52 wall_ms_max=11476.25 digest=d47c2039e4d8e966`
-  - rejected in-place revisit summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7516.44 wall_ms_avg=7532.43 wall_ms_max=7548.42 digest=31d4d4945bd00bab`
-  - rejected bounded `reinitializePhi()` summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=11682.06 wall_ms_avg=11684.75 wall_ms_max=11687.43 digest=d47c2039e4d8e966`
-  - rejected adaptive cadence summary: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=8773.70 wall_ms_avg=8847.36 wall_ms_max=8921.02 digest=e9890958bbcdb866`
-  - rejected chamfer reinit summaries: `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7311.73 wall_ms_avg=7437.04 wall_ms_max=7562.35 digest=31d4d4945bd00bab` and `BENCHMARK_SUMMARY scenario=interactive_medium repeat=2 wall_ms_min=7463.70 wall_ms_avg=7468.34 wall_ms_max=7472.98 digest=31d4d4945bd00bab`
+  - `scripts\prepare_landscape.ps1 -Configuration Debug`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape\Debug\ingest_sample\landscape.manifest`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`
+  - emitted package output: `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
+  - emitted-package ingest smoke: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
+  - direct-fixture ingest smoke: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
 - Next gate:
-  - decide whether to keep pushing more aggressive model approximations for additional performance or to hold the current `ba64fee` baseline and pivot to another project phase
+  - checkpoint this validated slice, then choose the next non-physics follow-up from the remaining data, integration, performance, or planning work
 ## Scratch Pad
 
 2026-03-15 14:18 America/Chicago
@@ -449,6 +423,14 @@ next immediate task: reuse the current step's active-front work list inside `gen
 2026-03-15 18:58 America/Chicago
 spotting candidate scan optimization was rejected after repeat benchmarking: digests stayed fixed, but `interactive_medium` regressed consistently enough that the slice did not earn a landing
 next immediate task: add repeat summary output and digest-consistency checks to `wildfire_benchmark`
+
+2026-03-16 11:54 America/Chicago
+phase 2 vegetation scenario package builder plan is recorded and active
+next immediate task: implement the offline builder that maps vegetation classes into a standard landscape package and validate it through the existing ingest path
+
+2026-03-16 13:08 America/Chicago
+phase 2 vegetation scenario package builder validated locally
+next immediate task: checkpoint the slice, then choose the next non-physics follow-up
 
 2026-03-15 19:18 America/Chicago
 phase 6 benchmark repeat summary tooling validated locally
@@ -517,4 +499,7 @@ next immediate task: replace heap-driven phi reinit propagation with a determini
 2026-03-16 01:36 America/Chicago
 phase 6 chamfer phi reinit follow-up was rejected after repeated benchmark review and reverted to the `ba64fee` baseline
 next immediate task: decide whether to keep pushing more aggressive approximations or pivot away from this performance lane
+
+
+
 

@@ -54,6 +54,7 @@ add_library(wildfire_sim
   src/ingest.cpp
   src/net.cpp
   src/protocol.cpp
+  src/scenario_prep.cpp
   src/validation.cpp
   src/weather.cpp
 )
@@ -96,6 +97,10 @@ if (WF_BUILD_TOOLS)
   target_compile_definitions(wildfire_ingest_smoke PRIVATE WF_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
   wf_apply_default_compile_options(wildfire_ingest_smoke)
 
+  add_executable(wildfire_prepare_landscape tools/wf_prepare_landscape_main.cpp)
+  target_link_libraries(wildfire_prepare_landscape PRIVATE wildfire_sim)
+  wf_apply_default_compile_options(wildfire_prepare_landscape)
+
   add_executable(wildfire_bridge tools/wf_bridge_main.cpp)
   target_include_directories(wildfire_bridge PRIVATE tools tests/support)
   target_link_libraries(wildfire_bridge PRIVATE wildfire_phase0_support wildfire_sim)
@@ -121,6 +126,7 @@ if (WF_BUILD_TESTS)
       tests/test_ingest.cpp
       tests/test_main.cpp
       tests/test_protocol.cpp
+      tests/test_scenario_prep.cpp
       tests/test_validation.cpp
       tests/test_weather.cpp
     )
@@ -132,5 +138,6 @@ if (WF_BUILD_TESTS)
     add_test(NAME wildfire_tests COMMAND wildfire_tests)
   endif()
 endif()
+
 
 

@@ -16,7 +16,8 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - a checked-in Scott/Burgan source table with provenance notes and runtime/catalog consistency tests
 - a bounded load-time ingest path for aligned Arc ASCII landscape layers and scalar weather CSV timelines
 - gridded weather ingest for preprocessed Arc ASCII keyframes via a repo-owned weather manifest
-- checked-in ingest fixtures plus a dedicated ingest smoke executable/script
+- an offline vegetation-scenario package builder that maps source vegetation classes into runtime fuel IDs and emits a standard landscape manifest package
+- checked-in ingest fixtures plus dedicated ingest smoke and landscape-prep executables/scripts
 - a versioned JSON-line messaging protocol over TCP
 - an authoritative bridge runtime plus a reference CLI client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke workflows
@@ -27,7 +28,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - reusable active-front work lists across CFL selection and front advancement
 - the original `wildfire_demo` smoke surface
 
-The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The current workstream is in the performance-scaling / operational-hardening phase, with active-tile and overlay maintenance as the main near-term hotspots.
+The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog, and the data layer is intentionally preprocessed-data-first rather than full GIS tooling. The roadmap now prioritizes remaining data, integration, performance, and planning surfaces ahead of further fire-physics work. The newest landed data slice adds vegetation-scenario packaging from aligned Arc ASCII source rasters via an explicit mapping CSV.
 
 ## Build And Validate
 
@@ -37,6 +38,7 @@ Preferred workflow from PowerShell:
 powershell -ExecutionPolicy Bypass -File scripts\configure.ps1
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -70,14 +72,17 @@ The runtime does not parse the CSV at startup. `src/fuel.cpp` contains the compi
 
 ## Landscape And Weather Ingest
 
-Phase 2 adds a reproducible ingest contract built around manifest-driven Arc ASCII rasters and a scalar weather CSV:
+Phase 2 adds a reproducible ingest contract built around manifest-driven Arc ASCII rasters and a scalar weather CSV, plus a follow-on offline builder for vegetation-class-driven landscape packaging:
 
-- public API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
-- implementation: [`src/ingest.cpp`](src/ingest.cpp)
+- runtime ingest API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
+- runtime ingest implementation: [`src/ingest.cpp`](src/ingest.cpp)
+- scenario-prep API: [`include/wf/scenario_prep.hpp`](include/wf/scenario_prep.hpp)
+- scenario-prep implementation: [`src/scenario_prep.cpp`](src/scenario_prep.cpp)
+- managed builder script: [`scripts/prepare_landscape.ps1`](scripts/prepare_landscape.ps1)
 - contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - checked-in sample fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
 
-The ingest layer is load-time only. It normalizes preprocessed rasters into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. Weather input can now arrive either as the original scalar CSV or as a gridded Arc ASCII weather manifest. Raw GeoTIFF parsing, reprojection, and operational weather-product download tooling still remain later-phase work.
+The runtime ingest layer is load-time only. It normalizes preprocessed rasters into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. The new builder takes an aligned vegetation-class raster plus an explicit mapping CSV and emits a standard runtime landscape package. Weather input can now arrive either as the original scalar CSV or as a gridded Arc ASCII weather manifest. Raw GeoTIFF parsing, reprojection, and operational weather-product download tooling still remain later-phase work.
 
 ## Messaging Bridge
 
@@ -108,9 +113,9 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 - `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, and messaging/bridge surfaces
 - `src/`: core spread kernel, verified fuel catalog, ingest normalization, messaging/bridge runtime, geometry, moisture/weather logic, and validation support code
 - `examples/demo_main.cpp`: smoke/demo executable
-- `tools/`: benchmark runner, ingest smoke executable, bridge/runtime tools, and reusable benchmark scenarios
+- `tools/`: benchmark runner, ingest smoke executable, landscape package builder, bridge/runtime tools, and reusable benchmark scenarios
 - `tests/`: repo-owned test harness plus focused unit/integration tests
-- `scripts/`: managed configure/build/test/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
+- `scripts/`: managed configure/build/test/prepare-landscape/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
 - `data/fuel/`: checked-in canonical fuel source tables used for provenance and validation
 - `data/fixtures/ingest_sample/`: checked-in sample ingest inputs for importer validation and smoke coverage
 - `docs/`: roadmap, planning SOP, toolchain notes, provenance notes, Unreal workflow notes, and focused phase plans
@@ -139,3 +144,4 @@ The engine remains transport-agnostic at the core, and the validated downstream 
 - `buildFrameDelta(...)` plus `summary()` for outbound synchronization
 - the Phase 3 JSON-line bridge runtime for network transport
 - the Phase 4 Unreal client for thin visualization and operator messaging
+
