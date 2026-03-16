@@ -357,6 +357,7 @@ For continuity on the current effort, start from:
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+- User-facing path genericization slice: [`docs/2026-03-16_user_facing_path_genericization_plan.md`](docs/2026-03-16_user_facing_path_genericization_plan.md)
 - First-time setup guide slice: [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
 - Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
 - Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
@@ -380,7 +381,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - first-time setup guide documented locally
+### 2026-03-16 - user-facing path genericization documented locally
 
 - Branch: `master`
 - Active user instruction:
@@ -392,10 +393,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `03b95e0` (`Refresh release-readiness cleanup handoff`)
+  - `1168c07` (`Add first-time setup guide`)
 - Landed slice:
-  - added a dedicated first-time setup and onboarding guide for fresh-machine bring-up, then linked it from the root README and module indexes
+  - normalized the user-facing docs away from machine-specific absolute paths, replacing local repo, Unreal, Python, and WSL executable paths with generic placeholders and parameter-driven guidance
 - Plan and reference docs:
+  - [`docs/2026-03-16_user_facing_path_genericization_plan.md`](docs/2026-03-16_user_facing_path_genericization_plan.md)
   - [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
   - [`docs/first_time_setup.md`](docs/first_time_setup.md)
   - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
@@ -406,23 +408,22 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - [`scripts/README.md`](scripts/README.md)
   - [`AGENTS.md`](AGENTS.md)
 - Implemented locally before and including this slice:
-  - completed the detailed first-time setup guide with explicit prerequisites, shell guidance, ordered checkpoints, success markers, optional GIS and Unreal sections, and common first-run failure notes
-  - linked that guide from the root README, docs module index, and scripts module README so fresh-machine onboarding is discoverable from the normal repo entrypoints
+  - normalized user-facing WSL examples to a generic `WIN_PWSH` pattern instead of one local PowerShell installation path
+  - normalized Unreal docs to use `-EngineRoot <your-unreal-root>` guidance instead of a fixed local engine folder
+  - normalized user-facing validation notes to use `<repo-root>` and `<python-env>` placeholders where the old wording embedded local absolute paths
 - Current status:
   - docs-only slice on top of a clean `master` baseline
-  - the repo now has a dedicated first-time onboarding document rather than only a short build-and-validate command section
-  - the new guide explicitly tells first-time developers to get the fixture-backed core loop green before optional GIS or Unreal follow-on work
-  - WSL remains a validated editing surface, but the guide keeps the Windows PowerShell entrypoints as the canonical first-run build/test path
+  - user-facing docs no longer assume one machine's repo root, Unreal install root, Python environment path, or WSL PowerShell path
+  - the first-time setup guide remains the canonical fresh-machine onboarding path, but it now uses generic placeholders and parameter-driven guidance
 - Validation status:
   - docs-only slice; no runtime or build logic changed
-  - the guide content was checked against the managed scripts and current workflow docs for real command shapes and success markers
-  - the new guide is linked from `README.md`, `docs/README.md`, and `scripts/README.md`
+  - literal scans across the user-facing docs no longer report `D:\UE571`, `E:\wildfiresim`, `C:\Users\inc`, `D:\spaceswarm`, or `/mnt/c/Program Files/PowerShell/7/pwsh.exe`
   - `git diff --check`: passed
 - Next gate:
-  - user review on whether more release-polish docs are still needed before a `v1` call
+  - commit the path-genericization slice and let the user decide whether any other release-polish docs still need cleanup
 
 ## Scratch Pad
 
-2026-03-16 18:44 CDT
-first-time setup guide documented locally with explicit prerequisites, first-run checkpoints, success markers, optional GIS and Unreal follow-ons, and common failure modes
+2026-03-16 19:02 CDT
+user-facing docs now use generic placeholders and parameters instead of this machine's absolute repo, Unreal, Python, and WSL PowerShell paths
 

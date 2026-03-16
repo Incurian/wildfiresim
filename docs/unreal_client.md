@@ -8,7 +8,7 @@ The validated Phase 4 surface is the editor target plus the headless smoke path.
 
 ## Toolchain
 
-- local engine root: `D:\UE571`
+- Unreal engine root: pass `-EngineRoot <your-unreal-root>` to the managed scripts when your local install is not already aligned with the script default
 - compiler/toolchain family: Unreal 5.7 + VS2022/MSVC
 - project file: `ue_client/WildfireUEClient.uproject`
 - managed scripts: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
@@ -21,11 +21,15 @@ Build the validated editor target:
 powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -ClientConfiguration Development
 ```
 
+Add `-EngineRoot <your-unreal-root>` when your local Unreal install is not already aligned with the script default.
+
 Run the end-to-end headless smoke path:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
+
+Add `-EngineRoot <your-unreal-root>` here as well when the scripts should target a non-default local Unreal install.
 
 Optional standalone game-target build:
 

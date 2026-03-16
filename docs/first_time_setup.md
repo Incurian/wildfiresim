@@ -30,16 +30,17 @@ Optional follow-on sections then cover:
 If you are in WSL, keep editing in WSL but invoke the same scripts through:
 
 ```bash
-"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/configure.ps1
+WIN_PWSH="<path-to-windows-pwsh-exe>"
+"$WIN_PWSH" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/configure.ps1
 ```
 
-Use that same prefix for the other script calls shown below.
+Use that same prefix for the other script calls shown below. If `pwsh.exe` is already available on your WSL `PATH`, you can point `WIN_PWSH` at that command name instead of an absolute path.
 
 ## Prerequisites
 
 Minimum core prerequisites:
 
-- a writable local checkout of the repo on a Windows volume such as `E:\wildfiresim`
+- a writable local checkout of the repo on a Windows-accessible filesystem
 - Visual Studio 2022 discoverable by `vswhere.exe`
 - the MSVC C++ toolchain and Visual Studio bundled CMake support
 - PowerShell for running the managed scripts in [`scripts/`](../scripts/)
@@ -47,8 +48,8 @@ Minimum core prerequisites:
 Optional prerequisites:
 
 - `python` on `PATH` if you want the GeoTIFF, raster-weather, GRIB, LANDFIRE, or LFPS preprocessing workflows
-- a local Unreal Engine 5.7 install at `D:\UE571` if you want the validated Unreal build and smoke path
-- WSL plus PowerShell 7 installed at `C:\Program Files\PowerShell\7\pwsh.exe` if you want Linux-side editing with Windows-native builds
+- a local Unreal Engine 5.7 install if you want the validated Unreal build and smoke path
+- WSL plus a Windows PowerShell 7 executable callable from WSL if you want Linux-side editing with Windows-native builds
 
 Important repo assumptions:
 
@@ -313,7 +314,7 @@ You only need this section if you plan to work on the repo-owned Unreal demo cli
 
 Prerequisites:
 
-- local Unreal Engine root at `D:\UE571`, or pass `-EngineRoot` explicitly
+- a local Unreal Engine 5.7 install reachable through `-EngineRoot <your-unreal-root>`, or already aligned with the Unreal script default
 - the core bridge binaries already built through the normal `scripts\build.ps1` path
 
 ### 1. Build The Validated Unreal Target
@@ -323,6 +324,8 @@ Run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build_unreal_client.ps1 -ClientConfiguration Development
 ```
+
+Add `-EngineRoot <your-unreal-root>` if your local Unreal install is not already aligned with the script default.
 
 Success looks like:
 
@@ -336,6 +339,8 @@ Run:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\smoke_unreal_client.ps1 -BridgeConfiguration Debug -ClientConfiguration Development
 ```
+
+Add `-EngineRoot <your-unreal-root>` here as well when the scripts should target a non-default local Unreal install.
 
 Success looks like:
 
@@ -418,11 +423,11 @@ Typical error text:
 
 Meaning:
 
-- the local Unreal install is not at `D:\UE571`
+- the Unreal scripts are still pointing at their default engine root instead of your local install
 
 Fix:
 
-- pass `-EngineRoot <path>` to the Unreal scripts or install the aligned engine at the expected path
+- pass `-EngineRoot <your-unreal-root>` to the Unreal scripts
 
 ## Where To Go Next
 

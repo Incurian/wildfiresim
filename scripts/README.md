@@ -31,7 +31,10 @@ Optional data-prep entrypoints:
 From WSL, the validated pattern is still to invoke these through Windows PowerShell so Visual Studio tool discovery stays aligned:
 
 ```bash
-"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug
+WIN_PWSH="<path-to-windows-pwsh-exe>"
+"$WIN_PWSH" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug
 ```
+
+Set `WIN_PWSH` to your Windows PowerShell 7 executable, or to `pwsh.exe` if that command is already available on your WSL `PATH`.
 
 For script conventions and maintenance rules, see [`README.dev.md`](README.dev.md).

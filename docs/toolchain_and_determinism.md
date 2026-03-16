@@ -10,11 +10,11 @@
 
 This repo is intentionally MSVC-first so the core simulation workflow stays aligned with the broader Unreal Engine 5.7 toolchain family.
 
-Aligned local Unreal references:
+Unreal references:
 
-- local Unreal engine root: `D:\UE571`
-- Unreal workflow references from `D:\spaceswarm\docs\unreal_lessons_learned.md`
-- Unreal toolchain and runtime notes from `D:\spaceswarm\ue_client\README.md`
+- pass `-EngineRoot <your-unreal-root>` to the managed Unreal scripts when your local install is not already aligned with the script default
+- Unreal workflow notes: [`unreal_client.md`](unreal_client.md)
+- Unreal module notes: [`../ue_client/README.md`](../ue_client/README.md)
 
 ## Compile Defaults
 
@@ -96,7 +96,7 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 Observed locally on March 16, 2026:
 
 - Windows-side rasterio driver probe exposed `GTiff`, `netCDF`, and `GRIB`
-- Windows-side NetCDF selector probe opened `NETCDF:"E:\wildfiresim\out\netcdf_probe.nc":wind_u` as `netCDF 4 3 2 EPSG:32610`
+- Windows-side NetCDF selector probe opened `NETCDF:"<repo-root>\\out\\netcdf_probe.nc":wind_u` as `netCDF 4 3 2 EPSG:32610`
 - `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
 - emitted-weather ingest smoke digest: `81ab3321ce84a3af`
 
@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 Observed locally on March 16, 2026:
 
-- the managed GRIB workflow autodetected rasterio's packaged `gdal_data` directory under `C:\Users\inc\anaconda3\Lib\site-packages\rasterio\gdal_data`
+- the managed GRIB workflow autodetected rasterio's packaged `gdal_data` directory under `<python-env>\\Lib\\site-packages\\rasterio\\gdal_data`
 - `GRIB_WEATHER_READY ... grib_files=2 frames=2`
 - `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
 - emitted-weather ingest smoke digest: `bc31a3138ee807f7`
@@ -134,7 +134,7 @@ Observed locally on March 16, 2026:
 - `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260312 cycle_hour_utc=00 files=2`
 - `GFS_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260312 cycle_hour_utc=00 files=2`
 - `GFS_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 files=2`
-- the fixture-backed latest-cycle metadata recorded `listing_root=E:\wildfiresim\data\fixtures\weather_gfs_nomads_sample\listings`
+- the fixture-backed latest-cycle metadata recorded `listing_root=<repo-root>\\data\\fixtures\\weather_gfs_nomads_sample\\listings`
 - the live latest-cycle metadata recorded `listing_root=https://nomads.ncep.noaa.gov/pub/data/nccf/com/gfs/prod/`
 - all emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
 
@@ -154,7 +154,7 @@ Observed locally on March 16, 2026:
 - `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=explicit cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`
 - `HRRR_NOMADS_READY ... download_mode=fixture cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=12 domain=conus files=2`
 - `HRRR_NOMADS_READY ... download_mode=live cycle_selector=latest_available cycle_date_utc=20260316 cycle_hour_utc=17 domain=conus files=2`
-- the fixture-backed latest-cycle metadata recorded `listing_root=E:\wildfiresim\data\fixtures\weather_hrrr_nomads_sample\listings`
+- the fixture-backed latest-cycle metadata recorded `listing_root=<repo-root>\\data\\fixtures\\weather_hrrr_nomads_sample\\listings`
 - the live latest-cycle metadata recorded `listing_root=https://nomads.ncep.noaa.gov/pub/data/nccf/com/hrrr/prod/`
 - all emitted weather packages reproduced the same ingest smoke digest: `bc31a3138ee807f7`
 
@@ -205,7 +205,7 @@ Observed locally on March 16, 2026:
 - live LFPS `healthCheck`: `{"message":"The service is up","success":true}`
 - live LFPS `products`: reachable and returned `LFPS_PRODUCTS count=130`
 - `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=explicit`
-- `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=E:\wildfiresim\data\fixtures\landfire_lfps_sample\products_catalog.json`
+- `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7 catalog_source=<repo-root>\\data\\fixtures\\landfire_lfps_sample\\products_catalog.json`
 - `LANDFIRE_LFPS_READY ... download_mode=cache job_id=offline layers=7`
 - `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
