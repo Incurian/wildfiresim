@@ -79,7 +79,7 @@ Generated output responsibilities:
 - [x] Add the managed preparation script and checked-in LFPS-style sample archive
 - [x] Validate the end-to-end LFPS-to-landscape-package workflow
 - [x] Update the repo docs and current handoff
-- [ ] Create a post-validation checkpoint commit for the completed slice
+- [x] Create a post-validation checkpoint commit for the completed slice
 
 ## Validation Evidence
 

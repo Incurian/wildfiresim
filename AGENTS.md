@@ -361,7 +361,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - phase 2 LFPS remote download automation in progress
+### 2026-03-16 - phase 2 LFPS remote download automation validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -374,8 +374,10 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
   - `45cb06a` (`Refresh LANDFIRE bundle handoff`)
-- Active slice:
-  - add a repo-owned LFPS LANDFIRE downloader/preparation workflow that can submit or replay a remote product archive, emit the existing LANDFIRE source manifest seam, and reuse the current preparation path unchanged
+- Checkpoint commit:
+  - `0733da9` (`Add LFPS LANDFIRE remote download workflow`)
+- Landed slice:
+  - added a repo-owned LFPS LANDFIRE downloader/preparation workflow that can submit or replay a remote product archive, emit the existing LANDFIRE source manifest seam, and reuse the current preparation path unchanged
 - Plan and reference docs:
   - [`docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`](docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md)
   - [`docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`](docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md)
@@ -397,26 +399,29 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed the Phase 2 raw-GeoTIFF follow-up with optional GIS dependency pinning, a repo-owned rasterio preparation tool, managed preparation scripts, and a checked-in raw-raster fixture
   - completed the Phase 2 raw-weather GeoTIFF follow-up with a repo-owned rasterio preparation tool, managed preparation script, checked-in raw-weather fixture, and digest-matched runtime weather-manifest emission
   - completed the Phase 2 LANDFIRE landscape adapter follow-up with a provider-specific source manifest, checked-in direct-fuel sample fixture, auto-generated identity mapping, and a managed preparation wrapper on top of the existing GeoTIFF seam
+  - completed the Phase 2 LFPS remote-download follow-up with a live-capable LFPS source manifest, managed preparation wrapper, checked-in LFPS-style multiband archive fixture, live `healthCheck` reachability validation, and digest-matched package emission
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
   - runtime ingest remains manifest-driven Arc ASCII at load time
-  - the Phase 2 LFPS remote download automation plan is now recorded and active
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline raw-weather GeoTIFF preprocessing is now available through the managed `install_gis_deps` and `prepare_weather_geotiff` workflow
   - provider-specific LANDFIRE preparation is now available through the managed `prepare_landscape_landfire` workflow on top of the same offline seam
   - WSL is now a validated editing surface for this repo, while managed build/test still runs through the Windows PowerShell entrypoints
   - bounded local LANDFIRE bundle autodiscovery is now available through the managed `prepare_landscape_landfire_bundle` workflow on top of the same offline seam
-  - the remaining data-pipeline gaps are true remote LANDFIRE/download automation and broader operational weather-product support on top of the same offline seam
+  - live-capable LFPS remote download automation is now available through the managed `prepare_landscape_landfire_lfps` workflow on top of the same offline seam, with a checked-in archive fixture for deterministic validation
+  - the next remaining data-pipeline gap is broader operational weather-product support on top of the same offline seam, plus any live-service hardening the LFPS path may need later
 - Validation status:
   - clean `master` at `45cb06a` before this slice
   - live `curl -fsSL https://lfps.usgs.gov/api/healthCheck`: `{"message":"The service is up","success":true}`
   - `scripts\install_gis_deps.ps1`: `GIS_DEPS_READY rasterio=1.4.4`
+  - `scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug`: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7`, `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
   - `scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug`: `LANDFIRE_BUNDLE_READY ... slope_mode=direct_components discovered_layers=7`, `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
   - `scripts\prepare_weather_geotiff.ps1 -Configuration Debug`: `GEOTIFF_WEATHER_READY ... frames=2 width=4 height=3 cell_size_m=30`
   - `scripts\prepare_landscape_geotiff.ps1 -Configuration Debug`: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
   - `scripts\prepare_landscape_landfire.ps1 -Configuration Debug`: `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_bundle\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_geotiff\Debug\ingest_sample\weather\weather.manifest`: `digest=81ab3321ce84a3af`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Weather data\fixtures\ingest_sample\weather_gridded.manifest`: `digest=81ab3321ce84a3af`
@@ -425,27 +430,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`: `digest=d90591dcdc092a2c`
   - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
 - Next gate:
-  - implement the LFPS downloader/preparation tool, managed wrapper, and deterministic archive-backed validation path
+  - continue with broader operational weather-product support or any LFPS live-service hardening that proves necessary
 
 ## Scratch Pad
 
-2026-03-16 18:38 America/Chicago
-worktree cleanup complete after rebuilding the tracked index/worktree from `HEAD`; false WSL-mounted status noise is gone
-next immediate task: implement the raw-weather GeoTIFF preprocessing slice recorded in `docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`
-
-2026-03-16 19:19 America/Chicago
-phase 2 raw-weather GeoTIFF preprocessing validated locally
-next immediate task: continue with remote LANDFIRE/download automation or another bounded operational-weather follow-up from clean `master`
-
-2026-03-16 19:34 America/Chicago
-phase 2 LANDFIRE bundle autodiscovery plan is recorded and active
-next immediate task: implement local bundle extraction and filename autodiscovery on top of the existing LANDFIRE manifest seam
-
-2026-03-16 20:02 America/Chicago
-phase 2 LANDFIRE bundle autodiscovery validated locally
-next immediate task: continue with true remote LANDFIRE/download automation or another bounded operational-weather follow-up from clean `master`
-
-2026-03-16 10:13 CDT
-phase 2 LFPS remote download automation plan is recorded and active
-next immediate task: implement the LFPS downloader/preparation tool and deterministic archive-backed validation seam
+2026-03-16 10:34 CDT
+phase 2 LFPS remote download automation validated locally at checkpoint `0733da9`
+next immediate task: continue with broader operational weather-product support or LFPS live-service hardening from clean `master`
 
