@@ -257,6 +257,25 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 - `CODEX_HANDOVER.md`: single-file architecture and source snapshot for continuity
 - `AGENTS.md`: repo workflow contract and current handoff
 
+## Module Docs
+
+Each top-level module now carries:
+
+- `README.md`: user-facing navigation and common entrypoints
+- `README.dev.md`: developer-facing structure and maintenance notes
+
+Module index:
+
+- [`include/`](include/README.md) and [`include` developer notes](include/README.dev.md)
+- [`src/`](src/README.md) and [`src` developer notes](src/README.dev.md)
+- [`scripts/`](scripts/README.md) and [`scripts` developer notes](scripts/README.dev.md)
+- [`tools/`](tools/README.md) and [`tools` developer notes](tools/README.dev.md)
+- [`tests/`](tests/README.md) and [`tests` developer notes](tests/README.dev.md)
+- [`examples/`](examples/README.md) and [`examples` developer notes](examples/README.dev.md)
+- [`data/`](data/README.md) and [`data` developer notes](data/README.dev.md)
+- [`docs/`](docs/README.md) and [`docs` developer notes](docs/README.dev.md)
+- [`ue_client/`](ue_client/README.md) and [`ue_client` developer notes](ue_client/README.dev.md)
+
 ## Performance Snapshot
 
 Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the Phase 2 raw-GeoTIFF follow-up, the broader raster-weather follow-up, the GRIB weather metadata follow-up, the GFS/NOMADS weather download plus cycle-discovery follow-ups, the HRRR/NOMADS provider follow-up, the LANDFIRE adapter validation, the LANDFIRE bundle autodiscovery validation, and the LFPS remote-download plus hardening validation:

@@ -1,0 +1,35 @@
+# Managed Script Module
+
+`scripts/` is the supported command surface for day-to-day repo use.
+
+Use these scripts first for:
+
+- configure, build, and test
+- ingest and protocol smoke validation
+- benchmark runs
+- offline landscape and weather preparation
+- Unreal editor build and smoke workflows
+
+Common entrypoints:
+
+- [`configure.ps1`](configure.ps1)
+- [`build.ps1`](build.ps1)
+- [`test.ps1`](test.ps1)
+- [`ingest_smoke.ps1`](ingest_smoke.ps1)
+- [`protocol_smoke.ps1`](protocol_smoke.ps1)
+- [`benchmark.ps1`](benchmark.ps1)
+- [`build_unreal_client.ps1`](build_unreal_client.ps1)
+- [`smoke_unreal_client.ps1`](smoke_unreal_client.ps1)
+
+Optional data-prep entrypoints:
+
+- landscape: [`prepare_landscape.ps1`](prepare_landscape.ps1), [`prepare_landscape_geotiff.ps1`](prepare_landscape_geotiff.ps1), [`prepare_landscape_landfire.ps1`](prepare_landscape_landfire.ps1), [`prepare_landscape_landfire_bundle.ps1`](prepare_landscape_landfire_bundle.ps1), [`prepare_landscape_landfire_lfps.ps1`](prepare_landscape_landfire_lfps.ps1)
+- weather: [`prepare_weather_geotiff.ps1`](prepare_weather_geotiff.ps1), [`prepare_weather_raster.ps1`](prepare_weather_raster.ps1), [`prepare_weather_grib.ps1`](prepare_weather_grib.ps1), [`prepare_weather_gfs_nomads.ps1`](prepare_weather_gfs_nomads.ps1), [`prepare_weather_hrrr_nomads.ps1`](prepare_weather_hrrr_nomads.ps1)
+
+From WSL, the validated pattern is still to invoke these through Windows PowerShell so Visual Studio tool discovery stays aligned:
+
+```bash
+"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug
+```
+
+For script conventions and maintenance rules, see [`README.dev.md`](README.dev.md).

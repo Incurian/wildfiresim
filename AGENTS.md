@@ -42,6 +42,7 @@ The repository currently contains:
 - [`data/`](data/): checked-in verified fuel tables plus aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF, broader raster-weather, GRIB weather, GFS/NOMADS weather, HRRR/NOMADS weather, LANDFIRE-style importer sample fixtures, an LFPS-style sample fixture, and a LANDFIRE bundle archive fixture
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
 - [`README.md`](README.md): developer-facing project overview and workflow
+- top-level module directories now carry paired user-facing `README.md` and developer-facing `README.dev.md` entrypoints
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
 - [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md): full one-file architecture and source snapshot for continuity
 - [`AGENTS.md`](AGENTS.md): repo workflow contract and live handoff
@@ -169,6 +170,7 @@ When changing behavior or project direction:
 
 - Update [`AGENTS.md`](AGENTS.md) when workflow, repo structure, planning conventions, or validation expectations change.
 - Update [`README.md`](README.md) when the developer workflow or project layout changes.
+- Update a top-level module's `README.md` and `README.dev.md` when that module's role, entrypoints, or maintenance expectations materially change.
 - Update [`MODEL_NOTES.md`](MODEL_NOTES.md) when modeling assumptions, simplifications, calibration status, or next-upgrade guidance change.
 - Update [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md) when architecture contracts, public engine surfaces, or the high-level roadmap materially drift from the current snapshot.
 - Update [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md) when phase ordering, milestone scope, or the closed-loop target changes.
@@ -353,6 +355,7 @@ For continuity on the current effort, start from:
 - Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
 - Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
 - Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+- Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -372,7 +375,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - phase 2 hrrr nomads weather adapter validated locally
+### 2026-03-16 - module readmes documentation slice validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -384,10 +387,11 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
   - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
 - Base head before this slice:
-  - `d2c4d8b` (`Add GFS NOMADS cycle discovery`)
+  - `56a7ed1` (`Add HRRR NOMADS weather adapter`)
 - Landed slice:
-  - added a bounded NOAA NOMADS HRRR CONUS provider adapter on top of the existing GRIB plus raster-weather seams, including latest-available cycle discovery and deterministic local listing fixtures
+  - added user-facing `README.md` and developer-facing `README.dev.md` files for each top-level module directory, aligned the Unreal client readme with the same convention, and linked the module doc index from the repo root
 - Plan and reference docs:
+  - [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
   - [`docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`](docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md)
   - [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
   - [`docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md)
@@ -425,7 +429,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
-  - clean `master` at `d2c4d8b` before starting this slice
+  - clean `master` at `56a7ed1` before starting this slice
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
   - optional offline weather preprocessing is now available through the managed `install_gis_deps`, `prepare_weather_geotiff`, and `prepare_weather_raster` workflows, with the GeoTIFF entrypoint preserved as a compatibility wrapper on top of the generalized raster-weather implementation
@@ -436,9 +440,12 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - bounded local GRIB weather metadata autodiscovery is now available through the managed `prepare_weather_grib` workflow on top of the current raster-weather seam
   - bounded provider-side GFS/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_gfs_nomads` workflow on top of the current raster-weather and GRIB seams
   - bounded provider-side HRRR/NOMADS weather download automation plus latest-available cycle discovery are now available through the managed `prepare_weather_hrrr_nomads` workflow on top of those same seams
+  - top-level module directories now have paired user-facing and developer-facing readmes for navigation and maintenance notes
   - the remaining weather gap is broader provider coverage beyond GFS and HRRR, while live LFPS end-to-end submit smoke still depends on a user-owned email address plus the external job queue
 - Validation status:
-  - clean `master` at `d2c4d8b` before this slice
+  - clean `master` at `56a7ed1` before this slice
+  - module doc-pair presence check returned `OK` for `include`, `src`, `scripts`, `tools`, `tests`, `examples`, `data`, `docs`, and `ue_client`
+  - `README.md` now includes a `## Module Docs` index pointing at each module's `README.md` and `README.dev.md`
   - live `curl -fsSL https://lfps.usgs.gov/api/healthCheck`: `{"message":"The service is up","success":true}`
   - live `curl -fsSL https://lfps.usgs.gov/api/products`: reachable and returned `LFPS_PRODUCTS count=130`
   - Windows-side rasterio driver probe: `{'GTiff': 'GeoTIFF', 'netCDF': 'Network Common Data Format', 'GRIB': 'GRIdded Binary (.grb, .grb2)'}`
@@ -483,7 +490,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - alias-resolution metadata recorded resolved layers under `out\prepared_landscape_landfire_lfps_alias\Debug\ingest_sample\lfps\lfps_run.json`
   - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
 - Next gate:
-  - the next natural weather slice is broader provider coverage beyond GFS and HRRR, unless work shifts to live LFPS end-to-end smoke or another roadmap bucket
+  - choose the next non-data roadmap bucket, with packaged Unreal validation, planning backends, or deferred calibration work as the main remaining options if weather and LANDFIRE stay parked
 
 ## Scratch Pad
 

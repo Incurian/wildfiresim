@@ -1,6 +1,12 @@
-# Wildfire UE Client
+# Unreal Client Module
 
-This project is the minimal Unreal 5.7 demo client for `wildfiresim`.
+`ue_client/` is the minimal Unreal 5.7 demo client for `wildfiresim`.
+
+Use this module when you need:
+
+- the repo-owned visualization client
+- the managed Unreal editor build and smoke workflow
+- the bridge-connected operator demo surface
 
 Validated workflow:
 
@@ -12,9 +18,9 @@ powershell -ExecutionPolicy Bypass -File ..\scripts\smoke_unreal_client.ps1 -Bri
 Quick facts:
 
 - engine root: `D:\UE571`
-- project file: `WildfireUEClient.uproject`
+- project file: [`WildfireUEClient.uproject`](WildfireUEClient.uproject)
 - authoritative sim path: external bridge only
 - render surface: front samples via instanced spheres
 - operator inputs: `I` ignite ahead, `O` dozer ahead, `P` ping
 
-See [`../docs/unreal_client.md`](../docs/unreal_client.md) for the full workflow, smoke markers, and current limitations.
+See [`../docs/unreal_client.md`](../docs/unreal_client.md) for the fuller workflow and [`README.dev.md`](README.dev.md) for module-maintenance notes.
