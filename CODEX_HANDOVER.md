@@ -16,7 +16,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - active-band signed-distance front tracking
 - runtime suppression overlays
 - transport-agnostic core engine seams
-- load-time landscape/weather ingest for preprocessed inputs, offline vegetation-scenario package preparation, and optional rasterio-backed GeoTIFF preprocessing into the same runtime package seam
+- load-time landscape/weather ingest for preprocessed inputs, offline vegetation-scenario package preparation, optional rasterio-backed GeoTIFF preprocessing, and a provider-specific LANDFIRE direct-fuel adapter into the same runtime package seam
 - gridded Arc ASCII weather-keyframe ingest through a repo-owned weather manifest
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
@@ -36,7 +36,7 @@ Accuracy was upgraded where it still fits realtime interaction on consumer hardw
 - point-source acceleration
 - crown fire linkage
 - event-based spotting
-- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, vegetation-class-to-package preprocessing, and optional raw GeoTIFF reprojection/alignment before package emission
+- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, vegetation-class-to-package preprocessing, optional raw GeoTIFF reprojection/alignment, and a provider-specific LANDFIRE manifest adapter before package emission
 
 ## Important truths for the next developer
 
@@ -49,14 +49,14 @@ This is materially better than the old heuristic, but it is still an operational
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver, even though runtime updates are now localized around the active region with per-cell catch-up
-- ingest is load-time only and still normalizes aligned Arc ASCII packages at runtime, but the repo now also includes an optional offline rasterio-based GeoTIFF preprocessor that reprojects and aligns raw rasters into the same package seam; LANDFIRE download automation is still out of scope
+- ingest is load-time only and still normalizes aligned Arc ASCII packages at runtime, but the repo now also includes optional offline rasterio-based GeoTIFF and LANDFIRE adapters that reproject, align, and package raw/provider rasters into the same package seam; remote LANDFIRE download automation is still out of scope
 - the validated Unreal surface is the editor target plus the headless smoke loop; packaged game-target validation remains deferred
 - there is no coupled atmosphere/plume model
 - legacy fuel ID `0` is still a repo-local alias that maps to `99 / NB9` behavior for existing fixtures
 
 ## Recommended next work, in order
 
-1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting from provider-specific conventions or download automation on top of the new raw-GeoTIFF preprocessing seam.
+1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting from raw weather-product preprocessing or remote LANDFIRE download automation on top of the new raw-GeoTIFF and LANDFIRE preprocessing seams.
 2. Continue performance review only where repeated benchmark evidence clearly earns another landing.
 3. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 4. Defer additional fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields.
@@ -73,6 +73,7 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -85,7 +86,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and the raw-GeoTIFF ingest follow-up:
+Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the raw-GeoTIFF ingest follow-up, and the LANDFIRE adapter validation:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -100,6 +101,8 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and t
   - `Wildfire smoke success`
 - raw GeoTIFF prep:
   - `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
+- LANDFIRE source prep:
+  - `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - landscape package prep:
   - `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
 - ingest smoke:
@@ -117,8 +120,9 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and t
   - `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
   - `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
 - the raw-GeoTIFF preparation path reproduced the same ingest smoke digest as the checked-in direct landscape fixture after reprojection/alignment and package emission
+- the LANDFIRE preparation path reproduced that same ingest smoke digest after identity mapping, reprojection/alignment, and package emission
 - the current core-runtime performance baseline remains the validated Phase 6 CFL-sampling numbers above
-- the next likely data-pipeline follow-up is provider-specific automation on top of the new raw-raster seam rather than another format rewrite
+- the next likely data-pipeline follow-up is raw weather-product preprocessing or remote download automation on top of the new offline seams rather than another format rewrite
 
 ## File map
 - `CMakeLists.txt`
@@ -150,12 +154,16 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and t
 - `examples/demo_main.cpp`
 - `tools/wf_ingest_smoke_main.cpp`
 - `tools/wf_prepare_landscape_main.cpp`
+- `tools/prepare_landscape_geotiff.py`
+- `tools/prepare_landscape_landfire.py`
 - `tools/wf_bridge_main.cpp`
 - `tools/wf_protocol_client_main.cpp`
 - `tests/test_ingest.cpp`
 - `tests/test_scenario_prep.cpp`
 - `tests/test_protocol.cpp`
 - `data/fixtures/ingest_sample/`
+- `data/fixtures/geotiff_sample/`
+- `data/fixtures/landfire_sample/`
 - `data/fuel/scott_burgan_40_verified.csv`
 - `docs/landscape_weather_ingest.md`
 - `docs/fuel_catalog_provenance.md`
@@ -164,6 +172,8 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline and t
 - `docs/2026-03-15_phase4_minimal_unreal_client_plan.md`
 - `docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`
 - `scripts/prepare_landscape.ps1`
+- `scripts/prepare_landscape_geotiff.ps1`
+- `scripts/prepare_landscape_landfire.ps1`
 - `scripts/build_unreal_client.ps1`
 - `scripts/smoke_unreal_client.ps1`
 - `ue_client/`

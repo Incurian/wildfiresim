@@ -12,9 +12,11 @@ Primary surfaces:
 - `src/ingest.cpp`
 - `include/wf/scenario_prep.hpp`
 - `src/scenario_prep.cpp`
+- `tools/prepare_landscape_landfire.py`
 - `tools/prepare_landscape_geotiff.py`
 - `scripts/prepare_landscape.ps1`
 - `scripts/install_gis_deps.ps1`
+- `scripts/prepare_landscape_landfire.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
 
 ## Supported Inputs
@@ -120,6 +122,41 @@ Rules:
 - continuous rasters (`elevation_m`, canopy fields, slope fields) are resampled with bilinear interpolation
 - the tool emits aligned `.asc` layers plus a generated `vegetation_source.manifest`, then the existing landscape builder emits the final runtime package
 
+### LANDFIRE landscape source manifest
+
+The provider-specific LANDFIRE preparation entrypoint is also a line-based manifest.
+
+Required keys:
+
+- `format=wf_landfire_landscape_source_v1`
+- `fuel_model_id`
+- `elevation_m`
+- `canopy_cover_pct`
+- `canopy_base_height_dm`
+- `canopy_bulk_density_gpm3`
+
+Optional keys:
+
+- `target_grid`
+- `burnable_mask`
+- `fuel_model_id_nodata`
+
+Exactly one slope mode must be selected:
+
+- direct components: `slope_x_permille` and `slope_y_permille`
+- slope/aspect rasters: `slope_degrees` and `aspect_degrees`
+- derived slope: `derive_slope_from_elevation=true`
+
+Rules:
+
+- relative paths resolve from the LANDFIRE manifest directory
+- if `target_grid` is omitted, the `fuel_model_id` raster defines the output grid
+- `fuel_model_id` is treated as a direct FBFM40-style fuel raster rather than a vegetation-class raster
+- every non-nodata fuel value must already exist in the checked-in Scott/Burgan catalog or be the repo-local `0` alias
+- direct slope components are interpreted as permille and automatically scaled by `0.001`
+- canopy cover, canopy base height, and canopy bulk density fields automatically apply the existing `0.01`, `0.1`, and `0.001` scale factors
+- the LANDFIRE adapter emits a generated identity mapping CSV plus a generated generic GeoTIFF source manifest, then the existing GeoTIFF preprocessor and landscape builder emit the final runtime package
+
 ### Vegetation mapping CSV
 
 The mapping table must use the exact header:
@@ -220,6 +257,7 @@ Rules:
 - weather path loading accepts either scalar CSV or weather manifest input; `loadWeatherTimelineFromPath(...)` dispatches by file extension
 - the offline vegetation-package builder preserves the same scaling keys and slope-mode choices when it emits a runtime landscape manifest
 - the offline GeoTIFF preprocessor preserves the same scaling keys and slope-mode choices when it emits aligned Arc ASCII intermediates for the landscape-package builder
+- the offline LANDFIRE adapter preserves the same runtime seam by auto-generating a generic GeoTIFF source manifest plus an identity mapping CSV for direct fuel-model rasters
 
 ## Sample Fixtures And Smoke Paths
 
@@ -227,6 +265,7 @@ Checked-in sample inputs live under:
 
 - `data/fixtures/ingest_sample/`
 - `data/fixtures/geotiff_sample/`
+- `data/fixtures/landfire_sample/`
 
 Aligned-raster smoke validation:
 
@@ -246,9 +285,19 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
+LANDFIRE adapter smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest
+```
+
 The managed ingest smoke script runs `wildfire_ingest_smoke.exe` against either the checked-in aligned manifest or an emitted package. The managed aligned-raster prep script runs `wildfire_prepare_landscape.exe` against the checked-in vegetation-source fixture and emits a standard runtime package under `out\prepared_landscape\<Configuration>\ingest_sample`.
 
 The managed GeoTIFF prep script first runs `tools\prepare_landscape_geotiff.py` to emit aligned Arc ASCII intermediates under `out\prepared_landscape_geotiff\<Configuration>\ingest_sample\aligned`, then reuses `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
+
+The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py` to emit a generated GeoTIFF source manifest plus identity mapping CSV under `out\prepared_landscape_landfire\<Configuration>\ingest_sample\generated`, then reuses `tools\prepare_landscape_geotiff.py` and `wildfire_prepare_landscape.exe` to emit the final runtime package under `...\landscape`.
 
 The same smoke path can also run the checked-in gridded weather fixture:
 
@@ -258,11 +307,12 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 ## Current Limits
 
-- no LANDFIRE download automation
-- no provider-specific vegetation heuristics beyond the explicit user-supplied mapping CSV
+- no remote LANDFIRE download automation
+- no provider-specific archive autodiscovery; the LANDFIRE adapter still relies on explicit manifest paths
+- provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
 - no raw weather-product preprocessing through the optional GIS path yet
 - no runtime GIS parsing inside the solver loop
-- the optional raw-GeoTIFF path depends on Python plus `rasterio` from `requirements-gis.txt`
+- the optional raw-GeoTIFF and LANDFIRE paths depend on Python plus `rasterio` from `requirements-gis.txt`
 
 These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 

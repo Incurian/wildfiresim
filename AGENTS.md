@@ -10,7 +10,7 @@
 
 `wildfiresim` is a realtime wildfire spread engine built around a tiled raster landscape, active-band signed-distance front tracking, suppression overlays, and transport-agnostic frame streaming.
 
-- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned and raw-raster fixtures, an offline vegetation-package builder, an optional rasterio-backed GeoTIFF preprocessing stage, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
+- Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 2 provider-specific LANDFIRE landscape adapter follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned, raw-raster, and LANDFIRE-style fixtures, an offline vegetation-package builder, an optional rasterio-backed GeoTIFF preprocessing stage, a provider-specific LANDFIRE adapter on top of that seam, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
 - Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
@@ -33,13 +33,13 @@ Rules:
 The repository currently contains:
 
 - [`docs/`](docs/): roadmap, planning SOP, toolchain notes, ingest contract notes, and focused phase plans
-- [`scripts/`](scripts/): managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
+- [`scripts/`](scripts/): managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/prepare-landscape-landfire/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
 - `include/wf/`: public API, math/grid helpers, ingest interfaces, weather, commands, fuel catalog, streaming, snapshot types, validation helpers, protocol/bridge surfaces, and engine interfaces
 - `src/`: ingest normalization, geometry helpers, weather/moisture updates, fuel catalog implementation, protocol/bridge runtime support, validation support, and the wildfire engine kernel
-- `tools/`: benchmark runner, ingest smoke executable, landscape-prep tools, the raw-GeoTIFF preparation tool, bridge/runtime tools, reference protocol client, and benchmark scenario definitions
+- `tools/`: benchmark runner, ingest smoke executable, landscape-prep tools, the raw-GeoTIFF and LANDFIRE preparation tools, bridge/runtime tools, reference protocol client, and benchmark scenario definitions
 - `tests/`: repo-owned test harness, unit/integration coverage, and synthetic fixture builders
 - `examples/`: the `wildfire_demo` sanity-check executable
-- [`data/`](data/): checked-in verified fuel tables plus aligned-raster and raw-GeoTIFF importer sample fixtures
+- [`data/`](data/): checked-in verified fuel tables plus aligned-raster, raw-GeoTIFF, and LANDFIRE-style importer sample fixtures
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
 - [`README.md`](README.md): developer-facing project overview and workflow
 - [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
@@ -48,7 +48,7 @@ The repository currently contains:
 
 Known current gaps:
 
-- the repo now has bounded aligned-raster and optional raw-GeoTIFF ingest preparation paths, but it still lacks provider-specific LANDFIRE/download automation and raw weather-product preprocessing
+- the repo now has bounded aligned-raster, raw-GeoTIFF, and provider-specific LANDFIRE ingest preparation paths, but it still lacks remote LANDFIRE/download automation and raw weather-product preprocessing
 - the validated Unreal surface is the editor target plus the headless smoke path; packaged game-target validation remains deferred and is not a Phase 4 gate
 - historical calibration and case-study regression work have not started yet
 
@@ -76,6 +76,7 @@ Primary implementation roots:
 - `include/wf/ingest.hpp`, `src/ingest.cpp`: manifest parsing, Arc ASCII normalization, and weather-path loading
 - `include/wf/scenario_prep.hpp`, `src/scenario_prep.cpp`: offline vegetation-source mapping and landscape-package emission
 - `tools/prepare_landscape_geotiff.py`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`: optional rasterio-backed raw-GeoTIFF reprojection/alignment workflow
+- `tools/prepare_landscape_landfire.py`, `scripts/prepare_landscape_landfire.ps1`: provider-specific LANDFIRE adapter that auto-generates the generic GeoTIFF manifest and identity fuel mapping for direct fuel-model rasters
 - `include/wf/weather.hpp`, `src/weather.cpp`: weather timeline interpolation and moisture-field updates
 - `include/wf/fuel.hpp`, `src/fuel.cpp`: fuel model definitions, compiled Scott/Burgan catalog mirror, dense ID lookup, and nonburnable alias handling
 - `include/wf/commands.hpp`: ignition and suppression command model
@@ -117,14 +118,25 @@ powershell -ExecutionPolicy Bypass -File scripts\test.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug
 ```
 
+Validated WSL command shape:
+
+```bash
+"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/configure.ps1
+"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Configuration Debug
+"/mnt/c/Program Files/PowerShell/7/pwsh.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1 -Configuration Debug
+```
+
 Operational notes:
 
 - The managed scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they work even when those tools are not on `PATH`.
+- WSL is a validated editing surface for this repo at `/mnt/e/wildfiresim`; native `rg`, `git`, `python3`, and `apply_patch` work there.
+- From WSL, continue to run the managed Windows-first workflows through `"/mnt/c/Program Files/PowerShell/7/pwsh.exe"` so the existing Visual Studio discovery and preset flow stay canonical.
 - `WF_ENABLE_OPENMP` remains opt-in because the current handover notes that enabling OpenMP by default was not a clear win in this environment.
 - For later Unreal-aligned work, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as baseline workflow references.
 - Commit frequently at validated slice boundaries; if a focused plan will span more than a quick local edit, include explicit checkpoint commit items in its checklist.
@@ -299,6 +311,7 @@ For continuity on the current effort, start from:
 - Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
 - Validated Phase 2 vegetation scenario package builder plan: [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
 - Validated Phase 2 GeoTIFF ingest via rasterio plan: [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
+- Validated Phase 2 LANDFIRE landscape adapter plan: [`docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`](docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md)
 - Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
 - Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
 - Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
@@ -337,11 +350,11 @@ The current roadmap still breaks down into these major phases:
 - optional planning and ensemble backends after the realtime path is trustworthy
 - deferred fire-physics improvements, calibration, and validation
 
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The Phase 2 vegetation scenario package builder follow-up is validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The Phase 2 raw-GeoTIFF ingest follow-up is also validated locally with an optional rasterio dependency, a managed preparation script, a checked-in raw fixture, and an emitted package that reproduces that same direct-ingest smoke digest after reprojection/alignment. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
+Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The Phase 2 vegetation scenario package builder follow-up is validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The Phase 2 raw-GeoTIFF ingest follow-up is also validated locally with an optional rasterio dependency, a managed preparation script, a checked-in raw fixture, and an emitted package that reproduces that same direct-ingest smoke digest after reprojection/alignment. The Phase 2 LANDFIRE landscape adapter follow-up is now validated locally with a managed preparation script, a checked-in direct-fuel sample fixture, and an emitted package that reproduces that same direct-ingest smoke digest after identity mapping plus GeoTIFF preprocessing. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
 
 ## Current Handoff
 
-### 2026-03-16 - phase 2 geotiff ingest via rasterio validated locally
+### 2026-03-16 - phase 2 landfire landscape adapter validated locally
 
 - Branch: `master`
 - Active user instruction:
@@ -355,8 +368,9 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 - Base head before this slice:
   - `5f9840e` (`Add vegetation scenario package builder`)
 - Landed slice:
-  - added an optional rasterio-backed Python GIS stage that converts raw GeoTIFF inputs into aligned Arc ASCII intermediates and reuses the existing vegetation-package builder for final landscape-manifest emission
+  - added a provider-specific LANDFIRE landscape adapter on top of the optional raw-GeoTIFF seam by introducing a LANDFIRE source manifest, auto-generated identity fuel mapping, a checked-in direct-fuel sample fixture, and a managed preparation wrapper that still lands on the standard runtime landscape package
 - Plan and reference docs:
+  - [`docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`](docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md)
   - [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
   - [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
   - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
@@ -371,20 +385,26 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - completed Phase 2 load-time landscape/weather ingest plus importer smoke coverage
   - completed the Phase 2 vegetation scenario package builder follow-up with a new source-manifest format, explicit vegetation-to-fuel mapping CSV, offline package-emission tooling, managed script wrappers, and fixture-backed regression coverage
   - completed the Phase 2 raw-GeoTIFF follow-up with optional GIS dependency pinning, a repo-owned rasterio preparation tool, managed preparation scripts, and a checked-in raw-raster fixture
+  - completed the Phase 2 LANDFIRE landscape adapter follow-up with a provider-specific source manifest, checked-in direct-fuel sample fixture, auto-generated identity mapping, and a managed preparation wrapper on top of the existing GeoTIFF seam
   - completed Phase 3 messaging contract, bridge runtime, reference client, and managed protocol smoke path
   - completed Phase 4 Unreal client with repo-owned project, managed editor build, and headless smoke validation
   - completed bounded terrain wind correction, active-tile-aware moisture, gridded weather ingest, and the accepted Phase 6 performance follow-ups through the CFL-sampling baseline
 - Current status:
   - runtime ingest remains manifest-driven Arc ASCII at load time
   - optional offline raw-GeoTIFF reprojection/alignment is now available through the managed `install_gis_deps` and `prepare_landscape_geotiff` workflow
-  - the next remaining data-pipeline gap is provider-specific LANDFIRE/download automation and raw weather-product preprocessing on top of the same offline seam
+  - provider-specific LANDFIRE preparation is now available through the managed `prepare_landscape_landfire` workflow on top of the same offline seam
+  - WSL is now a validated editing surface for this repo, while managed build/test still runs through the Windows PowerShell entrypoints
+  - the remaining data-pipeline gaps are remote LANDFIRE/download automation and raw weather-product preprocessing on top of the same offline seam
 - Validation status:
   - `scripts\install_gis_deps.ps1`: `GIS_DEPS_READY rasterio=1.4.4`
   - `scripts\prepare_landscape_geotiff.ps1 -Configuration Debug`: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
+  - `scripts\prepare_landscape_landfire.ps1 -Configuration Debug`: `LANDFIRE_SOURCE_READY ... fuel_ids=9`, `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`, `LANDSCAPE_PACKAGE_READY ... mapped_cells=11 nodata_cells=1`
+  - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_geotiff\Debug\ingest_sample\landscape\landscape.manifest`: `digest=d90591dcdc092a2c`
   - `scripts\ingest_smoke.ps1 -Configuration Debug -Manifest data\fixtures\ingest_sample\landscape_direct.manifest`: `digest=d90591dcdc092a2c`
+  - WSL via `pwsh.exe`: managed `configure`, `build -Configuration Debug`, `test -Configuration Debug`, `ingest_smoke -Configuration Debug`, `benchmark -Configuration Debug -List`, and `smoke_demo -Configuration Debug` all succeeded locally on March 16, 2026
 - Next gate:
-  - continue with provider-specific data-pipeline automation unless a sharper blocker appears
+  - continue with raw weather-product preprocessing or remote LANDFIRE/download automation unless a sharper blocker appears
 
 ## Scratch Pad
 
@@ -399,4 +419,16 @@ next immediate task: add the optional GIS dependency and validate a raw-raster s
 2026-03-16 15:09 America/Chicago
 phase 2 geotiff ingest via rasterio validated locally
 next immediate task: continue with provider-specific automation on top of the new raw-raster seam
+
+2026-03-16 16:28 America/Chicago
+WSL environment validated for repo work: native `rg`, `git`, `python3`, and `apply_patch` work on `/mnt/e/wildfiresim`, while Windows-first managed scripts run from WSL via `/mnt/c/Program Files/PowerShell/7/pwsh.exe`
+next immediate task: keep editing from WSL, keep build/test through the managed Windows PowerShell entrypoints unless or until a native Linux toolchain path is added
+
+2026-03-16 17:12 America/Chicago
+phase 2 LANDFIRE landscape adapter plan is recorded and active
+next immediate task: implement the provider manifest adapter and managed prep wrapper on top of the existing GeoTIFF seam
+
+2026-03-16 18:09 America/Chicago
+phase 2 LANDFIRE landscape adapter validated locally
+next immediate task: continue with raw weather-product preprocessing or remote download automation on top of the same offline seam
 

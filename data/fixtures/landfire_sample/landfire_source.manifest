@@ -1,0 +1,10 @@
+format=wf_landfire_landscape_source_v1
+target_grid=fuel_model_id.tif
+fuel_model_id=fuel_model_id.tif
+elevation_m=../geotiff_sample/elevation_m.tif
+canopy_cover_pct=../geotiff_sample/canopy_cover_pct.tif
+canopy_base_height_dm=../geotiff_sample/canopy_base_height_dm.tif
+canopy_bulk_density_gpm3=../geotiff_sample/canopy_bulk_density_gpm3.tif
+slope_x_permille=../geotiff_sample/slope_x_permille.tif
+slope_y_permille=../geotiff_sample/slope_y_permille.tif
+fuel_model_id_nodata=99
