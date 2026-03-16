@@ -71,7 +71,7 @@ The user-facing docs are now normalized away from local machine paths.
 - [x] replace hard-coded Unreal engine roots with generic parameter-driven guidance
 - [x] replace repo-root and Python-environment examples with generic placeholders where needed
 - [x] update `AGENTS.md` handoff for this slice
-- [ ] run doc-focused validation and commit the slice
+- [x] run doc-focused validation and commit the slice
 
 ## Validation Evidence
 

@@ -412,7 +412,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - normalized Unreal docs to use `-EngineRoot <your-unreal-root>` guidance instead of a fixed local engine folder
   - normalized user-facing validation notes to use `<repo-root>` and `<python-env>` placeholders where the old wording embedded local absolute paths
 - Current status:
-  - docs-only slice on top of a clean `master` baseline
+  - clean `master` at `94d73d3` (`Genericize user-facing path references`)
   - user-facing docs no longer assume one machine's repo root, Unreal install root, Python environment path, or WSL PowerShell path
   - the first-time setup guide remains the canonical fresh-machine onboarding path, but it now uses generic placeholders and parameter-driven guidance
 - Validation status:
@@ -420,10 +420,10 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - literal scans across the user-facing docs no longer report `D:\UE571`, `E:\wildfiresim`, `C:\Users\inc`, `D:\spaceswarm`, or `/mnt/c/Program Files/PowerShell/7/pwsh.exe`
   - `git diff --check`: passed
 - Next gate:
-  - commit the path-genericization slice and let the user decide whether any other release-polish docs still need cleanup
+  - user review on whether any other release-polish docs still need cleanup before a `v1` call
 
 ## Scratch Pad
 
 2026-03-16 19:02 CDT
-user-facing docs now use generic placeholders and parameters instead of this machine's absolute repo, Unreal, Python, and WSL PowerShell paths
+user-facing docs now use generic placeholders and parameters instead of this machine's absolute repo, Unreal, Python, and WSL PowerShell paths; committed in `94d73d3`
 
