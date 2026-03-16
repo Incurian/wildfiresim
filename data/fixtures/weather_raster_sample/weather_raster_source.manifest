@@ -1,0 +1,5 @@
+format=wf_raster_weather_source_v1
+target_grid_path=weather_operational_sample.nc
+target_grid_subdataset=wind_u_mps
+target_grid_band=1
+frames_csv=weather_raster_frames.csv

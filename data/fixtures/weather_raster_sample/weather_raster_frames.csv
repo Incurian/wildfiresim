@@ -1,0 +1,3 @@
+time_s,wind_u_mps_path,wind_u_mps_subdataset,wind_u_mps_band,wind_v_mps_path,wind_v_mps_subdataset,wind_v_mps_band,temp_c_path,temp_c_subdataset,temp_c_band,rh_pct_path,rh_pct_subdataset,rh_pct_band,precip_mmph_path,precip_mmph_subdataset,precip_mmph_band
+0,weather_operational_sample.nc,wind_u_mps,1,weather_operational_sample.nc,wind_v_mps,1,weather_operational_sample.nc,temp_c,1,weather_operational_sample.nc,rh_pct,1,weather_operational_sample.nc,precip_mmph,1
+600,weather_operational_sample.nc,wind_u_mps,2,weather_operational_sample.nc,wind_v_mps,2,weather_operational_sample.nc,temp_c,2,weather_operational_sample.nc,rh_pct,2,weather_operational_sample.nc,precip_mmph,2

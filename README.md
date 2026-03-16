@@ -18,7 +18,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - gridded weather ingest for preprocessed Arc ASCII keyframes via a repo-owned weather manifest
 - an offline vegetation-scenario package builder that maps source vegetation classes into runtime fuel IDs and emits a standard landscape manifest package
 - an optional rasterio-backed GeoTIFF preprocessing path that reprojects and aligns raw rasters into the existing landscape-package seam
-- an optional rasterio-backed raw-weather GeoTIFF preprocessing path that reprojects and aligns weather rasters into the existing weather-manifest seam
+- an optional rasterio-backed weather preprocessing path that supports both the original raw-weather GeoTIFF contract and a broader raster-weather selector contract for NetCDF/GRIB-style products into the existing weather-manifest seam
 - a provider-specific LANDFIRE landscape adapter that accepts direct FBFM40-style fuel rasters and reuses that same GeoTIFF-to-package seam
 - a local LANDFIRE bundle autodiscovery workflow for directory or zip inputs that emits the existing LANDFIRE manifest seam before reuse of the same downstream prep path
 - an LFPS LANDFIRE remote-download workflow that can submit a live LANDFIRE Product Service job or replay a checked-in LFPS-style archive before reuse of the same downstream prep path
@@ -33,7 +33,7 @@ The repo now has validated Phase 0, Phase 1, Phase 2, Phase 3, and Phase 4 found
 - reusable active-front work lists across CFL selection and front advancement
 - the original `wildfire_demo` smoke surface
 
-The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog. Runtime ingest remains preprocessed-data-first, but the repo now includes optional offline GIS stages for generic raw landscape GeoTIFF reprojection/alignment and raw weather GeoTIFF preprocessing, plus provider-specific LANDFIRE adapters for explicit direct-fuel manifests, local bundle autodiscovery, and LFPS remote-download products before the engine loads the final package. The roadmap continues to prioritize the remaining data, integration, performance, and planning surfaces ahead of further fire-physics work.
+The simulation still uses lightweight stochastic spotting and other bounded heuristics around the standard catalog. Runtime ingest remains preprocessed-data-first, but the repo now includes optional offline GIS stages for generic raw landscape GeoTIFF reprojection/alignment and broader raster-weather preprocessing through a backward-compatible GeoTIFF entrypoint plus explicit path, subdataset, and band selectors, along with provider-specific LANDFIRE adapters for explicit direct-fuel manifests, local bundle autodiscovery, and LFPS remote-download products before the engine loads the final package. The roadmap continues to prioritize the remaining data, integration, performance, and planning surfaces ahead of further fire-physics work.
 
 ## Build And Validate
 
@@ -107,6 +107,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Co
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_geotiff\Debug\ingest_sample\weather\weather.manifest
 ```
 
+Optional raster-weather NetCDF workflow:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_raster.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Weather out\prepared_weather_raster\Debug\ingest_sample\weather\weather.manifest
+```
+
 Useful benchmark options:
 
 ```powershell
@@ -116,7 +124,7 @@ powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration De
 powershell -ExecutionPolicy Bypass -File scripts\benchmark.ps1 -Configuration Debug -Scenario interactive_medium -Repeat 2 -Phases
 ```
 
-The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. WSL is a validated editing surface for this repo, but the canonical build/test path there still goes through the Windows PowerShell entrypoints shown above so Visual Studio tool discovery stays consistent. `scripts\install_gis_deps.ps1` installs the optional Python GIS dependency set from [`requirements-gis.txt`](requirements-gis.txt) into the active Python environment and verifies that `rasterio` imports cleanly before the raw landscape GeoTIFF, raw weather GeoTIFF, explicit LANDFIRE manifest, LANDFIRE bundle, or LFPS workflows are used. `scripts\prepare_landscape_landfire_lfps.ps1` now defaults to the checked-in LFPS-style archive fixture for deterministic local validation, but it can also run the live LFPS submit/status/download path when a source manifest is supplied without `-DownloadArchive`. The hardened LFPS path emits `lfps\lfps_run.json` with resolved layers, job state, download details, and emitted outputs; supports `-ResumeJobId` for continued live polling, `-ReuseExistingArchive` for downstream reruns from a cached archive, and `-SkipHealthCheck` when the caller wants to bypass the default live preflight; and can resolve acronym-based layers through the live LFPS `/api/products` catalog or the checked-in local catalog fixture. The official LFPS `healthCheck` and `products` endpoints were both reachable from WSL on March 16, 2026. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest, and `-Phases` adds opt-in `BENCHMARK_PHASES` output for hotspot review.
+The managed core scripts locate Visual Studio's bundled `cmake.exe` and `ctest.exe`, so they do not require those tools to be on `PATH`. WSL is a validated editing surface for this repo, but the canonical build/test path there still goes through the Windows PowerShell entrypoints shown above so Visual Studio tool discovery stays consistent. `scripts\install_gis_deps.ps1` installs the optional Python GIS dependency set from [`requirements-gis.txt`](requirements-gis.txt) into the active Python environment and verifies that `rasterio` imports cleanly before the raw landscape GeoTIFF, broader raster-weather, explicit LANDFIRE manifest, LANDFIRE bundle, or LFPS workflows are used. `scripts\prepare_weather_raster.ps1` now validates a broader raster-weather seam through explicit path, subdataset, and band selectors backed by the installed GDAL drivers, while `scripts\prepare_weather_geotiff.ps1` remains as the compatibility wrapper for the original raw-weather GeoTIFF fixture. `scripts\prepare_landscape_landfire_lfps.ps1` now defaults to the checked-in LFPS-style archive fixture for deterministic local validation, but it can also run the live LFPS submit/status/download path when a source manifest is supplied without `-DownloadArchive`. The hardened LFPS path emits `lfps\lfps_run.json` with resolved layers, job state, download details, and emitted outputs; supports `-ResumeJobId` for continued live polling, `-ReuseExistingArchive` for downstream reruns from a cached archive, and `-SkipHealthCheck` when the caller wants to bypass the default live preflight; and can resolve acronym-based layers through the live LFPS `/api/products` catalog or the checked-in local catalog fixture. The official LFPS `healthCheck` and `products` endpoints were both reachable from WSL on March 16, 2026. The Unreal workflow assumes the aligned local engine root at `D:\UE571`. Repeated benchmark runs now emit a `BENCHMARK_SUMMARY` line and fail if identical repeats disagree on digest, and `-Phases` adds opt-in `BENCHMARK_PHASES` output for hotspot review.
 
 ## Fuel Catalog Provenance
 
@@ -132,7 +140,7 @@ The runtime does not parse the CSV at startup. `src/fuel.cpp` contains the compi
 
 ## Landscape And Weather Ingest
 
-Phase 2 now provides a manifest-driven ingest contract plus six preparation paths:
+Phase 2 now provides a manifest-driven ingest contract plus seven preparation paths:
 
 - runtime ingest API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
 - runtime ingest implementation: [`src/ingest.cpp`](src/ingest.cpp)
@@ -141,12 +149,14 @@ Phase 2 now provides a manifest-driven ingest contract plus six preparation path
 - aligned-raster builder script: [`scripts/prepare_landscape.ps1`](scripts/prepare_landscape.ps1)
 - raw-GeoTIFF builder script: [`scripts/prepare_landscape_geotiff.ps1`](scripts/prepare_landscape_geotiff.ps1)
 - raw-weather GeoTIFF builder script: [`scripts/prepare_weather_geotiff.ps1`](scripts/prepare_weather_geotiff.ps1)
+- raster-weather builder script: [`scripts/prepare_weather_raster.ps1`](scripts/prepare_weather_raster.ps1)
 - LANDFIRE builder script: [`scripts/prepare_landscape_landfire.ps1`](scripts/prepare_landscape_landfire.ps1)
 - LANDFIRE bundle builder script: [`scripts/prepare_landscape_landfire_bundle.ps1`](scripts/prepare_landscape_landfire_bundle.ps1)
 - LANDFIRE LFPS builder script: [`scripts/prepare_landscape_landfire_lfps.ps1`](scripts/prepare_landscape_landfire_lfps.ps1)
 - optional GIS dependency installer: [`scripts/install_gis_deps.ps1`](scripts/install_gis_deps.ps1)
 - GeoTIFF preprocessing tool: [`tools/prepare_landscape_geotiff.py`](tools/prepare_landscape_geotiff.py)
 - weather preprocessing tool: [`tools/prepare_weather_geotiff.py`](tools/prepare_weather_geotiff.py)
+- raster-weather preprocessing tool: [`tools/prepare_weather_raster.py`](tools/prepare_weather_raster.py)
 - LANDFIRE adapter tool: [`tools/prepare_landscape_landfire.py`](tools/prepare_landscape_landfire.py)
 - LANDFIRE bundle autodiscovery tool: [`tools/prepare_landscape_landfire_bundle.py`](tools/prepare_landscape_landfire_bundle.py)
 - LANDFIRE LFPS tool: [`tools/prepare_landscape_landfire_lfps.py`](tools/prepare_landscape_landfire_lfps.py)
@@ -154,11 +164,12 @@ Phase 2 now provides a manifest-driven ingest contract plus six preparation path
 - checked-in aligned fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
 - checked-in raw GeoTIFF fixture: [`data/fixtures/geotiff_sample/`](data/fixtures/geotiff_sample)
 - checked-in raw weather GeoTIFF fixture: [`data/fixtures/weather_geotiff_sample/`](data/fixtures/weather_geotiff_sample)
+- checked-in raster-weather fixture: [`data/fixtures/weather_raster_sample/`](data/fixtures/weather_raster_sample)
 - checked-in LANDFIRE fixture: [`data/fixtures/landfire_sample/`](data/fixtures/landfire_sample)
 - checked-in LANDFIRE bundle fixture: [`data/fixtures/landfire_bundle_sample/`](data/fixtures/landfire_bundle_sample)
 - checked-in LANDFIRE LFPS fixture: [`data/fixtures/landfire_lfps_sample/`](data/fixtures/landfire_lfps_sample)
 
-The runtime ingest layer is load-time only. It normalizes landscape/weather packages into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. The preparation builders now support aligned vegetation-class rasters plus an explicit mapping CSV, generic raw GeoTIFF rasters that need reprojection and alignment, provider-specific LANDFIRE manifests that point at direct FBFM40-style fuel rasters and auto-generate the identity mapping needed by the existing package builder, local LANDFIRE bundle directory or zip inputs that autodiscover those same provider rasters and emit the existing LANDFIRE manifest seam, LFPS source manifests that can submit/poll/download a remote LANDFIRE Product Service archive or replay a checked-in LFPS-style archive before emitting that same seam while recording run metadata and optionally resolving layer acronyms through the LFPS catalog, and raw GeoTIFF weather frame sets that align into the existing runtime weather-manifest seam. Weather input can arrive either as the original scalar CSV, as a gridded Arc ASCII weather manifest, or through the optional raw-weather GeoTIFF preprocessing path that emits that same manifest format. Broader operational weather-product parsing remains later data-pipeline work, and live LFPS end-to-end submit validation still depends on a user-owned email address and the external job queue.
+The runtime ingest layer is load-time only. It normalizes landscape/weather packages into engine-native `LandscapeStatic` grids and weather keyframes before the simulation loop starts. The preparation builders now support aligned vegetation-class rasters plus an explicit mapping CSV, generic raw GeoTIFF rasters that need reprojection and alignment, provider-specific LANDFIRE manifests that point at direct FBFM40-style fuel rasters and auto-generate the identity mapping needed by the existing package builder, local LANDFIRE bundle directory or zip inputs that autodiscover those same provider rasters and emit the existing LANDFIRE manifest seam, LFPS source manifests that can submit/poll/download a remote LANDFIRE Product Service archive or replay a checked-in LFPS-style archive before emitting that same seam while recording run metadata and optionally resolving layer acronyms through the LFPS catalog, and broader raster-weather source manifests that select explicit path, subdataset, and band combinations before emitting the same runtime weather-manifest seam. Weather input can now arrive either as the original scalar CSV, as a gridded Arc ASCII weather manifest, through the raw-weather GeoTIFF preprocessing path, or through the broader raster-weather adapter validated with a checked-in NetCDF fixture. The remaining weather gap is provider-specific download or metadata automation rather than another runtime format seam, and live LFPS end-to-end submit validation still depends on a user-owned email address and the external job queue.
 
 ## Messaging Bridge
 
@@ -189,17 +200,18 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 - `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, scenario-prep surfaces, and messaging/bridge surfaces
 - `src/`: core spread kernel, verified fuel catalog, ingest normalization, scenario preparation, messaging/bridge runtime, geometry, moisture/weather logic, and validation support code
 - `examples/demo_main.cpp`: smoke/demo executable
-- `tools/`: benchmark runner, ingest smoke executable, landscape package builders, the raw landscape GeoTIFF, raw weather GeoTIFF, explicit LANDFIRE, LANDFIRE bundle, and LFPS preprocessing tools, bridge/runtime tools, and reusable benchmark scenarios
+- `tools/`: benchmark runner, ingest smoke executable, landscape package builders, the raw landscape GeoTIFF, raw weather GeoTIFF compatibility, generalized raster-weather, explicit LANDFIRE, LANDFIRE bundle, and LFPS preprocessing tools, bridge/runtime tools, and reusable benchmark scenarios
 - `tests/`: repo-owned test harness plus focused unit/integration tests
 - `scripts/`: managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/prepare-weather-geotiff/prepare-landscape-landfire/prepare-landscape-landfire-bundle/prepare-landscape-landfire-lfps/ingest-smoke/protocol-smoke/demo-smoke/benchmark/Unreal entrypoints
 - `data/fuel/`: checked-in canonical fuel source tables used for provenance and validation
 - `data/fixtures/ingest_sample/`: checked-in aligned ingest inputs for importer validation and smoke coverage
 - `data/fixtures/geotiff_sample/`: checked-in raw GeoTIFF inputs for optional GIS-prep smoke coverage
 - `data/fixtures/weather_geotiff_sample/`: checked-in raw weather GeoTIFF inputs for optional weather-prep smoke coverage
+- `data/fixtures/weather_raster_sample/`: checked-in broader raster-weather inputs for NetCDF-backed weather-prep smoke coverage
 - `data/fixtures/landfire_sample/`: checked-in provider-style LANDFIRE manifest input for direct-fuel smoke coverage
 - `data/fixtures/landfire_bundle_sample/`: checked-in provider-style LANDFIRE bundle archive for autodiscovery smoke coverage
 - `data/fixtures/landfire_lfps_sample/`: checked-in provider-style LFPS manifest plus multiband archive for remote-download smoke coverage
-- `requirements-gis.txt`: optional Python GIS dependency pinning for the raw landscape GeoTIFF, raw weather GeoTIFF, and LANDFIRE workflows
+- `requirements-gis.txt`: optional Python GIS dependency pinning for the raw landscape GeoTIFF, raster-weather, and LANDFIRE workflows
 - `docs/`: roadmap, planning SOP, toolchain notes, ingest contract notes, provenance notes, Unreal workflow notes, and focused phase plans
 - `ue_client/`: Unreal project, runtime module, and repo-owned demo client code
 - `MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities
@@ -208,16 +220,18 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 
 ## Performance Snapshot
 
-Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the Phase 2 raw-GeoTIFF follow-up, the raw-weather GeoTIFF follow-up, the LANDFIRE adapter validation, the LANDFIRE bundle autodiscovery validation, and the LFPS remote-download validation:
+Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the Phase 2 raw-GeoTIFF follow-up, the broader raster-weather follow-up, the LANDFIRE adapter validation, the LANDFIRE bundle autodiscovery validation, and the LFPS remote-download plus hardening validation:
 
 - raw GeoTIFF prep: `GEOTIFF_SOURCE_READY ... width=4 height=3 cell_size_m=30`
-- raw weather prep: `GEOTIFF_WEATHER_READY ... frames=2 width=4 height=3 cell_size_m=30`
+- raw weather GeoTIFF prep: `RASTER_WEATHER_READY ... source_format=wf_geotiff_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
+- raster weather prep: `RASTER_WEATHER_READY ... source_format=wf_raster_weather_source_v1 frames=2 width=4 height=3 cell_size_m=30`
 - LANDFIRE source prep: `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - LANDFIRE bundle prep: `LANDFIRE_BUNDLE_READY ... slope_mode=direct_components discovered_layers=7`
 - LANDFIRE LFPS prep: `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7`
 - landscape package prep: `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
 - ingest smoke through the emitted raw-GeoTIFF package: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
-- ingest smoke through the emitted raw-weather manifest: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=81ab3321ce84a3af`
+- ingest smoke through the emitted raw-weather GeoTIFF manifest: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=81ab3321ce84a3af`
+- ingest smoke through the emitted raster-weather manifest: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=81ab3321ce84a3af`
 - ingest smoke through the emitted LANDFIRE package: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
 - ingest smoke through the emitted LANDFIRE bundle package: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`
 - ingest smoke through the emitted LFPS package: `INGEST_SMOKE ... burning_cells=7 burned_cells=1 burned_area_acres=1.77916 digest=d90591dcdc092a2c`

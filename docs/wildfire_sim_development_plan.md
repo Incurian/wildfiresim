@@ -165,7 +165,9 @@ The next landed follow-up is the LFPS remote download automation path documented
 
 The next landed follow-up is the LFPS operational hardening path documented in `docs/2026-03-16_phase2_lfps_operational_hardening_plan.md`.
 
-The next remaining data-pipeline gap is broader operational weather-product support that should sit on top of the same offline seam.
+The next landed follow-up is the broader raster-weather operational adapter documented in `docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`.
+
+The next remaining weather gap is provider-specific metadata or download automation on top of that same offline seam. Live LFPS end-to-end submit smoke also still depends on a user-owned email address plus the external job queue.
 
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 
