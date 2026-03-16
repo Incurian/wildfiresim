@@ -14,12 +14,14 @@ Primary surfaces:
 - `src/scenario_prep.cpp`
 - `tools/prepare_landscape_landfire.py`
 - `tools/prepare_landscape_landfire_bundle.py`
+- `tools/prepare_landscape_landfire_lfps.py`
 - `tools/prepare_landscape_geotiff.py`
 - `tools/prepare_weather_geotiff.py`
 - `scripts/prepare_landscape.ps1`
 - `scripts/install_gis_deps.ps1`
 - `scripts/prepare_landscape_landfire.ps1`
 - `scripts/prepare_landscape_landfire_bundle.ps1`
+- `scripts/prepare_landscape_landfire_lfps.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
 - `scripts/prepare_weather_geotiff.ps1`
 
@@ -193,6 +195,42 @@ Rules:
 - otherwise slope is derived from elevation
 - the bundle tool emits a generated `wf_landfire_landscape_source_v1` manifest, then the existing LANDFIRE adapter, GeoTIFF preprocessor, and landscape builder emit the final runtime package
 
+### LANDFIRE LFPS source manifest
+
+The repo also supports an LFPS-driven preparation entrypoint through `tools/prepare_landscape_landfire_lfps.py` and `scripts/prepare_landscape_landfire_lfps.ps1`.
+
+Required keys:
+
+- `format=wf_landfire_lfps_source_v1`
+- `email`
+- `area_of_interest`
+- `area_of_interest_coordinate_system`
+- `elevation_layer`
+- `slope_degrees_layer`
+- `aspect_degrees_layer`
+- `fuel_model_id_layer`
+- `canopy_cover_pct_layer`
+- `canopy_base_height_dm_layer`
+- `canopy_bulk_density_gpm3_layer`
+
+Optional keys:
+
+- `api_base_url`
+- `output_projection`
+- `output_resolution`
+- `resample_method`
+- `burnable_mask_layer`
+- `fuel_model_id_nodata`
+
+Rules:
+
+- the manifest records LFPS job inputs rather than local raster paths
+- the required layer-role keys define the exact `Layer_List` order used for live LFPS submission and fallback band mapping
+- when `scripts/prepare_landscape_landfire_lfps.ps1` runs without `-DownloadArchive`, the tool submits the LFPS job, polls the job status, downloads the returned zip archive, extracts the multiband GeoTIFF, and emits a generated `wf_landfire_landscape_source_v1` manifest
+- when `-DownloadArchive` is provided, the tool replays a local LFPS-style zip archive for deterministic validation through the same downstream seam
+- LFPS slope/aspect products are converted back into direct `slope_x_permille` and `slope_y_permille` rasters before the generated LANDFIRE manifest is emitted so the downstream package shape stays aligned with the existing validated landscape path
+- the LFPS tool emits a generated `wf_landfire_landscape_source_v1` manifest, then the existing LANDFIRE adapter, GeoTIFF preprocessor, and landscape builder emit the final runtime package
+
 ### Vegetation mapping CSV
 
 The mapping table must use the exact header:
@@ -325,6 +363,7 @@ Rules:
 - the offline raw-weather GeoTIFF preprocessor preserves the same weather scaling keys when it emits aligned Arc ASCII keyframes plus a runtime weather manifest
 - the offline LANDFIRE adapter preserves the same runtime seam by auto-generating a generic GeoTIFF source manifest plus an identity mapping CSV for direct fuel-model rasters
 - the offline LANDFIRE bundle autodiscovery step preserves that same seam by auto-generating a `wf_landfire_landscape_source_v1` manifest from a local directory or zip archive before reuse of the LANDFIRE adapter
+- the offline LFPS downloader preserves that same seam by downloading or replaying an LFPS archive, splitting the multiband GeoTIFF, converting slope/aspect back into direct slope components, and auto-generating a `wf_landfire_landscape_source_v1` manifest before reuse of the LANDFIRE adapter
 
 ## Sample Fixtures And Smoke Paths
 
@@ -335,6 +374,7 @@ Checked-in sample inputs live under:
 - `data/fixtures/weather_geotiff_sample/`
 - `data/fixtures/landfire_sample/`
 - `data/fixtures/landfire_bundle_sample/`
+- `data/fixtures/landfire_lfps_sample/`
 
 Aligned-raster smoke validation:
 
@@ -370,6 +410,14 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bund
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_bundle\Debug\ingest_sample\landscape\landscape.manifest
 ```
 
+LANDFIRE LFPS smoke validation:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_gis_deps.ps1
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug -Manifest out\prepared_landscape_landfire_lfps\Debug\ingest_sample\landscape\landscape.manifest
+```
+
 Raw-weather GeoTIFF smoke validation:
 
 ```powershell
@@ -388,6 +436,8 @@ The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py
 
 The managed LANDFIRE bundle prep script first runs `tools\prepare_landscape_landfire_bundle.py` to extract and autodiscover a local bundle archive under `out\prepared_landscape_landfire_bundle\<Configuration>\ingest_sample\autodiscovered`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
 
+The managed LFPS prep script first runs `tools\prepare_landscape_landfire_lfps.py` to either submit/poll/download a live LFPS job or replay a local LFPS-style archive under `out\prepared_landscape_landfire_lfps\<Configuration>\ingest_sample\lfps`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
+
 The same smoke path can also run the checked-in gridded weather fixture:
 
 ```powershell
@@ -396,12 +446,12 @@ powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration
 
 ## Current Limits
 
-- no true remote LANDFIRE download automation
+- live LFPS end-to-end smoke coverage still depends on a user-owned email address and the external LFPS job queue, even though the repo now has a real LFPS submit/status/download workflow plus deterministic archive-backed validation
 - local provider-style archive autodiscovery is now supported for bounded filename patterns, but broader provider/package variants are still not covered
 - provider-specific direct-fuel support currently assumes FBFM40-style fuel rasters; non-FBFM40 source classifications still require an explicit mapping CSV through the vegetation-source or generic GeoTIFF path
 - raw weather preprocessing currently supports explicit local rasterio-readable rasters through `wf_geotiff_weather_source_v1`; broader operational product families and external service automation are still missing
 - no runtime GIS parsing inside the solver loop
-- the optional raw-GeoTIFF, raw-weather GeoTIFF, explicit LANDFIRE, and LANDFIRE bundle paths depend on Python plus `rasterio` from `requirements-gis.txt`
+- the optional raw-GeoTIFF, raw-weather GeoTIFF, explicit LANDFIRE, LANDFIRE bundle, and LFPS paths depend on Python plus `rasterio` from `requirements-gis.txt`
 
 These exclusions are intentional. They keep runtime ingest lightweight while allowing heavier GIS reprojection and alignment to happen offline before the engine loads the final package.
 

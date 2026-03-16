@@ -1,0 +1,14 @@
+format=wf_landfire_lfps_source_v1
+email=sample@example.com
+area_of_interest=-121.00 37.00 -120.99 37.01
+area_of_interest_coordinate_system=4326
+output_projection=32610
+output_resolution=30
+elevation_layer=ELEV2020
+slope_degrees_layer=SLPD2020
+aspect_degrees_layer=ASP2020
+fuel_model_id_layer=240FBFM40
+canopy_cover_pct_layer=240CC
+canopy_base_height_dm_layer=240CBH
+canopy_bulk_density_gpm3_layer=240CBD
+fuel_model_id_nodata=99

@@ -48,6 +48,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 - optional rasterio-backed raw-weather GeoTIFF preprocessing into the same runtime weather-manifest seam
 - a provider-specific LANDFIRE manifest adapter that accepts direct FBFM40-style fuel rasters and auto-generates the identity mapping needed by the existing package builder
 - a local LANDFIRE bundle autodiscovery step that accepts a directory or zip archive, emits the existing LANDFIRE source manifest, and reuses the same downstream preparation path
+- an LFPS LANDFIRE downloader/preparation step that can submit a live LANDFIRE Product Service job or replay a checked-in LFPS-style archive before emitting that same LANDFIRE source manifest seam
 
 ## Standard inputs now in place
 
@@ -74,6 +75,7 @@ Phase 2 also adds a repo-owned ingest contract for preprocessed landscapes and w
 - raw weather GeoTIFF sample fixture bundle: [`data/fixtures/weather_geotiff_sample/`](data/fixtures/weather_geotiff_sample)
 - LANDFIRE sample fixture bundle: [`data/fixtures/landfire_sample/`](data/fixtures/landfire_sample)
 - LANDFIRE bundle sample fixture bundle: [`data/fixtures/landfire_bundle_sample/`](data/fixtures/landfire_bundle_sample)
+- LANDFIRE LFPS sample fixture bundle: [`data/fixtures/landfire_lfps_sample/`](data/fixtures/landfire_lfps_sample)
 - public importer API: [`include/wf/ingest.hpp`](include/wf/ingest.hpp)
 - offline prep API: [`include/wf/scenario_prep.hpp`](include/wf/scenario_prep.hpp)
 
@@ -87,7 +89,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 - moisture fields are spatially resolved but still use light-weight timelag relaxation instead of a full Nelson-class moisture model
 - once a burning cell is well inside the burned region and no longer touches positive `phi`, the runtime now advances it with a cheaper burn-fraction / intensity-decay path instead of re-solving full spread every step
 - large spread-work sets now use deterministic CFL sampling with conservative ROS inflation instead of exhaustive timestep scanning over every spread-work cell
-- runtime landscape ingest still consumes aligned Arc ASCII rasters; generic raw GeoTIFF support, raw-weather GeoTIFF support, the LANDFIRE direct-fuel adapter, and local LANDFIRE bundle autodiscovery all exist only in the optional offline rasterio preprocessing tools, and true remote LANDFIRE download automation is still not in the repo
+- runtime landscape ingest still consumes aligned Arc ASCII rasters; generic raw GeoTIFF support, raw-weather GeoTIFF support, the LANDFIRE direct-fuel adapter, local LANDFIRE bundle autodiscovery, and LFPS remote download automation all exist only in the optional rasterio preprocessing tools, and live end-to-end LFPS validation still depends on a user-owned email address plus the external job queue
 - weather ingest now supports scalar timelines, pre-aligned gridded Arc ASCII keyframes, and an optional raw-weather GeoTIFF preprocessing step, but it still does not parse broader operational product families or ingest external services directly
 - heat transfer, convection, and plume feedback are represented only indirectly through semi-empirical spread terms
 - no ember size spectrum or explicit firebrand lofting physics
@@ -97,7 +99,7 @@ The engine is still not a CFD or coupled atmosphere model. Important simplificat
 
 Priority has shifted away from additional fire-physics work until the remaining data, integration, and operational surfaces are in place.
 
-1. extend ingest and offline preprocessing where it still fits the realtime budget, starting with remote LANDFIRE/download automation or broader operational weather-product families on top of the new GeoTIFF and weather seams
+1. extend ingest and offline preprocessing where it still fits the realtime budget, starting with broader operational weather-product families and any additional operational hardening around the new LANDFIRE seams
 2. continue performance and operational hardening before adding more model complexity
 3. add optional ensemble / Monte Carlo mode after the realtime path is trustworthy
 4. defer further fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields

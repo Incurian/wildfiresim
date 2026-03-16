@@ -161,7 +161,9 @@ The next landed follow-up is the raw-weather GeoTIFF preprocessing path document
 
 The next landed follow-up is the local LANDFIRE bundle autodiscovery path documented in `docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`.
 
-The next remaining data-pipeline gap is true remote LANDFIRE/download automation and any broader operational weather-product support that should sit on top of the same offline seam.
+The next landed follow-up is the LFPS remote download automation path documented in `docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`.
+
+The next remaining data-pipeline gap is broader operational weather-product support that should sit on top of the same offline seam, plus any live-service hardening that proves necessary around the new LFPS workflow.
 
 ## Phase 3 - Messaging Contract, Bridge Runtime, And Reference Client
 

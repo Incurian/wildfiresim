@@ -16,7 +16,7 @@ This repo now has the first closed-loop interactive baseline for the realtime wi
 - active-band signed-distance front tracking
 - runtime suppression overlays
 - transport-agnostic core engine seams
-- load-time landscape/weather ingest for preprocessed inputs, offline vegetation-scenario package preparation, optional rasterio-backed landscape GeoTIFF preprocessing, optional rasterio-backed raw weather GeoTIFF preprocessing into the same runtime weather-manifest seam, a provider-specific LANDFIRE direct-fuel adapter, and local LANDFIRE bundle autodiscovery into the same runtime package seam
+- load-time landscape/weather ingest for preprocessed inputs, offline vegetation-scenario package preparation, optional rasterio-backed landscape GeoTIFF preprocessing, optional rasterio-backed raw weather GeoTIFF preprocessing into the same runtime weather-manifest seam, a provider-specific LANDFIRE direct-fuel adapter, local LANDFIRE bundle autodiscovery, and LFPS remote-download automation into the same runtime package seam
 - gridded Arc ASCII weather-keyframe ingest through a repo-owned weather manifest
 - a versioned JSON-line bridge protocol plus authoritative bridge runtime and reference client
 - a repo-owned Unreal 5.7 demo client with managed editor-build and headless smoke validation
@@ -36,7 +36,7 @@ Accuracy was upgraded where it still fits realtime interaction on consumer hardw
 - point-source acceleration
 - crown fire linkage
 - event-based spotting
-- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, vegetation-class-to-package preprocessing, optional raw landscape GeoTIFF reprojection/alignment, optional raw weather GeoTIFF preprocessing, a provider-specific LANDFIRE manifest adapter, and local LANDFIRE bundle autodiscovery before package emission
+- manifest-driven Arc ASCII landscape ingest, scalar weather CSV loading, vegetation-class-to-package preprocessing, optional raw landscape GeoTIFF reprojection/alignment, optional raw weather GeoTIFF preprocessing, a provider-specific LANDFIRE manifest adapter, local LANDFIRE bundle autodiscovery, and LFPS remote-download preparation before package emission
 
 ## Important truths for the next developer
 
@@ -49,14 +49,14 @@ This is materially better than the old heuristic, but it is still an operational
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver, even though runtime updates are now localized around the active region with per-cell catch-up
-- ingest is load-time only and still normalizes aligned Arc ASCII packages at runtime, but the repo now also includes optional offline rasterio-based landscape GeoTIFF, raw weather GeoTIFF, explicit LANDFIRE, and LANDFIRE bundle adapters that reproject, align, autodiscover, and package raw/provider inputs into the same runtime seams; true remote LANDFIRE download automation is still out of scope
+- ingest is load-time only and still normalizes aligned Arc ASCII packages at runtime, but the repo now also includes optional offline rasterio-based landscape GeoTIFF, raw weather GeoTIFF, explicit LANDFIRE, LANDFIRE bundle, and LFPS adapters that reproject, align, autodiscover, download, and package raw/provider inputs into the same runtime seams; live end-to-end LFPS validation is still partially external because it depends on a user-owned email address and the service job queue
 - the validated Unreal surface is the editor target plus the headless smoke loop; packaged game-target validation remains deferred
 - there is no coupled atmosphere/plume model
 - legacy fuel ID `0` is still a repo-local alias that maps to `99 / NB9` behavior for existing fixtures
 
 ## Recommended next work, in order
 
-1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting from true remote LANDFIRE download automation or broader operational weather-product families on top of the new raw-GeoTIFF landscape, weather, and local bundle preprocessing seams.
+1. Extend the data pipeline only where it still preserves the runtime ingest seam, starting from broader operational weather-product families and any additional operational hardening around the new raw-GeoTIFF, LANDFIRE, bundle, and LFPS preprocessing seams.
 2. Continue performance review only where repeated benchmark evidence clearly earns another landing.
 3. Add optional ensemble or alternate planning backends after the realtime path is trustworthy.
 4. Defer additional fire-physics changes until after the above, starting with perimeter/ignition handling, suppression tuning, or cleanup of remaining heuristic extension fields.
@@ -76,6 +76,7 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_geotiff.ps1 -
 powershell -ExecutionPolicy Bypass -File scripts\prepare_weather_geotiff.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_bundle.ps1 -Configuration Debug
+powershell -ExecutionPolicy Bypass -File scripts\prepare_landscape_landfire_lfps.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\ingest_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\protocol_smoke.ps1 -Configuration Debug
 powershell -ExecutionPolicy Bypass -File scripts\smoke_demo.ps1 -Configuration Debug
@@ -88,7 +89,7 @@ OpenMP support remains opt-in in CMake because it slowed the demo in this enviro
 
 ## Validation snapshot
 
-Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the raw-GeoTIFF ingest follow-up, the raw-weather GeoTIFF follow-up, the LANDFIRE adapter validation, and the LANDFIRE bundle autodiscovery validation:
+Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the raw-GeoTIFF ingest follow-up, the raw-weather GeoTIFF follow-up, the LANDFIRE adapter validation, the LANDFIRE bundle autodiscovery validation, and the LFPS remote-download validation:
 - protocol smoke:
   - `BRIDGE_READY`
   - `BRIDGE_SESSION_ACCEPTED`
@@ -109,6 +110,9 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
   - `LANDFIRE_SOURCE_READY ... fuel_ids=9`
 - LANDFIRE bundle prep:
   - `LANDFIRE_BUNDLE_READY ... slope_mode=direct_components discovered_layers=7`
+- LANDFIRE LFPS prep:
+  - live LFPS `healthCheck`: `{"message":"The service is up","success":true}`
+  - `LANDFIRE_LFPS_READY ... download_mode=archive job_id=offline layers=7`
 - landscape package prep:
   - `LANDSCAPE_PACKAGE_READY ... width=4 height=3 cell_size_m=30 mapped_cells=11 nodata_cells=1`
 - ingest smoke:
@@ -130,8 +134,9 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - the raw-weather GeoTIFF preparation path reproduced the checked-in gridded-weather ingest smoke digest after reprojection/alignment and weather-manifest emission
 - the LANDFIRE preparation path reproduced that same ingest smoke digest after identity mapping, reprojection/alignment, and package emission
 - the local LANDFIRE bundle preparation path reproduced that same ingest smoke digest after zip extraction, filename autodiscovery, and reuse of the existing LANDFIRE plus GeoTIFF preparation seams
+- the LFPS preparation path reproduced that same ingest smoke digest after archive replay, multiband GeoTIFF split, slope-component regeneration, and reuse of the existing LANDFIRE plus GeoTIFF preparation seams
 - the current core-runtime performance baseline remains the validated Phase 6 CFL-sampling numbers above
-- the next likely data-pipeline follow-up is true remote LANDFIRE/download automation or broader operational weather-product support on top of the new offline seams rather than another format rewrite
+- the next likely data-pipeline follow-up is broader operational weather-product support or LFPS operational hardening on top of the new offline seams rather than another format rewrite
 
 ## File map
 - `CMakeLists.txt`
@@ -167,6 +172,7 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - `tools/prepare_weather_geotiff.py`
 - `tools/prepare_landscape_landfire.py`
 - `tools/prepare_landscape_landfire_bundle.py`
+- `tools/prepare_landscape_landfire_lfps.py`
 - `tools/wf_bridge_main.cpp`
 - `tools/wf_protocol_client_main.cpp`
 - `tests/test_ingest.cpp`
@@ -177,6 +183,7 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - `data/fixtures/weather_geotiff_sample/`
 - `data/fixtures/landfire_sample/`
 - `data/fixtures/landfire_bundle_sample/`
+- `data/fixtures/landfire_lfps_sample/`
 - `data/fuel/scott_burgan_40_verified.csv`
 - `docs/landscape_weather_ingest.md`
 - `docs/fuel_catalog_provenance.md`
@@ -189,6 +196,7 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - `scripts/prepare_weather_geotiff.ps1`
 - `scripts/prepare_landscape_landfire.ps1`
 - `scripts/prepare_landscape_landfire_bundle.ps1`
+- `scripts/prepare_landscape_landfire_lfps.ps1`
 - `scripts/build_unreal_client.ps1`
 - `scripts/smoke_unreal_client.ps1`
 - `ue_client/`
