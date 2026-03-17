@@ -28,6 +28,7 @@ struct BridgeConfig {
     std::uint16_t port = 0;
     double sim_rate = 20.0;
     double wall_tick_s = 0.05;
+    // Bridge publishes latest-only frame snapshots at this cadence.
     double frame_publish_interval_s = 10.0;
     double run_for_s = 0.0;
     std::string server_name = "wildfire_bridge";
@@ -81,6 +82,7 @@ private:
 
     mutable std::mutex published_frame_mutex_;
     std::uint64_t published_frame_revision_ = 0;
+    // Shared latest-only frame payload copied into attached sessions.
     std::string published_frame_json_;
 
     mutable std::mutex sessions_mutex_;

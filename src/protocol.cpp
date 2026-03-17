@@ -13,6 +13,7 @@ namespace wf {
 
 namespace {
 
+// Tiny JSON helpers for the repo-owned wire schema; this stays intentionally dependency-light.
 class JsonValue;
 using JsonArray = std::vector<JsonValue>;
 using JsonObject = std::vector<std::pair<std::string, JsonValue>>;

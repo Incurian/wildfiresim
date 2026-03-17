@@ -292,6 +292,7 @@ FString MakeDozerLineCommandMessage(
   const TSharedRef<FJsonObject> Payload = MakeShared<FJsonObject>();
   Payload->SetStringField(TEXT("command_type"), TEXT("dozer_line"));
   Payload->SetObjectField(TEXT("line"), MakePolylineObject(StartM, EndM, WidthM));
+  // Observer hotkeys use a strong but temporary line effect; these are client authoring defaults.
   Payload->SetNumberField(TEXT("barrier_strength"), 0.95);
   Payload->SetNumberField(TEXT("effectiveness_decay_s"), 8.0 * 3600.0);
   Payload->SetStringField(TEXT("label"), Label);
@@ -299,4 +300,3 @@ FString MakeDozerLineCommandMessage(
 }
 
 }  // namespace WildfireUEClient
-

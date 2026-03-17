@@ -29,7 +29,9 @@ class WILDFIREUECLIENT_API UWildfireClientSubsystem : public UGameInstanceSubsys
   bool SendPing();
   bool SendIgnitePointCommand(const FVector2D& CenterM, double RadiusM, const FString& Label);
   bool SendDozerLineCommand(const FVector2D& StartM, const FVector2D& EndM, double WidthM, const FString& Label);
+  // Returns the latest cached frame only; older revisions are intentionally overwritten.
   bool GetLatestFrame(WildfireUEClient::FWildfireFrame& OutFrame) const;
+  // Render actors call this after presenting a revision so smoke mode can verify real rendering.
   void NotifyRenderUpdate(uint64 Revision);
 
   EWildfireClientConnectionState GetConnectionState() const;

@@ -211,6 +211,7 @@ struct ParsedArcAscii {
             if (!(row_stream >> value)) {
                 throw std::runtime_error("Arc ASCII raster row has fewer columns than declared: " + path.string());
             }
+            // Arc ASCII rows are top-down; engine grids index y from the lower-left origin.
             const std::size_t target_y = parsed.spec.height - 1U - row;
             parsed.values[target_y * parsed.spec.width + col] = value;
         }
@@ -562,4 +563,3 @@ PreparedLandscapePackage prepareLandscapePackage(
 }
 
 } // namespace wf
-

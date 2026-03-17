@@ -6,6 +6,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 $requirementsPath = Resolve-Path (Join-Path $PSScriptRoot "..\requirements-gis.txt")
+# Pin pip/rasterio temp files to a repo-local directory to avoid Windows temp-path and permission issues.
 $tmpRoot = Join-Path (Resolve-Path (Join-Path $PSScriptRoot "..")) "out\tmp\pip"
 New-Item -ItemType Directory -Force -Path $tmpRoot | Out-Null
 $env:TMP = $tmpRoot

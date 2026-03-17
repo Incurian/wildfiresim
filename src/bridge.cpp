@@ -202,6 +202,7 @@ void BridgeRuntime::simulationLoop() {
 void BridgeRuntime::publishFrameLocked() {
     FrameMessage payload;
     payload.summary = engine_.summary();
+    // Bridge v1 always republishes the latest frame summary without tile payloads.
     payload.frame = engine_.buildFrameDelta(false);
 
     ProtocolMessage message;
@@ -385,6 +386,7 @@ void BridgeRuntime::sessionLoop(const std::shared_ptr<SessionState>& session) {
             if (session->attached) {
                 std::lock_guard<std::mutex> frame_lock(published_frame_mutex_);
                 if (published_frame_revision_ > session->known_frame_revision && !published_frame_json_.empty()) {
+                    // Slow clients only keep the newest frame; older unsent frames are intentionally dropped.
                     session->latest_frame = PendingWrite{published_frame_json_, 0U};
                     session->known_frame_revision = published_frame_revision_;
                 }
@@ -417,6 +419,7 @@ void BridgeRuntime::sessionLoop(const std::shared_ptr<SessionState>& session) {
             }
 
             if (wait.writable) {
+                // Drain control traffic first so handshakes and command acks are not starved by frame churn.
                 while (!session->control_messages.empty()) {
                     if (!flushPending(session->control_messages.front())) {
                         break;

@@ -60,7 +60,7 @@ struct EngineConfig {
     bool stream_tile_payloads = true;
     float terrain_wind_effect_scale = 0.35f;
 
-    // Event-model controls.
+    // Spotting event-model controls.
     double spotting_interval_s = 10.0;
     float spotting_min_intensity_kwpm = 1800.0f;
     float spotting_max_distance_m = 1800.0f;
@@ -96,6 +96,7 @@ struct EngineConfig {
     float spotting_ignition_probability_max = 0.92f;
     float spotting_min_travel_speed_mps = 5.0f;
     float spotting_travel_wind_multiplier = 2.0f;
+    // Phase-timing counters are disabled by default because they add measurement overhead.
     bool enable_phase_timing = false;
 };
 
@@ -153,7 +154,9 @@ public:
     void advanceTo(double target_time_s);
 
     [[nodiscard]] SnapshotSummary summary() const;
+    // Consumes the buffered applied-command metadata after composing the frame.
     [[nodiscard]] FrameDelta buildFrameDelta(bool include_tile_payloads);
+    // Mirrors buildFrameDelta() without consuming applied-command metadata.
     [[nodiscard]] FrameDelta peekFrameDelta(bool include_tile_payloads) const;
 
     [[nodiscard]] const DynamicFields& dynamicFields() const { return dynamic_; }

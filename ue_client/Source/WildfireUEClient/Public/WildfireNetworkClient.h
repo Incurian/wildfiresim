@@ -24,6 +24,7 @@ class WILDFIREUECLIENT_API FWildfireNetworkClient final {
   FWildfireNetworkClient(const FWildfireNetworkClient&) = delete;
   FWildfireNetworkClient& operator=(const FWildfireNetworkClient&) = delete;
 
+  // Performs the hello/attach handshake and caches the welcome/attached responses.
   bool Connect(const FWildfireNetworkClientConfig& Config, FString& OutError);
   void Disconnect();
 
@@ -48,6 +49,7 @@ class WILDFIREUECLIENT_API FWildfireNetworkClient final {
     FString& OutError
   );
 
+  // Drains currently available newline-delimited messages without waiting for new traffic.
   bool PollMessages(TArray<FWildfireWireMessage>& OutMessages, FString& OutError);
 
  private:

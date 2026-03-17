@@ -316,6 +316,7 @@ def reproject_array(selector: RasterSelector, target: dict) -> tuple[numpy.ndarr
 
 def write_arc_ascii(path: Path, array: numpy.ndarray, transform: Affine, nodata: float) -> None:
     xllcorner = transform.c
+    # Arc ASCII stores the lower-left corner; rasterio's affine is top-left, so shift by nrows * pixel_height.
     yllcorner = transform.f + transform.e * array.shape[0]
     cellsize = abs(transform.a)
     with path.open("w", newline="", encoding="utf-8") as output:

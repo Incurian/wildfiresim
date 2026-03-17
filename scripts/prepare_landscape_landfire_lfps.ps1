@@ -57,6 +57,7 @@ if (-not (Test-Path $OutputDir)) {
 $resolvedOutput = (Resolve-Path $OutputDir).Path
 
 if ($ReuseExistingArchive) {
+  # Reusing the archive keeps the LFPS download cache and run metadata, but regenerates downstream outputs.
   foreach ($downstreamDirName in @("generated", "aligned", "landscape")) {
     $downstreamDir = Join-Path $resolvedOutput $downstreamDirName
     if (Test-Path $downstreamDir) {

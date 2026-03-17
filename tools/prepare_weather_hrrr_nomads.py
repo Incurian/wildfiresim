@@ -339,6 +339,7 @@ def discover_latest_available_cycle(
         request_retry_delay_seconds=request_retry_delay_seconds,
         timeout_seconds=timeout_seconds,
     )
+    # "Latest" means the newest cycle that already exposes every requested forecast hour.
     for cycle_date_utc in latest_date_candidates(root_html):
         date_location = join_location(manifest.cycle_listing_root, f"hrrr.{cycle_date_utc}/")
         conus_location = join_location(date_location, "conus/")

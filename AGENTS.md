@@ -362,6 +362,7 @@ For continuity on the current effort, start from:
 - Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
 - Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
 - Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
+- Code comment audit slice: [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -381,49 +382,32 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-16 - user-facing path genericization documented locally
+### 2026-03-17 - code comment audit cleanup validated locally
 
 - Branch: `master`
 - Active user instruction:
-  - continue executing until the project is complete or a real blocker requires user intervention
-  - minor user interruptions for status or clarification should not stop forward execution
-  - record every newly created or loaded focused plan in `AGENTS.md` along with current status
-  - do not force-kill processes that were not started in this session, especially Unreal Engine processes
-  - use timeless decision theory to deconflict with the parallel `D:\spaceswarm` agent and prefer actions that remain safe under symmetry
-  - when Unreal-aligned work arrives later, use `D:\spaceswarm\docs\unreal_lessons_learned.md` and `D:\spaceswarm\ue_client\README.md` as the first local references
-  - commit frequently and include explicit checkpoint commit items in focused plans when the slice is substantial
+  - audit all authored code for comment quality and correctness
+  - fix stale comments, low-value comments, and missing explanations where behavior is easy to misread
 - Base head before this slice:
-  - `1168c07` (`Add first-time setup guide`)
+  - `50dff1d` (`Refresh path genericization handoff`)
 - Landed slice:
-  - normalized the user-facing docs away from machine-specific absolute paths, replacing local repo, Unreal, Python, and WSL executable paths with generic placeholders and parameter-driven guidance
+  - audited the authored code comment surface across core C++, bridge/protocol, tools/scripts, tests, and Unreal code
+  - added concise comments for consumptive frame semantics, latest-only delivery, deterministic spotting, Arc ASCII origin flips, provider fallbacks, and Unreal handshake/smoke behavior
+  - removed one low-value trivial test comment
 - Plan and reference docs:
-  - [`docs/2026-03-16_user_facing_path_genericization_plan.md`](docs/2026-03-16_user_facing_path_genericization_plan.md)
-  - [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
-  - [`docs/first_time_setup.md`](docs/first_time_setup.md)
-  - [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
-  - [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
-  - [`docs/unreal_client.md`](docs/unreal_client.md)
-  - [`README.md`](README.md)
-  - [`docs/README.md`](docs/README.md)
-  - [`scripts/README.md`](scripts/README.md)
+  - [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
   - [`AGENTS.md`](AGENTS.md)
-- Implemented locally before and including this slice:
-  - normalized user-facing WSL examples to a generic `WIN_PWSH` pattern instead of one local PowerShell installation path
-  - normalized Unreal docs to use `-EngineRoot <your-unreal-root>` guidance instead of a fixed local engine folder
-  - normalized user-facing validation notes to use `<repo-root>` and `<python-env>` placeholders where the old wording embedded local absolute paths
 - Current status:
-  - clean `master` at `94d73d3` (`Genericize user-facing path references`)
-  - user-facing docs no longer assume one machine's repo root, Unreal install root, Python environment path, or WSL PowerShell path
-  - the first-time setup guide remains the canonical fresh-machine onboarding path, but it now uses generic placeholders and parameter-driven guidance
+  - comment-only cleanup is validated locally in the worktree
+  - no engine, protocol, importer, or Unreal behavior changed in this slice
 - Validation status:
-  - docs-only slice; no runtime or build logic changed
-  - literal scans across the user-facing docs no longer report `D:\UE571`, `E:\wildfiresim`, `C:\Users\inc`, `D:\spaceswarm`, or `/mnt/c/Program Files/PowerShell/7/pwsh.exe`
+  - comment-only slice; no runtime or build logic changed
   - `git diff --check`: passed
 - Next gate:
-  - user review on whether any other release-polish docs still need cleanup before a `v1` call
+  - commit the comment-audit cleanup slice
 
 ## Scratch Pad
 
-2026-03-16 19:02 CDT
-user-facing docs now use generic placeholders and parameters instead of this machine's absolute repo, Unreal, Python, and WSL PowerShell paths; committed in `94d73d3`
+2026-03-17 00:44 CDT
+comment audit cleanup is validated locally in the worktree; next step is committing the slice and refreshing this handoff to the resulting head
 

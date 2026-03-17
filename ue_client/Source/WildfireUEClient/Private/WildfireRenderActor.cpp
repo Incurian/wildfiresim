@@ -54,6 +54,7 @@ void AWildfireRenderActor::Tick(float DeltaSeconds) {
   const int32 SampleCount = FMath::Min(Frame.FrontSamples.Num(), MaxRenderedSamples);
   for (int32 Index = 0; Index < SampleCount; ++Index) {
     const WildfireUEClient::FWildfireFrontSample& Sample = Frame.FrontSamples[Index];
+    // This is schematic rendering: XY is world meters in UE centimeters, and Z is a visibility cue from ROS.
     const FVector LocationCm(
       Sample.WorldPositionM.X * WorldToCentimeters,
       Sample.WorldPositionM.Y * WorldToCentimeters,

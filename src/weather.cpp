@@ -81,6 +81,7 @@ void updateMoistureCell(
     const float live_herb_target = std::clamp(1.20f - 0.85f * drought + 0.10f * (sample.rh_pct / 100.0f), 0.30f, 1.40f);
     const float live_woody_target = std::clamp(1.30f - 0.45f * drought + 0.08f * (sample.rh_pct / 100.0f), 0.55f, 1.60f);
 
+    // Live fuels get the same rain/timelag pulse first, then drift toward a slower drought equilibrium.
     fields.live_herb[idx] = std::clamp(relax_component(fields.live_herb[idx], 96.0f, 0.08f, 2.50f), 0.25f, 2.50f);
     fields.live_woody[idx] = std::clamp(relax_component(fields.live_woody[idx], 240.0f, 0.04f, 2.80f), 0.45f, 2.80f);
 

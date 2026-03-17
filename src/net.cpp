@@ -68,6 +68,7 @@ void closeNative(NativeSocket socket_handle) {
 
 void ensureSocketSystem() {
 #ifdef _WIN32
+    // Winsock needs one process-wide startup; POSIX sockets do not.
     static const bool initialized = []() {
         WSADATA wsa_data{};
         const int rc = WSAStartup(MAKEWORD(2, 2), &wsa_data);

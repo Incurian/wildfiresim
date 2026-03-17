@@ -420,6 +420,7 @@ void WildfireEngine::advanceTo(double target_time_s) {
                 break;
             }
 
+            // When nothing is actively burning or decaying, jump directly to the next command time.
             const double next_command_time_s = commandTime(command_queue_.front().payload);
             if (next_command_time_s > sim_time_s_ + 1.0e-9) {
                 sim_time_s_ = std::min(target_time_s, next_command_time_s);
@@ -686,6 +687,7 @@ void WildfireEngine::decayOverlays(double dt_s) {
     next_decay_indices.reserve(overlay_decay_indices_.size());
 
     auto decay_one = [dt](float& value, float& lambda) {
+        // Remove cells from the sparse decay list once every decaying overlay is effectively zero.
         if (value <= 0.0f) {
             value = 0.0f;
             lambda = 0.0f;
@@ -791,6 +793,7 @@ std::vector<TileCoord> WildfireEngine::buildActiveTileCandidates() const {
     std::vector<TileCoord> candidates;
 
     auto add_with_halo = [&](const TileCoord& tile) {
+        // Include a halo so the front can grow across tile boundaries before the next rebuild.
         const int min_tx = std::max(0, tile.x - halo_tiles);
         const int min_ty = std::max(0, tile.y - halo_tiles);
         const int max_tx = std::min(tiles_x - 1, tile.x + halo_tiles);
@@ -911,6 +914,7 @@ void WildfireEngine::updateMoistureIfDue(double dt_s) {
     const double step_end_time_s = sim_time_s_ + dt_s;
 
     if (next_moisture_update_time_s_ <= sim_time_s_ + 1.0e-9) {
+        // The first call after reset catches moisture through the whole current step window.
         const auto indices = buildMoistureUpdateIndices();
         catchUpMoistureTo(step_end_time_s, indices);
         next_moisture_update_time_s_ = sim_time_s_ + interval_s;
@@ -983,6 +987,7 @@ double WildfireEngine::computeStableDt(const std::vector<ActiveFrontWorkItem>& w
         spread_item_count += static_cast<std::size_t>(item.requires_spread);
     }
 
+    // Sample large front-work sets and inflate the observed max ROS to stay conservatively stable.
     const bool use_sampling = spread_item_count >= kCflSamplingMinSpreadItems;
     std::size_t spread_item_index = 0;
     for (const auto& item : work_items) {
@@ -1066,6 +1071,7 @@ bool WildfireEngine::cellTouchesPositivePhi(std::size_t x, std::size_t y) const 
 }
 
 double WildfireEngine::localArrivalEstimate(std::size_t x, std::size_t y) const {
+    // Fold in orthogonal neighbors so the acceleration heuristic is less sensitive to one-cell lag.
     const std::array<Vec2i, 5> offsets{{{0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}}};
     double best = kInfinityTime;
     for (const auto& o : offsets) {
@@ -1212,6 +1218,7 @@ WildfireEngine::SpreadResult WildfireEngine::computeSpread(std::size_t x, std::s
     const float cos_theta = std::clamp(dot(normal, heading), -1.0f, 1.0f);
     float surface_ros = (semi_minor * semi_minor) / std::max(1.0e-4f, semi_major - focus_offset * cos_theta);
 
+    // Use the earliest nearby arrival as a cheap ignition-age proxy for acceleration.
     const double arrival_estimate = localArrivalEstimate(x, y);
     const double age_s = isFiniteArrival(arrival_estimate) ? std::max(0.0, sim_time_s_ - arrival_estimate) : 0.0;
     const float accel_tau = std::max(8.0f, fuel.acceleration_tau_s * std::exp(-0.18f * std::min(wind_speed_mps, 12.0f)));
@@ -1396,6 +1403,7 @@ void WildfireEngine::generateSpottingEvents(double) {
                     wind_speed,
                     spread.crown_fraction_burned);
 
+                // Hash the cell index and spotting interval bucket so spotting stays deterministic.
                 const std::uint64_t key = (static_cast<std::uint64_t>(idx) << 21) ^ (time_bucket * 0x9E3779B9ull);
                 if (hashUnit(key) > event_prob) {
                     continue;
@@ -1462,6 +1470,7 @@ void WildfireEngine::generateSpottingEvents(double) {
 
 void WildfireEngine::reinitializePhi() {
     const auto s = spec();
+    // Rebuild a signed-distance-like phi field from the current interface using a Dijkstra sweep.
     std::vector<float> dist(dynamic_.phi.size(), std::numeric_limits<float>::max());
     std::vector<std::uint8_t> inside(dynamic_.phi.size(), 0U);
     std::priority_queue<Node, std::vector<Node>, std::greater<Node>> pq;

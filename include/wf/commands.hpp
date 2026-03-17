@@ -64,6 +64,7 @@ using CommandPayload = std::variant<
     HoseLineCommand>;
 
 struct Command {
+    // Sequence breaks ties when multiple commands target the same apply_time_s.
     std::uint64_t sequence = 0;
     CommandPayload payload;
 };

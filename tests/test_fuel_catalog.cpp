@@ -80,7 +80,7 @@ std::vector<CatalogCsvRow> loadCatalogCsv() {
     }
 
     std::string line;
-    std::getline(input, line); // header
+    std::getline(input, line);
 
     std::vector<CatalogCsvRow> rows;
     while (std::getline(input, line)) {

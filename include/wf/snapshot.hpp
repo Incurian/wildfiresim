@@ -36,6 +36,7 @@ struct FrameDelta {
     Bounds2f active_bounds_m;
     std::vector<FrontSample> front_samples;
     std::vector<TilePayload> tiles;
+    // buildFrameDelta() reports commands applied since the previous consumptive call.
     std::vector<AppliedCommandInfo> applied_commands;
 };
 

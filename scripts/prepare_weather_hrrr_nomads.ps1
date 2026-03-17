@@ -35,6 +35,7 @@ if ($usingDefaultSourceManifest) {
   $SourceManifest = Join-Path $repoRoot "data\fixtures\weather_hrrr_nomads_sample\$defaultManifestName"
 }
 
+# Keep the default path offline and reproducible for smoke coverage; pass -UseLiveDownload to hit live NOMADS endpoints.
 if (-not $UseLiveDownload -and -not $ExistingGribDir -and $usingDefaultSourceManifest) {
   $ExistingGribDir = Join-Path $repoRoot "data\fixtures\weather_hrrr_nomads_sample"
 }

@@ -10,6 +10,7 @@
 namespace {
 
 bool ShouldAutoConnectOnStartup(const UWildfireClientSettings& Settings) {
+  // Command-line switches intentionally override project settings, with WfNoAutoConnect winning last.
   bool bShouldAutoConnect = Settings.bAutoConnectOnStartup;
   if (FParse::Param(FCommandLine::Get(), TEXT("WfAutoConnect")) || FParse::Param(FCommandLine::Get(), TEXT("WfSmoke"))) {
     bShouldAutoConnect = true;
@@ -229,6 +230,7 @@ bool UWildfireClientSubsystem::HandleTicker(float DeltaTime) {
       return true;
     }
 
+    // Latest-only delivery makes it safe to cap backlog work and favor recent frames.
     const int32 StartIndex = FMath::Max(0, Messages.Num() - MaxMessagesPerTick);
     for (int32 Index = StartIndex; Index < Messages.Num(); ++Index) {
       HandleWireMessage(Messages[Index]);
@@ -353,6 +355,7 @@ void UWildfireClientSubsystem::MaybeSendSmokeCommand() {
     return;
   }
 
+  // Smoke mode is a headless validation path, so choose a target near the current fire state.
   FVector2D TargetPointM = FVector2D::ZeroVector;
   if (!LatestFrame.FrontSamples.IsEmpty()) {
     TargetPointM = LatestFrame.FrontSamples[0].WorldPositionM;
@@ -384,6 +387,7 @@ void UWildfireClientSubsystem::MaybeFinishSmoke() {
     return;
   }
 
+  // Exit only after both the command ack and a rendered post-command frame have been observed.
   bSmokeSuccessLogged = true;
   UE_LOG(
     LogWildfireUEClient,

@@ -144,6 +144,7 @@ def discover_bundle(bundle_path: Path, output_dir: Path) -> BundleDiscoveryResul
     if not raster_paths:
         raise RuntimeError(f"no raster files were found under bundle input: {bundle_path}")
 
+    # Bundle autodiscovery is filename-heuristic only; fail on ambiguity instead of guessing.
     fuel_model_id_path = discover_single(raster_paths, "fuel_model_id", matches_fuel, required=True)
     elevation_m_path = discover_single(raster_paths, "elevation_m", matches_elevation, required=True)
     canopy_cover_pct_path = discover_single(raster_paths, "canopy_cover_pct", matches_canopy_cover, required=True)

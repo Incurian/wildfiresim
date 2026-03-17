@@ -791,6 +791,7 @@ def split_multiband_product(
 
         band_mapping = band_mapping_from_descriptions(dataset, layers)
         if band_mapping is None:
+            # If descriptions are unusable, fall back to LFPS request order and keep the layer order stable.
             band_mapping = {
                 layer.role_name: band_index for band_index, layer in enumerate(layers, start=1)
             }
@@ -841,6 +842,7 @@ def convert_slope_aspect_to_components(split_dir: Path, split_paths: dict[str, P
         if aspect_dataset.nodata is not None:
             nodata_mask |= numpy.isclose(aspect_degrees, float(aspect_dataset.nodata))
 
+        # LFPS aspect points downslope; convert to upslope azimuth, then convert slope degrees to permille x/y.
         magnitude = numpy.tan(numpy.maximum(slope_degrees, 0.0) * (numpy.pi / 180.0))
         upslope_degrees = numpy.mod(numpy.mod(aspect_degrees, 360.0) + 180.0, 360.0)
         azimuth_radians = upslope_degrees * (numpy.pi / 180.0)

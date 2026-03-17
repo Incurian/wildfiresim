@@ -226,6 +226,7 @@ class FWildfireSocketConnection final {
         return true;
       }
 
+      // The bridge is UTF-8 newline-delimited JSON, so decode one complete line at a time.
       int32 LineLength = NewlineIndex;
       if (LineLength > 0 && ReceiveBuffer[LineLength - 1] == static_cast<uint8>('\r')) {
         --LineLength;
@@ -264,6 +265,7 @@ bool FWildfireNetworkClient::Connect(const FWildfireNetworkClientConfig& Config,
     return false;
   }
 
+  // Match the bridge contract exactly: hello first, attach second, then normal message polling.
   FString MessageId = NextMessageId();
   if (!Connection->SendLine(MakeHelloMessage(MessageId, TEXT("wildfire_ue_client")), OutError)) {
     Disconnect();
@@ -278,6 +280,7 @@ bool FWildfireNetworkClient::Connect(const FWildfireNetworkClientConfig& Config,
   }
 
   MessageId = NextMessageId();
+  // Request the lightweight stream only; this UE client does not consume tile payloads.
   if (!Connection->SendLine(MakeAttachMessage(MessageId, false), OutError)) {
     Disconnect();
     return false;
@@ -417,4 +420,3 @@ bool FWildfireNetworkClient::ReceiveExpectedType(
 }
 
 }  // namespace WildfireUEClient
-

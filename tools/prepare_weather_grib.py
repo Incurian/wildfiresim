@@ -313,6 +313,7 @@ def write_generated_frames_csv(
     frames: List[tuple[int, Dict[str, BandCandidate]]],
 ) -> Path:
     output_path = output_dir / "weather_raster_frames.csv"
+    # Runtime weather manifests use elapsed seconds from the first frame, not absolute valid times.
     start_valid_time_s = frames[0][0]
     with output_path.open("w", newline="", encoding="utf-8") as output:
         writer = csv.writer(output)

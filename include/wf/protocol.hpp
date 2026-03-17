@@ -140,8 +140,11 @@ struct ProtocolMessage {
 };
 
 [[nodiscard]] std::string toString(ProtocolMessageKind kind);
+// Protocol messages are newline-delimited on the wire, so this expects one complete JSON line.
 [[nodiscard]] ProtocolMessage parseProtocolMessage(std::string_view json_line);
+// Serialized messages must stay single-line so bridge framing remains unambiguous.
 [[nodiscard]] std::string serializeProtocolMessage(const ProtocolMessage& message);
+// Missing apply_time_s values are materialized at the caller-provided default time.
 [[nodiscard]] CommandPayload materializeCommand(const ProtocolCommandPayload& payload, double default_apply_time_s);
 
 } // namespace wf
