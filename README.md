@@ -37,7 +37,7 @@ The simulation still uses lightweight stochastic spotting and other bounded heur
 
 ## First-Time Setup
 
-If you are bringing up the repo on a fresh machine, start with [`docs/first_time_setup.md`](docs/first_time_setup.md) before using the shorter command reference below.
+If you are bringing up the repo on a fresh machine, start with [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md) before using the shorter command reference below.
 
 That guide covers:
 
@@ -177,7 +177,7 @@ The canonical checked-in source table is:
 
 Provenance and field-mapping notes live at:
 
-- [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+- [`docs/reference/fuel_catalog_provenance.md`](docs/reference/fuel_catalog_provenance.md)
 
 The runtime does not parse the CSV at startup. `src/fuel.cpp` contains the compiled mirror used by the engine, and the test suite verifies that the source-backed runtime fields still match the checked-in dataset.
 
@@ -209,7 +209,7 @@ Phase 2 now provides a manifest-driven ingest contract plus ten preparation path
 - LANDFIRE adapter tool: [`tools/prepare_landscape_landfire.py`](tools/prepare_landscape_landfire.py)
 - LANDFIRE bundle autodiscovery tool: [`tools/prepare_landscape_landfire_bundle.py`](tools/prepare_landscape_landfire_bundle.py)
 - LANDFIRE LFPS tool: [`tools/prepare_landscape_landfire_lfps.py`](tools/prepare_landscape_landfire_lfps.py)
-- contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+- contract notes: [`docs/reference/landscape_weather_ingest.md`](docs/reference/landscape_weather_ingest.md)
 - checked-in aligned fixture: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
 - checked-in raw GeoTIFF fixture: [`data/fixtures/geotiff_sample/`](data/fixtures/geotiff_sample)
 - checked-in raw weather GeoTIFF fixture: [`data/fixtures/weather_geotiff_sample/`](data/fixtures/weather_geotiff_sample)
@@ -231,7 +231,7 @@ Phase 3 adds the first repo-owned bidirectional protocol layer:
 - TCP runtime and bridge host: [`include/wf/net.hpp`](include/wf/net.hpp), [`include/wf/bridge.hpp`](include/wf/bridge.hpp), [`src/net.cpp`](src/net.cpp), [`src/bridge.cpp`](src/bridge.cpp)
 - bridge executable: [`tools/wf_bridge_main.cpp`](tools/wf_bridge_main.cpp)
 - reference client: [`tools/wf_protocol_client_main.cpp`](tools/wf_protocol_client_main.cpp)
-- protocol notes: [`docs/messaging_protocol.md`](docs/messaging_protocol.md)
+- protocol notes: [`docs/reference/messaging_protocol.md`](docs/reference/messaging_protocol.md)
 
 Protocol v1 uses newline-delimited JSON over TCP with explicit `hello`, `welcome`, `attach`, `ping`, `pong`, `submit_command`, `command_ack`, `protocol_error`, and `frame` flows. Frame delivery is latest-only per attached client so slow consumers do not stall the authoritative sim loop.
 
@@ -240,7 +240,7 @@ Protocol v1 uses newline-delimited JSON over TCP with explicit `hello`, `welcome
 Phase 4 adds the first repo-owned Unreal demo client:
 
 - project root: [`ue_client/`](ue_client)
-- workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
+- workflow notes: [`docs/reference/unreal_client.md`](docs/reference/unreal_client.md)
 - client quickstart: [`ue_client/README.md`](ue_client/README.md)
 - managed build script: [`scripts/build_unreal_client.ps1`](scripts/build_unreal_client.ps1)
 - managed smoke script: [`scripts/smoke_unreal_client.ps1`](scripts/smoke_unreal_client.ps1)
@@ -254,8 +254,8 @@ The repository now includes a top-level MIT [`LICENSE`](LICENSE) for repository-
 Third-party and separate-license boundaries are intentionally explicit:
 
 - third-party notices and optional-dependency guidance: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
-- dependency and telemetry audit: [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
-- Unreal workflow and licensing boundary: [`docs/unreal_client.md`](docs/unreal_client.md)
+- dependency and telemetry audit: [`docs/reference/dependency_license_and_telemetry_audit.md`](docs/reference/dependency_license_and_telemetry_audit.md)
+- Unreal workflow and licensing boundary: [`docs/reference/unreal_client.md`](docs/reference/unreal_client.md)
 
 Important Unreal note:
 
@@ -285,10 +285,10 @@ Important Unreal note:
 - `requirements-gis.txt`: optional Python GIS dependency pinning for the raw landscape GeoTIFF, raster-weather, GRIB weather, GFS/NOMADS weather, HRRR/NOMADS weather, and LANDFIRE workflows
 - `LICENSE`: top-level MIT license for repository-authored materials
 - `THIRD_PARTY_NOTICES.md`: third-party dependency notices and release-scope boundaries
-- `docs/`: roadmap, planning SOP, toolchain notes, ingest contract notes, provenance notes, Unreal workflow notes, and focused phase plans
+- `docs/`: onboarding guides, stable reference docs, roadmap/process notes, active plans, and archived slice history
 - `ue_client/`: Unreal project, runtime module, and repo-owned demo client code
-- `MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities
-- `CODEX_HANDOVER.md`: single-file architecture and source snapshot for continuity
+- `docs/reference/MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities
+- `docs/reference/CODEX_HANDOVER.md`: single-file architecture and source snapshot for continuity
 - `AGENTS.md`: repo workflow contract and current handoff
 
 ## Module Docs
@@ -337,7 +337,7 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - `interactive_medium`: about `7367.59 ms`, digest `31d4d4945bd00bab`
 - `acreage_stress`: about `22141.99 ms`, digest `0026c27f303a717f`
 
-See [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) for the fuller validation notes.
+See [`docs/reference/toolchain_and_determinism.md`](docs/reference/toolchain_and_determinism.md) for the fuller validation notes.
 
 ## Integration Surface
 

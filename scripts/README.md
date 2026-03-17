@@ -2,7 +2,7 @@
 
 `scripts/` is the supported command surface for day-to-day repo use.
 
-If this is your first time on the repo or a fresh machine, start with [`../docs/first_time_setup.md`](../docs/first_time_setup.md) before using this shorter script index.
+If this is your first time on the repo or a fresh machine, start with [`../docs/guides/first_time_setup.md`](../docs/guides/first_time_setup.md) before using this shorter script index.
 
 Use these scripts first for:
 

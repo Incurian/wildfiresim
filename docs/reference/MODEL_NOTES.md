@@ -55,7 +55,7 @@ This implementation is meant to be **more accurate without giving up real-time i
 The runtime fuel catalog is no longer an approximate family stand-in. Phase 1 replaced it with a checked-in Scott/Burgan transcription plus explicit provenance notes:
 
 - canonical source table: [`data/fuel/scott_burgan_40_verified.csv`](data/fuel/scott_burgan_40_verified.csv)
-- provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
+- provenance notes: [`fuel_catalog_provenance.md`](fuel_catalog_provenance.md)
 
 Source-backed runtime fuel fields now include:
 
@@ -69,7 +69,7 @@ Source-backed runtime fuel fields now include:
 
 Phase 2 also adds a repo-owned ingest contract for preprocessed landscapes and weather:
 
-- contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
+- contract notes: [`landscape_weather_ingest.md`](landscape_weather_ingest.md)
 - sample fixture bundle: [`data/fixtures/ingest_sample/`](data/fixtures/ingest_sample)
 - raw GeoTIFF sample fixture bundle: [`data/fixtures/geotiff_sample/`](data/fixtures/geotiff_sample)
 - raw weather GeoTIFF sample fixture bundle: [`data/fixtures/weather_geotiff_sample/`](data/fixtures/weather_geotiff_sample)

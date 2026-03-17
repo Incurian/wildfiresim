@@ -13,7 +13,7 @@
 - Status: Phase 0 engineering guardrails, the Phase 1 verified fuel catalog, the Phase 2 landscape/weather ingest slice, the Phase 2 vegetation-scenario package builder follow-up, the Phase 2 optional raw-GeoTIFF ingest follow-up, the Phase 2 raw-weather GeoTIFF preprocessing follow-up, the Phase 2 broader raster-weather operational adapter follow-up, the Phase 2 GRIB weather metadata adapter follow-up, the Phase 2 GFS NOMADS weather download follow-up, the Phase 2 GFS NOMADS cycle-discovery follow-up, the Phase 2 HRRR NOMADS weather adapter follow-up, the Phase 2 provider-specific LANDFIRE landscape adapter follow-up, the Phase 2 LANDFIRE bundle autodiscovery follow-up, the Phase 2 LFPS remote download automation follow-up, the Phase 2 LFPS operational hardening follow-up, the Phase 3 messaging/bridge slice, the Phase 4 minimal Unreal client slice, and the accepted Phase 5/6 runtime upgrades are now in place alongside the working engine and demo; the repo has managed scripts, CTest coverage, synthetic fixtures, a benchmark runner, baseline CI, a checked-in Scott/Burgan source table with provenance notes, a bounded Arc ASCII/CSV ingest path, checked-in aligned, raw-raster, raw-weather, broader raster-weather, GRIB weather, GFS/NOMADS weather, HRRR/NOMADS weather, LANDFIRE-style, and LFPS-style fixtures plus a LANDFIRE bundle archive, an offline vegetation-package builder, optional rasterio-backed landscape GeoTIFF plus generalized weather-raster, GRIB-metadata, GFS/NOMADS download plus latest-cycle-discovery, and HRRR/NOMADS preprocessing stages, provider-specific LANDFIRE adapters on top of that seam including an operationally hardened LFPS downloader with catalog resolution, run metadata, and archive reuse, a versioned JSON-line bridge protocol, a validated reference client, a repo-owned Unreal 5.7 demo client with managed editor-build and smoke workflows, and bounded terrain/moisture/performance follow-ups in the core spread path
 - Primary goal: preserve realtime interaction on consumer hardware while upgrading scientific fidelity, validation quality, and downstream integration surfaces
 - Core areas: spread kernel, fuel/moisture modeling, suppression and ignition command ingestion, snapshot/frame export, validation/benchmark tooling, and future transport or Unreal integration
-- Canonical design constraints currently come from [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md), [`MODEL_NOTES.md`](MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
+- Canonical design constraints currently come from [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md), [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md), and the roadmap under [`docs/`](docs/)
 
 ## Shared Machine Coordination
 
@@ -32,7 +32,7 @@ Rules:
 
 The repository currently contains:
 
-- [`docs/`](docs/): roadmap, planning SOP, toolchain notes, ingest contract notes, and focused phase plans
+- [`docs/`](docs/): onboarding guides, stable reference docs, roadmap/process notes, active plans, and archived history
 - [`scripts/`](scripts/): managed configure/build/test/prepare-landscape/install-gis-deps/prepare-landscape-geotiff/prepare-weather-geotiff/prepare-weather-raster/prepare-weather-grib/prepare-weather-gfs-nomads/prepare-weather-hrrr-nomads/prepare-landscape-landfire/prepare-landscape-landfire-bundle/prepare-landscape-landfire-lfps/ingest-smoke/protocol-smoke/demo-smoke/benchmark entrypoints for Visual Studio users
 - `include/wf/`: public API, math/grid helpers, ingest interfaces, weather, commands, fuel catalog, streaming, snapshot types, validation helpers, protocol/bridge surfaces, and engine interfaces
 - `src/`: ingest normalization, geometry helpers, weather/moisture updates, fuel catalog implementation, protocol/bridge runtime support, validation support, and the wildfire engine kernel
@@ -43,8 +43,8 @@ The repository currently contains:
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
 - [`README.md`](README.md): developer-facing project overview and workflow
 - top-level module directories now carry paired user-facing `README.md` and developer-facing `README.dev.md` entrypoints
-- [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
-- [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md): full one-file architecture and source snapshot for continuity
+- [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
+- [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md): full one-file architecture and source snapshot for continuity
 - [`AGENTS.md`](AGENTS.md): repo workflow contract and live handoff
 
 Known current gaps:
@@ -95,22 +95,20 @@ Primary implementation roots:
 
 Detailed references currently live here:
 
-- [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md): authoritative one-file handoff, architecture summary, next-step roadmap, and current source snapshot
-- [`MODEL_NOTES.md`](MODEL_NOTES.md): modeling assumptions, included features, simplifications, and recommended upgrades
-- [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md): canonical repo-level roadmap from the current engine baseline to a validated realtime closed loop
-- [`docs/first_time_setup.md`](docs/first_time_setup.md): detailed first-time setup, onboarding, and validated end-to-end bring-up path
-- [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md): manifest schema, supported raster/weather inputs, normalization rules, and sample ingest workflow
-- [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md): source citation, field mapping, transforms, and nonburnable alias notes for the verified catalog
-- [`docs/2026-03-15_phase3_messaging_bridge_plan.md`](docs/2026-03-15_phase3_messaging_bridge_plan.md): completed Phase 3 slice plan and validation record
-- [docs/messaging_protocol.md](docs/messaging_protocol.md): protocol semantics, envelope schema, and delivery guarantees
-- [docs/2026-03-15_phase2_landscape_weather_ingest_plan.md](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md): completed Phase 2 slice plan and validation record
-- [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md): completed Phase 1 plan for verified fuel catalog and data provenance work
-- [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md): completed Phase 0 slice plan and validation record
-- [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md): MSVC/CMake workflow, compile defaults, and benchmark snapshot
-- [`docs/planning_sop.md`](docs/planning_sop.md): repo standard for roadmap and focused slice plans
+- [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md): authoritative one-file handoff, architecture summary, next-step roadmap, and current source snapshot
+- [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md): modeling assumptions, included features, simplifications, and recommended upgrades
+- [`docs/roadmap/wildfire_sim_development_plan.md`](docs/roadmap/wildfire_sim_development_plan.md): canonical repo-level roadmap from the current engine baseline to a validated realtime closed loop
+- [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md): detailed first-time setup, onboarding, and validated end-to-end bring-up path
+- [`docs/reference/landscape_weather_ingest.md`](docs/reference/landscape_weather_ingest.md): manifest schema, supported raster/weather inputs, normalization rules, and sample ingest workflow
+- [`docs/reference/fuel_catalog_provenance.md`](docs/reference/fuel_catalog_provenance.md): source citation, field mapping, transforms, and nonburnable alias notes for the verified catalog
+- [`docs/reference/messaging_protocol.md`](docs/reference/messaging_protocol.md): protocol semantics, envelope schema, and delivery guarantees
+- [`docs/reference/toolchain_and_determinism.md`](docs/reference/toolchain_and_determinism.md): MSVC/CMake workflow, compile defaults, and benchmark snapshot
+- [`docs/process/planning_sop.md`](docs/process/planning_sop.md): repo standard for roadmap and focused slice plans
+- [`docs/plans/README.md`](docs/plans/README.md): active in-progress slice plans
+- [`docs/.archive/`](docs/.archive/): completed and superseded dated slice history
 - [`README.md`](README.md): build workflow and high-level module map
 
-When in doubt, prefer the handover for architecture semantics, `MODEL_NOTES.md` for scientific caveats, `docs/wildfire_sim_development_plan.md` for sequencing and milestone intent, `docs/toolchain_and_determinism.md` for workflow and baseline measurements, and `docs/planning_sop.md` for planning shape.
+When in doubt, prefer the handover for architecture semantics, `docs/reference/MODEL_NOTES.md` for scientific caveats, `docs/roadmap/wildfire_sim_development_plan.md` for sequencing and milestone intent, `docs/reference/toolchain_and_determinism.md` for workflow and baseline measurements, and `docs/process/planning_sop.md` for planning shape.
 
 ## Ops Notes
 
@@ -172,13 +170,13 @@ When changing behavior or project direction:
 - Update [`AGENTS.md`](AGENTS.md) when workflow, repo structure, planning conventions, or validation expectations change.
 - Update [`README.md`](README.md) when the developer workflow or project layout changes.
 - Update a top-level module's `README.md` and `README.dev.md` when that module's role, entrypoints, or maintenance expectations materially change.
-- Update [`MODEL_NOTES.md`](MODEL_NOTES.md) when modeling assumptions, simplifications, calibration status, or next-upgrade guidance change.
-- Update [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md) when architecture contracts, public engine surfaces, or the high-level roadmap materially drift from the current snapshot.
-- Update [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md) when phase ordering, milestone scope, or the closed-loop target changes.
-- Update [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md) when build/runtime conventions or benchmark baselines materially change.
-- Update [`docs/planning_sop.md`](docs/planning_sop.md) if the repo's planning process changes.
+- Update [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md) when modeling assumptions, simplifications, calibration status, or next-upgrade guidance change.
+- Update [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md) when architecture contracts, public engine surfaces, or the high-level roadmap materially drift from the current snapshot.
+- Update [`docs/roadmap/wildfire_sim_development_plan.md`](docs/roadmap/wildfire_sim_development_plan.md) when phase ordering, milestone scope, or the closed-loop target changes.
+- Update [`docs/reference/toolchain_and_determinism.md`](docs/reference/toolchain_and_determinism.md) when build/runtime conventions or benchmark baselines materially change.
+- Update [`docs/process/planning_sop.md`](docs/process/planning_sop.md) if the repo's planning process changes.
 - Record temporary breakages or known limitations if they cannot be fixed immediately.
-- For release-readiness review findings that are concrete enough to drive the next slice, record them in a focused doc under [`docs/`](docs/) and mirror the resulting blocker list in `## Current Handoff`.
+- For release-readiness review findings that are concrete enough to drive the next slice, record them in a focused doc under [`docs/plans/`](docs/plans/) while active, then archive them under [`docs/.archive/`](docs/.archive/) when they become historical context.
 
 ### Planning
 
@@ -186,9 +184,10 @@ For non-trivial features, create or update a plan doc under [`docs/`](docs/).
 
 Use this rule:
 
-- If the work changes the global roadmap, update [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md).
-- If the work is a narrower slice, create a focused plan such as `docs/YYYY-MM-DD_<slice>_plan.md`.
+- If the work changes the global roadmap, update [`docs/roadmap/wildfire_sim_development_plan.md`](docs/roadmap/wildfire_sim_development_plan.md).
+- If the work is a narrower slice, create a focused plan such as `docs/plans/YYYY-MM-DD_<slice>_plan.md`.
 - When creating a focused plan doc, add it to both `## Current Workstream` and `## Current Handoff` in the same edit so it remains discoverable after compaction.
+- When a focused plan becomes completed, rejected, or superseded, move it to [`docs/.archive/`](docs/.archive/) and refresh any active references that still point at it.
 
 Minimum plan sections:
 
@@ -312,75 +311,27 @@ When investigating:
 - At checkpoints, commits, or handoff refreshes, clean up older scratch-pad entries so the remaining tail stays short and focused on the current immediate task.
 - When spawning Codex subagents, explicitly instruct them to avoid escalated or sandbox-bypass commands unless the task actually requires them.
 
-## Current Workstream (2026-03-15)
+## Current Workstream (2026-03-17)
 
-For continuity on the current effort, start from:
+For continuity on the current repo state, start from:
 
-- Architecture baseline: [`CODEX_HANDOVER.md`](CODEX_HANDOVER.md)
-- Modeling baseline: [`MODEL_NOTES.md`](MODEL_NOTES.md)
-- Master roadmap: [`docs/wildfire_sim_development_plan.md`](docs/wildfire_sim_development_plan.md)
-- Toolchain baseline: [`docs/toolchain_and_determinism.md`](docs/toolchain_and_determinism.md)
-- Phase 1 completion record: [`docs/2026-03-15_phase1_verified_fuel_catalog_plan.md`](docs/2026-03-15_phase1_verified_fuel_catalog_plan.md)
-- Phase 2 completion record: [`docs/2026-03-15_phase2_landscape_weather_ingest_plan.md`](docs/2026-03-15_phase2_landscape_weather_ingest_plan.md)
-- Validated Phase 2 vegetation scenario package builder plan: [`docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`](docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md)
-- Validated Phase 2 GeoTIFF ingest via rasterio plan: [`docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`](docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md)
-- Validated Phase 2 raw weather GeoTIFF preprocessing plan: [`docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`](docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md)
-- Validated Phase 2 LANDFIRE landscape adapter plan: [`docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`](docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md)
-- Validated Phase 2 LANDFIRE bundle autodiscovery plan: [`docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`](docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md)
-- Validated Phase 2 LFPS remote download automation plan: [`docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`](docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md)
-- Validated Phase 2 LFPS operational hardening plan: [`docs/2026-03-16_phase2_lfps_operational_hardening_plan.md`](docs/2026-03-16_phase2_lfps_operational_hardening_plan.md)
-- Validated Phase 2 weather raster operational adapter plan: [`docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`](docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md)
-- Validated Phase 2 GRIB weather metadata adapter plan: [`docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`](docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md)
-- Validated Phase 2 GFS NOMADS weather download plan: [`docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md)
-- Validated Phase 2 GFS NOMADS cycle discovery plan: [`docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`](docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md)
-- Validated Phase 2 HRRR NOMADS weather adapter plan: [`docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`](docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md)
-- Phase 3 completion record: [docs/2026-03-15_phase3_messaging_bridge_plan.md](docs/2026-03-15_phase3_messaging_bridge_plan.md)
-- Phase 4 completion record: [docs/2026-03-15_phase4_minimal_unreal_client_plan.md](docs/2026-03-15_phase4_minimal_unreal_client_plan.md)
-- Completed Phase 5 terrain slice: [docs/2026-03-15_phase5_terrain_wind_corrections_plan.md](docs/2026-03-15_phase5_terrain_wind_corrections_plan.md)
-- Completed Phase 5 active moisture slice: [docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md](docs/2026-03-15_phase5_active_tile_aware_moisture_plan.md)
-- Completed Phase 5 gridded weather ingest slice: [docs/2026-03-15_phase5_gridded_weather_ingest_plan.md](docs/2026-03-15_phase5_gridded_weather_ingest_plan.md)
-- Completed Phase 6 performance slice: [docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md](docs/2026-03-15_phase6_moisture_bookkeeping_optimization_plan.md)
-- Completed Phase 6 spotting slice: [docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md](docs/2026-03-15_phase6_spotting_calibration_scaffold_plan.md)
-- Completed Phase 6 active-tile rebuild slice: [docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md](docs/2026-03-15_phase6_incremental_active_tile_rebuild_plan.md)
-- Completed Phase 6 lazy overlay decay slice: [docs/2026-03-15_phase6_lazy_overlay_decay_plan.md](docs/2026-03-15_phase6_lazy_overlay_decay_plan.md)
-- Completed Phase 6 spread-cost reduction slice: [docs/2026-03-15_phase6_spread_cost_reduction_plan.md](docs/2026-03-15_phase6_spread_cost_reduction_plan.md)
-- Rejected Phase 6 spotting candidate scan plan: [docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md](docs/2026-03-15_phase6_spotting_candidate_scan_optimization_plan.md)
-- Completed Phase 6 benchmark repeat summary slice: [docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md](docs/2026-03-15_phase6_benchmark_repeat_summary_plan.md)
-- Completed Phase 6 phase timing instrumentation slice: [docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md](docs/2026-03-15_phase6_phase_timing_instrumentation_plan.md)
-- Rejected Phase 6 in-place front advance slice: [docs/2026-03-15_phase6_inplace_front_advance_plan.md](docs/2026-03-15_phase6_inplace_front_advance_plan.md)
-- Rejected Phase 6 bounded phi reinit slice: [docs/2026-03-15_phase6_bounded_phi_reinit_plan.md](docs/2026-03-15_phase6_bounded_phi_reinit_plan.md)
-- Completed Phase 6 front-work partition slice: [docs/2026-03-15_phase6_front_work_partition_plan.md](docs/2026-03-15_phase6_front_work_partition_plan.md)
-- Rejected Phase 6 adaptive phi reinit cadence slice: [docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md](docs/2026-03-15_phase6_adaptive_phi_reinit_cadence_plan.md)
-- Completed Phase 6 CFL sampling slice: [docs/2026-03-15_phase6_cfl_sampling_plan.md](docs/2026-03-15_phase6_cfl_sampling_plan.md)
-- Rejected Phase 6 in-place front advance revisit slice: [docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md](docs/2026-03-16_phase6_inplace_front_advance_revisit_plan.md)
-- Rejected Phase 6 chamfer phi reinit slice: [docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md](docs/2026-03-16_phase6_chamfer_phi_reinit_plan.md)
-- Unreal workflow notes: [`docs/unreal_client.md`](docs/unreal_client.md)
-- Phase 2 ingest contract notes: [`docs/landscape_weather_ingest.md`](docs/landscape_weather_ingest.md)
-- Fuel provenance notes: [`docs/fuel_catalog_provenance.md`](docs/fuel_catalog_provenance.md)
-- User-facing path genericization slice: [`docs/2026-03-16_user_facing_path_genericization_plan.md`](docs/2026-03-16_user_facing_path_genericization_plan.md)
-- First-time setup guide slice: [`docs/2026-03-16_first_time_setup_guide_plan.md`](docs/2026-03-16_first_time_setup_guide_plan.md)
-- Module readmes documentation slice: [`docs/2026-03-16_module_readmes_plan.md`](docs/2026-03-16_module_readmes_plan.md)
-- Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
-- Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
-- Code comment audit slice: [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
-- Dependency license and telemetry audit slice: [`docs/2026-03-17_dependency_license_telemetry_audit_plan.md`](docs/2026-03-17_dependency_license_telemetry_audit_plan.md)
-- MIT license and notices slice: [`docs/2026-03-17_mit_license_and_notices_plan.md`](docs/2026-03-17_mit_license_and_notices_plan.md)
-- Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
-- Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
+- Architecture baseline: [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md)
+- Modeling baseline: [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md)
+- Master roadmap: [`docs/roadmap/wildfire_sim_development_plan.md`](docs/roadmap/wildfire_sim_development_plan.md)
+- Toolchain baseline: [`docs/reference/toolchain_and_determinism.md`](docs/reference/toolchain_and_determinism.md)
+- First-time setup: [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md)
+- Planning workflow: [`docs/process/planning_sop.md`](docs/process/planning_sop.md)
+- Active focused plans: [`docs/plans/README.md`](docs/plans/README.md)
+- Archived slice history: [`docs/.archive/`](docs/.archive/)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
 
-The current roadmap still breaks down into these major phases:
+Current major open buckets:
 
-- engineering guardrails and performance harness
-- verified fuel catalog and data provenance
-- landscape and weather ingest pipeline
-- messaging contract, bridge runtime, and reference client
-- minimal Unreal demo client
-- performance scaling and operational hardening
-- optional planning and ensemble backends after the realtime path is trustworthy
-- deferred fire-physics improvements, calibration, and validation
-
-Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction slice is complete locally, the second bounded Phase 5 active-tile-aware moisture slice is also complete locally, the third bounded Phase 5 gridded weather ingest slice is now complete locally, the first Phase 6 performance follow-up slice is also complete locally, the second Phase 6 spotting scaffold slice is also complete locally, the third Phase 6 active-tile rebuild slice is now complete locally, the fourth Phase 6 lazy overlay decay slice is now complete locally, the fifth Phase 6 spread-cost reduction slice is now complete locally, the benchmark repeat summary tooling slice is now complete locally, the phase timing instrumentation slice is now complete locally, the front-work partition slice is now complete locally, and the CFL sampling slice is now complete locally. The Phase 2 vegetation scenario package builder follow-up is validated locally with a managed script, fixture-backed tests, and an emitted package that reproduces the direct-ingest fixture smoke digest. The Phase 2 raw-GeoTIFF ingest follow-up is also validated locally with an optional rasterio dependency, a managed preparation script, a checked-in raw fixture, and an emitted package that reproduces that same direct-ingest smoke digest after reprojection/alignment. The Phase 2 raw-weather GeoTIFF preprocessing follow-up is now validated locally with a managed preparation script, a checked-in raw-weather fixture, and an emitted weather manifest that reproduces the checked-in gridded-weather ingest smoke digest after reprojection/alignment. The Phase 2 broader raster-weather operational adapter follow-up is now also validated locally with a managed preparation script, a checked-in NetCDF fixture, a generalized raster-weather tool with explicit path/subdataset/band selectors, and digest-matched weather-manifest emission through both the compatibility GeoTIFF path and the new selector-driven path. The Phase 2 GRIB weather metadata adapter follow-up is now also validated locally with a managed preparation script, a checked-in GFS GRIB subset fixture, a generated raster-weather source manifest, automatic `gdal_data` discovery from the rasterio install, and digest-matched reruns through that generated manifest. The Phase 2 GFS NOMADS weather download follow-up is now also validated locally with a managed preparation script, a checked-in NOMADS source manifest, deterministic fixture-backed GRIB reuse, live historical NOMADS downloads against the same exact March 12, 2026 cycle, and digest-matched weather-manifest emission through both the fixture-backed and live paths. The Phase 2 GFS NOMADS cycle-discovery follow-up is now also validated locally with a latest-cycle selector, deterministic local listing fixtures, official listing-backed live discovery, and digest-matched weather-manifest emission through both the fixture-backed and live latest-cycle paths. The Phase 2 HRRR NOMADS weather adapter follow-up is now also validated locally with a managed preparation script, a checked-in HRRR GRIB subset, deterministic local listing fixtures, and digest-matched weather-manifest emission through explicit-cycle, fixture-backed latest-cycle, and live latest-cycle paths. The Phase 2 LANDFIRE landscape adapter follow-up is now validated locally with a managed preparation script, a checked-in direct-fuel sample fixture, and an emitted package that reproduces that same direct-ingest smoke digest after identity mapping plus GeoTIFF preprocessing. The Phase 2 LANDFIRE bundle autodiscovery follow-up is now validated locally with a managed preparation script, a checked-in zip bundle fixture, and an emitted package that reproduces that same direct-ingest smoke digest after zip extraction, filename autodiscovery, and reuse of the existing LANDFIRE preparation seam. The Phase 2 LFPS remote download automation follow-up is now validated locally with a managed preparation script, a checked-in LFPS-style multiband archive fixture, a live LFPS `healthCheck` probe from WSL, and an emitted package that reproduces that same direct-ingest smoke digest after archive replay, multiband split, slope-component regeneration, and reuse of the existing LANDFIRE preparation seam. The Phase 2 LFPS operational hardening follow-up is now also validated locally with request retry/backoff controls, persisted `lfps_run.json` metadata, resume/reuse controls, a checked-in products catalog fixture, an alias-resolution LFPS source manifest, a live LFPS `products` reachability probe from WSL, and digest-matched package emission through both explicit-code and catalog-resolved archive-backed paths. The roadmap now explicitly defers any additional fire-physics work until after the remaining data, integration, performance, and optional planning features, with calibration and historical validation last within that deferred model-improvement bucket.
+- broader weather-provider coverage beyond the current GFS and HRRR seams
+- optional live LFPS submit/poll/download smoke with a user-owned email and the external queue
+- packaged Unreal validation beyond the editor-target and headless smoke surface
+- planning and ensemble backends after the realtime loop is considered stable enough
+- deferred calibration, historical validation, and broader fire-physics maturity work
 
 ## Current Handoff
 

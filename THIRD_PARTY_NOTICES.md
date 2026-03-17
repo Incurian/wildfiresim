@@ -24,8 +24,8 @@ This is an engineering-facing notice summary, not a legal opinion.
 Relevant repo docs:
 
 - [`README.md`](README.md)
-- [`docs/unreal_client.md`](docs/unreal_client.md)
-- [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
+- [`docs/reference/unreal_client.md`](docs/reference/unreal_client.md)
+- [`docs/reference/dependency_license_and_telemetry_audit.md`](docs/reference/dependency_license_and_telemetry_audit.md)
 
 ## Optional Python GIS Dependencies
 
@@ -56,7 +56,7 @@ Important redistribution note:
 
 The stable audit and follow-up guidance live in:
 
-- [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
+- [`docs/reference/dependency_license_and_telemetry_audit.md`](docs/reference/dependency_license_and_telemetry_audit.md)
 
 ## External Tools And Services Not Relicensed By This Repo
 
@@ -79,4 +79,4 @@ The repository's own outbound network behavior is explicit and limited:
 
 Third-party tools may still have their own diagnostics, update checks, or crash-report behavior. See:
 
-- [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
+- [`docs/reference/dependency_license_and_telemetry_audit.md`](docs/reference/dependency_license_and_telemetry_audit.md)

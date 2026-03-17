@@ -34,11 +34,11 @@ Use one of these patterns:
   - keep it stable and dependency-ordered rather than date-driven
 - Focused slice plan:
   - use for concrete implementation slices
-  - name it `docs/YYYY-MM-DD_<slice>_plan.md`
+  - name it `docs/plans/YYYY-MM-DD_<slice>_plan.md`
   - examples for this repo:
-    - `docs/2026-03-15_verified_fuel_catalog_plan.md`
-    - `docs/2026-03-15_spotting_calibration_plan.md`
-    - `docs/2026-03-15_landfire_importer_plan.md`
+    - `docs/plans/2026-03-15_verified_fuel_catalog_plan.md`
+    - `docs/plans/2026-03-15_spotting_calibration_plan.md`
+    - `docs/plans/2026-03-15_landfire_importer_plan.md`
 
 Most work in this repo should use focused slice plans.
 
@@ -95,7 +95,7 @@ For this repo, good examples look like:
 - `include/wf/weather.hpp`, `src/weather.cpp`
 - `include/wf/engine.hpp`, `src/engine.cpp`
 - `examples/demo_main.cpp`
-- `MODEL_NOTES.md`, `README.md`, `AGENTS.md`
+- `docs/reference/MODEL_NOTES.md`, `README.md`, `AGENTS.md`
 
 ### Testing Strategy
 
@@ -131,8 +131,8 @@ For `wildfiresim`, likely candidates are:
 
 - `AGENTS.md`
 - `README.md`
-- `MODEL_NOTES.md`
-- `CODEX_HANDOVER.md`
+- `docs/reference/MODEL_NOTES.md`
+- `docs/reference/CODEX_HANDOVER.md`
 - the plan doc itself
 
 ## Optional Sections
@@ -177,6 +177,7 @@ While implementing a planned slice:
 - create checkpoint commits at validated slice boundaries instead of letting multiple completed sub-slices accumulate only in the worktree
 
 If the plan is abandoned or superseded, say so in the plan or handoff instead of silently leaving stale guidance behind.
+Completed, rejected, and superseded focused plans should move to `docs/.archive/` once the active references have been refreshed.
 
 ## Validation Expectations
 
@@ -199,11 +200,14 @@ When a new focused plan is created:
 - update the plan as the slice progresses
 - refresh the handoff when the slice lands or stalls
 - add commit/checkpoint expectations to the plan checklist when the slice is likely to span multiple substantial edits
+- keep the active copy under `docs/plans/` while the slice is live
+- move the plan to `docs/.archive/` when it becomes completed history
+- because `docs/.archive/` is gitignored for new scratch/history files, prefer archival by moving an already tracked plan there
 
 If the slice changes core modeling assumptions or public engine surfaces, also update:
 
-- `MODEL_NOTES.md`
-- `CODEX_HANDOVER.md`
+- `docs/reference/MODEL_NOTES.md`
+- `docs/reference/CODEX_HANDOVER.md`
 - `README.md`
 
 ## Focused Slice Template
@@ -256,7 +260,7 @@ Excluded:
 
 ## Practical Guidance For This Repo
 
-If you are unsure what the next plan should be, start with the highest-priority unresolved item from [`CODEX_HANDOVER.md`](../CODEX_HANDOVER.md) and turn that into a focused slice.
+If you are unsure what the next plan should be, start with the highest-priority unresolved item from [`../reference/CODEX_HANDOVER.md`](../reference/CODEX_HANDOVER.md) and turn that into a focused slice.
 
 Right now the most obvious candidates are:
 

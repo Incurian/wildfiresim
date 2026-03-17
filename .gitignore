@@ -11,3 +11,7 @@ ue_client/Binaries/
 ue_client/DerivedDataCache/
 ue_client/Intermediate/
 ue_client/Saved/
+
+# Archived docs stay in git history, but new archive-only scratch files should not
+# create routine status noise.
+docs/.archive/

@@ -29,7 +29,7 @@ These are offline-only helpers for turning raw or provider-specific inputs into 
 
 - Keep C++ tools thin wrappers over public engine surfaces.
 - Keep provider-specific ingestion logic in Python preprocessing, not in the runtime engine.
-- If a prep tool adds a new manifest format, document it in [`../docs/landscape_weather_ingest.md`](../docs/landscape_weather_ingest.md).
+- If a prep tool adds a new manifest format, document it in [`../docs/reference/landscape_weather_ingest.md`](../docs/reference/landscape_weather_ingest.md).
 
 ## Typical Validation
 

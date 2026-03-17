@@ -297,7 +297,7 @@ That proves the generalized weather-raster seam is working.
 
 ### 5. More Advanced Data Workflows
 
-Once the simple GIS checks are green, use the shorter command reference in [`../README.md`](../README.md) plus the contract notes in [`landscape_weather_ingest.md`](landscape_weather_ingest.md) for:
+Once the simple GIS checks are green, use the shorter command reference in [`../README.md`](../README.md) plus the contract notes in [`landscape_weather_ingest.md`](../reference/landscape_weather_ingest.md) for:
 
 - GRIB weather
 - GFS/NOMADS weather
@@ -358,7 +358,7 @@ Useful output locations:
 
 The validated Unreal surface is the editor-target smoke path only. Packaged game-target validation remains deferred.
 
-For deeper Unreal notes, use [`unreal_client.md`](unreal_client.md).
+For deeper Unreal notes, use [`unreal_client.md`](../reference/unreal_client.md).
 
 ## Common First-Run Failure Cases
 
@@ -434,10 +434,10 @@ Fix:
 Once first-time setup is green, the most useful follow-on docs are:
 
 - short command reference: [`../README.md`](../README.md)
-- toolchain and validation notes: [`toolchain_and_determinism.md`](toolchain_and_determinism.md)
-- ingest contracts and preparation formats: [`landscape_weather_ingest.md`](landscape_weather_ingest.md)
-- protocol semantics: [`messaging_protocol.md`](messaging_protocol.md)
-- Unreal workflow: [`unreal_client.md`](unreal_client.md)
+- toolchain and validation notes: [`toolchain_and_determinism.md`](../reference/toolchain_and_determinism.md)
+- ingest contracts and preparation formats: [`landscape_weather_ingest.md`](../reference/landscape_weather_ingest.md)
+- protocol semantics: [`messaging_protocol.md`](../reference/messaging_protocol.md)
+- Unreal workflow: [`unreal_client.md`](../reference/unreal_client.md)
 - module-by-module docs index: [`../README.md`](../README.md#module-docs)
 
 If you only need one sentence of guidance: get the core loop green first, then add GIS, then add Unreal.

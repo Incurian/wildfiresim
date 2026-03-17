@@ -16,6 +16,6 @@ Checked-in data should stay small, purposeful, and reproducible.
 
 ## Related Docs
 
-- [`../docs/fuel_catalog_provenance.md`](../docs/fuel_catalog_provenance.md)
-- [`../docs/landscape_weather_ingest.md`](../docs/landscape_weather_ingest.md)
-- [`../docs/toolchain_and_determinism.md`](../docs/toolchain_and_determinism.md)
+- [`../docs/reference/fuel_catalog_provenance.md`](../docs/reference/fuel_catalog_provenance.md)
+- [`../docs/reference/landscape_weather_ingest.md`](../docs/reference/landscape_weather_ingest.md)
+- [`../docs/reference/toolchain_and_determinism.md`](../docs/reference/toolchain_and_determinism.md)

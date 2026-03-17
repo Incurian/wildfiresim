@@ -20,7 +20,7 @@ This module defines the headers that other repo modules and external callers are
 
 ## When Editing This Module
 
-- If a public contract changes, update the matching docs in [`../README.md`](../README.md), [`../CODEX_HANDOVER.md`](../CODEX_HANDOVER.md), and any focused contract docs that describe that surface.
+- If a public contract changes, update the matching docs in [`../README.md`](../README.md), [`../docs/reference/CODEX_HANDOVER.md`](../docs/reference/CODEX_HANDOVER.md), and any focused contract docs that describe that surface.
 - Add or update tests that exercise the new public behavior through the real API rather than only through internals.
 - Preserve the current core seams: `submit(...)`, `attachRealtimeSink(...)`, and `buildFrameDelta(...)`.
 

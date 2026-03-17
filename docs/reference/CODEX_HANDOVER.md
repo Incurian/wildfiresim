@@ -41,11 +41,11 @@ Accuracy was upgraded where it still fits realtime interaction on consumer hardw
 ## Important truths for the next developer
 
 This is materially better than the old heuristic, but it is still an operational hybrid:
-- the runtime now uses a checked-in Scott/Burgan source table plus provenance notes; see `data/fuel/scott_burgan_40_verified.csv` and `docs/fuel_catalog_provenance.md`
-- the runtime now also has a bounded ingest contract for preprocessed landscapes and weather, plus an offline vegetation-package builder for aligned Arc ASCII source rasters; see `include/wf/ingest.hpp`, `src/ingest.cpp`, `include/wf/scenario_prep.hpp`, `src/scenario_prep.cpp`, `tools/wf_prepare_landscape_main.cpp`, and `docs/landscape_weather_ingest.md`
+- the runtime now uses a checked-in Scott/Burgan source table plus provenance notes; see `data/fuel/scott_burgan_40_verified.csv` and `docs/reference/fuel_catalog_provenance.md`
+- the runtime now also has a bounded ingest contract for preprocessed landscapes and weather, plus an offline vegetation-package builder for aligned Arc ASCII source rasters; see `include/wf/ingest.hpp`, `src/ingest.cpp`, `include/wf/scenario_prep.hpp`, `src/scenario_prep.cpp`, `tools/wf_prepare_landscape_main.cpp`, and `docs/reference/landscape_weather_ingest.md`
 - weather ingest now supports both scalar CSV timelines and gridded Arc ASCII weather manifests through the same normalized `WeatherTimeline` seam
-- the repo now has a real bidirectional protocol and bridge runtime; see `include/wf/protocol.hpp`, `src/protocol.cpp`, `include/wf/bridge.hpp`, `src/bridge.cpp`, and `docs/messaging_protocol.md`
-- the repo now has a thin Unreal client that consumes the existing bridge contract rather than creating a second simulation authority; see `ue_client/` and `docs/unreal_client.md`
+- the repo now has a real bidirectional protocol and bridge runtime; see `include/wf/protocol.hpp`, `src/protocol.cpp`, `include/wf/bridge.hpp`, `src/bridge.cpp`, and `docs/reference/messaging_protocol.md`
+- the repo now has a thin Unreal client that consumes the existing bridge contract rather than creating a second simulation authority; see `ue_client/` and `docs/reference/unreal_client.md`
 - several runtime fuel fields remain explicit project heuristics because the current engine needs more than the standard catalog provides
 - spotting is stochastic and intentionally lightweight
 - moisture is still a fast timelag model, not a full Nelson-style moisture solver, even though runtime updates are now localized around the active region with per-cell catch-up
@@ -167,7 +167,7 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 ## File map
 - `CMakeLists.txt`
 - `README.md`
-- `MODEL_NOTES.md`
+- `docs/reference/MODEL_NOTES.md`
 - `include/wf/types.hpp`
 - `include/wf/grid.hpp`
 - `include/wf/geometry.hpp`
@@ -219,12 +219,12 @@ Observed locally on March 16, 2026 after the Phase 6 CFL-sampling baseline, the 
 - `data/fixtures/landfire_bundle_sample/`
 - `data/fixtures/landfire_lfps_sample/`
 - `data/fuel/scott_burgan_40_verified.csv`
-- `docs/landscape_weather_ingest.md`
-- `docs/fuel_catalog_provenance.md`
-- `docs/messaging_protocol.md`
-- `docs/unreal_client.md`
-- `docs/2026-03-15_phase4_minimal_unreal_client_plan.md`
-- `docs/2026-03-15_phase5_terrain_wind_corrections_plan.md`
+- `docs/reference/landscape_weather_ingest.md`
+- `docs/reference/fuel_catalog_provenance.md`
+- `docs/reference/messaging_protocol.md`
+- `docs/reference/unreal_client.md`
+- `../.archive/2026-03-15_phase4_minimal_unreal_client_plan.md`
+- `../.archive/2026-03-15_phase5_terrain_wind_corrections_plan.md`
 - `scripts/prepare_landscape.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
 - `scripts/prepare_weather_geotiff.ps1`
@@ -326,8 +326,8 @@ cmake --build build -j
 - `src/fuel.cpp` - approximate FBFM40-compatible fuel catalog
 - `src/weather.cpp` - time-varying weather and moisture update logic
 - `examples/demo_main.cpp` - build/run sanity check with live interventions
-- `MODEL_NOTES.md` - assumptions, compromises, and next upgrades
-- `CODEX_HANDOVER.md` - one-file handoff for future Codex work
+- `docs/reference/MODEL_NOTES.md` - assumptions, compromises, and next upgrades
+- `docs/reference/CODEX_HANDOVER.md` - one-file handoff for future Codex work
 
 ## Unreal-facing interface
 
@@ -341,7 +341,7 @@ The engine is still transport-agnostic:
 ```
 
 
-### `MODEL_NOTES.md`
+### `docs/reference/MODEL_NOTES.md`
 
 ```md
 # Model notes

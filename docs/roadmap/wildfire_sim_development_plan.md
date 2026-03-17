@@ -151,29 +151,29 @@ Heavy parsing, reprojection, and normalization should happen offline or at load 
 
 ### Follow-On Priority
 
-The vegetation-scenario package builder is complete and documented in `docs/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`.
+The vegetation-scenario package builder is complete and documented in `../.archive/2026-03-16_phase2_vegetation_scenario_package_builder_plan.md`.
 
-The next landed follow-up is the optional rasterio-backed raw GeoTIFF preprocessor documented in `docs/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`.
+The next landed follow-up is the optional rasterio-backed raw GeoTIFF preprocessor documented in `../.archive/2026-03-16_phase2_geotiff_ingest_rasterio_plan.md`.
 
-The next landed follow-up is the provider-specific LANDFIRE landscape adapter documented in `docs/2026-03-16_phase2_landfire_landscape_adapter_plan.md`.
+The next landed follow-up is the provider-specific LANDFIRE landscape adapter documented in `../.archive/2026-03-16_phase2_landfire_landscape_adapter_plan.md`.
 
-The next landed follow-up is the raw-weather GeoTIFF preprocessing path documented in `docs/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`.
+The next landed follow-up is the raw-weather GeoTIFF preprocessing path documented in `../.archive/2026-03-16_phase2_weather_geotiff_preprocessing_plan.md`.
 
-The next landed follow-up is the local LANDFIRE bundle autodiscovery path documented in `docs/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`.
+The next landed follow-up is the local LANDFIRE bundle autodiscovery path documented in `../.archive/2026-03-16_phase2_landfire_bundle_autodiscovery_plan.md`.
 
-The next landed follow-up is the LFPS remote download automation path documented in `docs/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`.
+The next landed follow-up is the LFPS remote download automation path documented in `../.archive/2026-03-16_phase2_landfire_lfps_remote_download_plan.md`.
 
-The next landed follow-up is the LFPS operational hardening path documented in `docs/2026-03-16_phase2_lfps_operational_hardening_plan.md`.
+The next landed follow-up is the LFPS operational hardening path documented in `../.archive/2026-03-16_phase2_lfps_operational_hardening_plan.md`.
 
-The next landed follow-up is the broader raster-weather operational adapter documented in `docs/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`.
+The next landed follow-up is the broader raster-weather operational adapter documented in `../.archive/2026-03-16_phase2_weather_raster_operational_adapter_plan.md`.
 
-The next landed follow-up is the GRIB weather metadata adapter documented in `docs/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`.
+The next landed follow-up is the GRIB weather metadata adapter documented in `../.archive/2026-03-16_phase2_grib_weather_metadata_adapter_plan.md`.
 
-The next landed follow-up is the GFS NOMADS weather download path documented in `docs/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`.
+The next landed follow-up is the GFS NOMADS weather download path documented in `../.archive/2026-03-16_phase2_weather_gfs_nomads_download_plan.md`.
 
-The next landed follow-up is the GFS NOMADS cycle-discovery path documented in `docs/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`.
+The next landed follow-up is the GFS NOMADS cycle-discovery path documented in `../.archive/2026-03-16_phase2_weather_gfs_nomads_cycle_discovery_plan.md`.
 
-The next landed follow-up is the HRRR NOMADS weather adapter path documented in `docs/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`.
+The next landed follow-up is the HRRR NOMADS weather adapter path documented in `../.archive/2026-03-16_phase2_weather_hrrr_nomads_adapter_plan.md`.
 
 The next remaining weather gap is broader provider coverage beyond the current GFS and HRRR seams. Live LFPS end-to-end submit smoke also still depends on a user-owned email address plus the external job queue.
 

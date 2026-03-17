@@ -31,4 +31,4 @@ Quick facts:
 - render surface: front samples via instanced spheres
 - operator inputs: `I` ignite ahead, `O` dozer ahead, `P` ping
 
-See [`../docs/unreal_client.md`](../docs/unreal_client.md) for the fuller workflow and [`README.dev.md`](README.dev.md) for module-maintenance notes.
+See [`../docs/reference/unreal_client.md`](../docs/reference/unreal_client.md) for the fuller workflow and [`README.dev.md`](README.dev.md) for module-maintenance notes.
