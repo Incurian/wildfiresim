@@ -107,3 +107,5 @@ See [THIRD_PARTY_NOTICES.md](/mnt/e/wildfiresim/THIRD_PARTY_NOTICES.md) and [dep
 ## Roadmap
 
 The active roadmap lives in [wildfire_sim_development_plan.md](/mnt/e/wildfiresim/docs/roadmap/wildfire_sim_development_plan.md). The current emphasis is on keeping the realtime loop trustworthy while expanding data coverage, integration maturity, and validation depth in a disciplined way.
+
+The next Unreal-facing milestone after the current thin-client `v1` loop is the shared world pipeline in [v2_unreal_world_pipeline.md](/mnt/e/wildfiresim/docs/roadmap/v2_unreal_world_pipeline.md), which now includes a detailed phased implementation plan for terrain, vegetation, weather visuals, and end-to-end validation.

@@ -305,6 +305,14 @@ That keeps the wildfire engine authoritative and avoids long-term data drift bet
 
 See [`v2_unreal_world_pipeline.md`](v2_unreal_world_pipeline.md) for the focused design direction.
 
+Detailed phase planning for this program now lives here:
+
+- [`v2_unreal_world_pipeline/phase_6_1_export_contract_and_world_builder_foundation.md`](v2_unreal_world_pipeline/phase_6_1_export_contract_and_world_builder_foundation.md)
+- [`v2_unreal_world_pipeline/phase_6_2_terrain_landscape_pipeline.md`](v2_unreal_world_pipeline/phase_6_2_terrain_landscape_pipeline.md)
+- [`v2_unreal_world_pipeline/phase_6_3_fuel_and_canopy_to_pcg_pipeline.md`](v2_unreal_world_pipeline/phase_6_3_fuel_and_canopy_to_pcg_pipeline.md)
+- [`v2_unreal_world_pipeline/phase_6_4_weather_visual_pipeline.md`](v2_unreal_world_pipeline/phase_6_4_weather_visual_pipeline.md)
+- [`v2_unreal_world_pipeline/phase_6_5_integrated_validation_and_demo.md`](v2_unreal_world_pipeline/phase_6_5_integrated_validation_and_demo.md)
+
 ## Phase 7 - Optional Planning And Ensemble Backends
 
 ### Goal

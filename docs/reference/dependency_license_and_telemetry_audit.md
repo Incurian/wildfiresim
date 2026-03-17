@@ -11,7 +11,7 @@ The goal of this audit is narrower than "prove every downstream distribution is 
 - The core C++ engine, bridge, tests, examples, and managed scripts are clean from a dependency-license perspective. The repo does not vendor third-party C++ libraries, and the authored code has no hidden analytics or telemetry path.
 - The optional Python GIS stack is mostly permissive, but it is not "zero-obligation." The resolved Windows environment includes `certifi` under `MPL-2.0`, and the `rasterio` wheel bundles GDAL and other native libraries. That is still compatible with an MIT-licensed product in the usual case, but it requires third-party notices if redistributed.
 - The Unreal client is the major blocker for a "the entire shipped product is MIT" story. The repo-owned Unreal code can be yours, but the engine/toolchain dependency is governed by Epic's Unreal Engine EULA, not an MIT-compatible open-source license.
-- The repo now has a top-level MIT [`../LICENSE`](../LICENSE) plus [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), so the remaining release-scope issue is no longer "missing license" but keeping the Unreal boundary and optional GIS obligations explicit.
+- The repo now has a top-level MIT [`../../LICENSE`](../../LICENSE) plus [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md), so the remaining release-scope issue is no longer "missing license" but keeping the Unreal boundary and optional GIS obligations explicit.
 - Repo-owned outbound network behavior is explicit and bounded:
   - `scripts/install_gis_deps.ps1` installs from the active Python package index
   - live weather prep talks to NOAA NOMADS only when the live download path is selected
@@ -26,18 +26,18 @@ The goal of this audit is narrower than "prove every downstream distribution is 
 
 Local repo inventory:
 
-- build graph and linked libraries from [`CMakeLists.txt`](../CMakeLists.txt)
-- Python dependency declarations from [`requirements-gis.txt`](../requirements-gis.txt) and [`scripts/install_gis_deps.ps1`](../scripts/install_gis_deps.ps1)
-- Unreal dependency declarations from [`ue_client/WildfireUEClient.uproject`](../ue_client/WildfireUEClient.uproject) and [`ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs`](../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs)
-- CI dependency surface from [`.github/workflows/windows-cmake.yml`](../.github/workflows/windows-cmake.yml)
+- build graph and linked libraries from [`../../CMakeLists.txt`](../../CMakeLists.txt)
+- Python dependency declarations from [`../../requirements-gis.txt`](../../requirements-gis.txt) and [`../../scripts/install_gis_deps.ps1`](../../scripts/install_gis_deps.ps1)
+- Unreal dependency declarations from [`../../ue_client/WildfireUEClient.uproject`](../../ue_client/WildfireUEClient.uproject) and [`../../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs`](../../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs)
+- CI dependency surface from [`../../.github/workflows/windows-cmake.yml`](../../.github/workflows/windows-cmake.yml)
 - repo-owned outbound network/search surface from:
-  - [`tools/prepare_weather_gfs_nomads.py`](../tools/prepare_weather_gfs_nomads.py)
-  - [`tools/prepare_weather_hrrr_nomads.py`](../tools/prepare_weather_hrrr_nomads.py)
-  - [`tools/prepare_landscape_landfire_lfps.py`](../tools/prepare_landscape_landfire_lfps.py)
-  - [`src/net.cpp`](../src/net.cpp)
-  - [`src/bridge.cpp`](../src/bridge.cpp)
-  - [`tools/wf_protocol_client_main.cpp`](../tools/wf_protocol_client_main.cpp)
-  - [`ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp`](../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp)
+  - [`../../tools/prepare_weather_gfs_nomads.py`](../../tools/prepare_weather_gfs_nomads.py)
+  - [`../../tools/prepare_weather_hrrr_nomads.py`](../../tools/prepare_weather_hrrr_nomads.py)
+  - [`../../tools/prepare_landscape_landfire_lfps.py`](../../tools/prepare_landscape_landfire_lfps.py)
+  - [`../../src/net.cpp`](../../src/net.cpp)
+  - [`../../src/bridge.cpp`](../../src/bridge.cpp)
+  - [`../../tools/wf_protocol_client_main.cpp`](../../tools/wf_protocol_client_main.cpp)
+  - [`../../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp`](../../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp)
 
 Resolved dependency evidence:
 
@@ -53,7 +53,7 @@ External source verification:
 
 ### Core Engine And Native Build
 
-Declared in [`CMakeLists.txt`](../CMakeLists.txt):
+Declared in [`../../CMakeLists.txt`](../../CMakeLists.txt):
 
 - C++20 standard library
 - optional OpenMP via `find_package(OpenMP)`
@@ -72,11 +72,11 @@ MIT compatibility:
 Telemetry / phone-home:
 
 - None in the core engine itself.
-- Network code in [`src/net.cpp`](../src/net.cpp) and [`src/bridge.cpp`](../src/bridge.cpp) is ordinary TCP transport for the bridge and clients, not telemetry.
+- Network code in [`../../src/net.cpp`](../../src/net.cpp) and [`../../src/bridge.cpp`](../../src/bridge.cpp) is ordinary TCP transport for the bridge and clients, not telemetry.
 
 ### Optional Python GIS Stack
 
-Declared in [`requirements-gis.txt`](../requirements-gis.txt):
+Declared in [`../../requirements-gis.txt`](../../requirements-gis.txt):
 
 - `rasterio>=1.4,<1.5`
 
@@ -109,7 +109,7 @@ Telemetry / phone-home:
 
 - I found no analytics or telemetry SDK in the repo's Python tooling.
 - Repo-owned Python network traffic is explicit:
-  - [`scripts/install_gis_deps.ps1`](../scripts/install_gis_deps.ps1) calls `python -m pip install`, which contacts the configured package index
+  - [`../../scripts/install_gis_deps.ps1`](../../scripts/install_gis_deps.ps1) calls `python -m pip install`, which contacts the configured package index
   - the weather and LFPS prep tools use `urllib` only for their documented live download/service paths
 - The repo uses `rasterio` against local files and generated manifests; it does not use Rasterio/GDAL to open remote datasets in normal workflows.
 
@@ -117,10 +117,10 @@ Telemetry / phone-home:
 
 Declared in:
 
-- [`ue_client/WildfireUEClient.uproject`](../ue_client/WildfireUEClient.uproject)
-- [`ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs`](../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs)
-- [`scripts/build_unreal_client.ps1`](../scripts/build_unreal_client.ps1)
-- [`scripts/smoke_unreal_client.ps1`](../scripts/smoke_unreal_client.ps1)
+- [`../../ue_client/WildfireUEClient.uproject`](../../ue_client/WildfireUEClient.uproject)
+- [`../../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs`](../../ue_client/Source/WildfireUEClient/WildfireUEClient.Build.cs)
+- [`../../scripts/build_unreal_client.ps1`](../../scripts/build_unreal_client.ps1)
+- [`../../scripts/smoke_unreal_client.ps1`](../../scripts/smoke_unreal_client.ps1)
 
 Repo-owned dependency surface:
 
@@ -138,7 +138,7 @@ MIT compatibility:
 Telemetry / phone-home:
 
 - The repo itself does not configure project analytics.
-- The smoke workflow in [`scripts/smoke_unreal_client.ps1`](../scripts/smoke_unreal_client.ps1) talks only to the local bridge on loopback.
+- The smoke workflow in [`../../scripts/smoke_unreal_client.ps1`](../../scripts/smoke_unreal_client.ps1) talks only to the local bridge on loopback.
 - Epic-side behavior is still an engine concern:
   - official Unreal crash-reporting docs describe crash-report upload behavior and defaults that depend on engine build/distribution
   - this repo does not explicitly disable crash reporting in the managed Unreal scripts
@@ -175,16 +175,16 @@ I found no hidden "phone-home" behavior in authored repo code.
 
 The explicit outbound surfaces are:
 
-- package install traffic via [`scripts/install_gis_deps.ps1`](../scripts/install_gis_deps.ps1)
+- package install traffic via [`../../scripts/install_gis_deps.ps1`](../../scripts/install_gis_deps.ps1)
 - optional live weather download traffic:
-  - [`tools/prepare_weather_gfs_nomads.py`](../tools/prepare_weather_gfs_nomads.py)
-  - [`tools/prepare_weather_hrrr_nomads.py`](../tools/prepare_weather_hrrr_nomads.py)
+  - [`../../tools/prepare_weather_gfs_nomads.py`](../../tools/prepare_weather_gfs_nomads.py)
+  - [`../../tools/prepare_weather_hrrr_nomads.py`](../../tools/prepare_weather_hrrr_nomads.py)
 - optional live LANDFIRE service traffic:
-  - [`tools/prepare_landscape_landfire_lfps.py`](../tools/prepare_landscape_landfire_lfps.py)
+  - [`../../tools/prepare_landscape_landfire_lfps.py`](../../tools/prepare_landscape_landfire_lfps.py)
 - point-to-point bridge/client sockets:
-  - [`src/net.cpp`](../src/net.cpp)
-  - [`tools/wf_protocol_client_main.cpp`](../tools/wf_protocol_client_main.cpp)
-  - [`ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp`](../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp)
+  - [`../../src/net.cpp`](../../src/net.cpp)
+  - [`../../tools/wf_protocol_client_main.cpp`](../../tools/wf_protocol_client_main.cpp)
+  - [`../../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp`](../../ue_client/Source/WildfireUEClient/Private/WildfireNetworkClient.cpp)
 
 Important defaults:
 
@@ -198,7 +198,7 @@ Important defaults:
 
 ## Non-Blocking But Real Compliance Work
 
-1. If you redistribute the optional Python GIS environment or package those binaries into a release, keep [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) with that bundle and include Rasterio's bundled wheel license files in the redistributed payload.
+1. If you redistribute the optional Python GIS environment or package those binaries into a release, keep [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) with that bundle and include Rasterio's bundled wheel license files in the redistributed payload.
 2. Treat `certifi`'s `MPL-2.0` license as a real notice obligation.
 3. If you care about minimizing local-tool telemetry during development, document and use:
    - `POWERSHELL_TELEMETRY_OPTOUT=1`
@@ -212,7 +212,7 @@ If the goal is a clean MIT `v1`, the safest scope is:
 - core engine library
 - native bridge/protocol tools
 - tests, examples, docs, and data fixtures
-- optional Python GIS prep workflows only if accompanied by [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) plus the relevant bundled wheel license files
+- optional Python GIS prep workflows only if accompanied by [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) plus the relevant bundled wheel license files
 
 Keep this out of the MIT claim unless you are intentionally shipping under different terms:
 

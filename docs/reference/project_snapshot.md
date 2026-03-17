@@ -38,7 +38,7 @@ Current known gaps:
 - packaged Unreal validation beyond the editor-target and headless smoke path
 - historical calibration and case-study regression work
 
-The next recorded Unreal-facing product direction after the current thin-client `v1` loop is the shared ingest-to-Unreal world pipeline in [`../roadmap/v2_unreal_world_pipeline.md`](../roadmap/v2_unreal_world_pipeline.md).
+The next recorded Unreal-facing product direction after the current thin-client `v1` loop is the shared ingest-to-Unreal world pipeline in [`../roadmap/v2_unreal_world_pipeline.md`](../roadmap/v2_unreal_world_pipeline.md), now backed by a detailed phased implementation program.
 
 ## Workflow And Validation Entry Points
 

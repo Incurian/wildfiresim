@@ -10,7 +10,7 @@ The validated Phase 4 surface is the editor target plus the headless smoke path.
 
 The repo-owned source under `ue_client/` is maintained in this repository, but Unreal Engine itself is separate software from Epic.
 
-- this repository's top-level MIT [`../LICENSE`](../LICENSE) applies to repository-authored files unless noted otherwise
+- this repository's top-level MIT [`../../LICENSE`](../../LICENSE) applies to repository-authored files unless noted otherwise
 - Unreal Engine binaries, source, editor tools, and packaged-runtime components are not included in this repository and are not relicensed by that MIT grant
 - building or running the Unreal client requires a separate Unreal Engine installation under Epic's terms
 - if you want a clean MIT release bundle, keep Unreal Engine and any Unreal-built packaged client outside that bundle
@@ -106,4 +106,4 @@ The intended `v2` direction is to keep the current thin-client authority model, 
 - vegetation through PCG or PCG Biome inputs derived from normalized fuel and canopy data
 - bounded weather-driven visuals derived from the same normalized weather timeline family used by the sim
 
-That work should branch after normalization, not by teaching Unreal to parse provider data directly. See [`../roadmap/v2_unreal_world_pipeline.md`](../roadmap/v2_unreal_world_pipeline.md).
+That work should branch after normalization, not by teaching Unreal to parse provider data directly. The detailed program and phase breakdown now live in [`../roadmap/v2_unreal_world_pipeline.md`](../roadmap/v2_unreal_world_pipeline.md) and its linked phase docs.
