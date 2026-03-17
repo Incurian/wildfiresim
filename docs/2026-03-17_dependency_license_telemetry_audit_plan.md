@@ -73,6 +73,10 @@ Excluded:
 
 Completed as a docs-only audit slice.
 
+Checkpoint commit:
+
+- `fcf33e5` (`Add dependency license and telemetry audit`)
+
 Key findings:
 
 - the repo does not vendor third-party native libraries in-tree
@@ -87,4 +91,4 @@ Key findings:
 - resolved Windows Python GIS environment inspected through `importlib.metadata`
 - no `LICENSE`, `COPYING`, `NOTICE`, `THIRD_PARTY`, vendored SDK, `conan`, `vcpkg`, `pyproject`, `package.json`, or submodule dependency surfaces were found beyond the declared ones already documented
 - official docs consulted for Rasterio, GDAL, PROJ, NumPy, CMake, PowerShell, Visual Studio, and Unreal
-- `git diff --check` to be run after the doc edits land
+- `git diff --check`: passed
