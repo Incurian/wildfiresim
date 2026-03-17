@@ -80,6 +80,7 @@ Start with these docs for deeper details:
 
 ## Repo Guide
 
+- [CONTRIBUTING.md](/mnt/e/wildfiresim/CONTRIBUTING.md): public contribution workflow and validation expectations
 - [scripts/](/mnt/e/wildfiresim/scripts/README.md): managed build, validation, prep, and Unreal entrypoints
 - [tools/](/mnt/e/wildfiresim/tools/README.md): repo-owned executables and Python prep tools
 - [include/](/mnt/e/wildfiresim/include/README.md): public engine interfaces

@@ -95,7 +95,7 @@ For this repo, good examples look like:
 - `include/wf/weather.hpp`, `src/weather.cpp`
 - `include/wf/engine.hpp`, `src/engine.cpp`
 - `examples/demo_main.cpp`
-- `docs/reference/MODEL_NOTES.md`, `README.md`, `AGENTS.md`
+- `docs/reference/MODEL_NOTES.md`, `README.md`, `CONTRIBUTING.md`
 
 ### Testing Strategy
 
@@ -129,8 +129,8 @@ List the docs that must be updated if the slice lands.
 
 For `wildfiresim`, likely candidates are:
 
-- `AGENTS.md`
 - `README.md`
+- `CONTRIBUTING.md`
 - `docs/reference/MODEL_NOTES.md`
 - `docs/reference/CODEX_HANDOVER.md`
 - the plan doc itself
@@ -173,7 +173,6 @@ While implementing a planned slice:
 - revise the scope section if the slice meaningfully changes
 - add a `Current Status` section if the work spans multiple sessions
 - document the exact validation command or smoke path once it is known
-- update `AGENTS.md` handoff pointers in the same edit when creating a new focused plan
 - create checkpoint commits at validated slice boundaries instead of letting multiple completed sub-slices accumulate only in the worktree
 
 If the plan is abandoned or superseded, say so in the plan or handoff instead of silently leaving stale guidance behind.
@@ -195,8 +194,6 @@ Use these rules:
 
 When a new focused plan is created:
 
-- add it to `## Current Workstream` in `AGENTS.md`
-- add it to `## Current Handoff` in `AGENTS.md`
 - update the plan as the slice progresses
 - refresh the handoff when the slice lands or stalls
 - add commit/checkpoint expectations to the plan checklist when the slice is likely to span multiple substantial edits
@@ -254,7 +251,6 @@ Excluded:
 
 ## Documentation Updates
 
-- update `AGENTS.md` handoff and workstream pointers
 - update any affected developer or model docs
 ```
 

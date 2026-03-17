@@ -32,4 +32,4 @@ Packaged game-target validation is still deferred and has shown an Unreal/toolch
 
 - [`../docs/reference/unreal_client.md`](../docs/reference/unreal_client.md)
 - [`../README.md`](../README.md)
-- [`../AGENTS.md`](../AGENTS.md)
+- [`../CONTRIBUTING.md`](../CONTRIBUTING.md)

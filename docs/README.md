@@ -12,6 +12,6 @@ Start here depending on what you need:
 - active in-progress slice plans: [`plans/README.md`](plans/README.md)
 - archived slice history and older dated records: `docs/.archive/`
 
-The repo-wide quickstarts still begin at [`guides/first_time_setup.md`](guides/first_time_setup.md), [`../README.md`](../README.md), [`../AGENTS.md`](../AGENTS.md), and [`reference/CODEX_HANDOVER.md`](reference/CODEX_HANDOVER.md).
+The repo-wide quickstarts still begin at [`guides/first_time_setup.md`](guides/first_time_setup.md), [`../README.md`](../README.md), [`../CONTRIBUTING.md`](../CONTRIBUTING.md), and [`reference/CODEX_HANDOVER.md`](reference/CODEX_HANDOVER.md).
 
 For documentation maintenance rules, see [`README.dev.md`](README.dev.md).

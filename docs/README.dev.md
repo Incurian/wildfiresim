@@ -28,13 +28,12 @@ Keep these current when behavior or workflow changes:
 
 - Create active focused plans under `docs/plans/` using the `YYYY-MM-DD_<slice>_plan.md` naming pattern.
 - Keep the plan updated while the slice is in progress.
-- Add new focused plans to [`../AGENTS.md`](../AGENTS.md) current workstream and handoff in the same slice.
 - When a focused plan is completed, rejected, or superseded, move it to `docs/.archive/`.
 - `docs/.archive/` is gitignored for new scratch/history files, so normal archival should happen by moving an already tracked plan there.
 
 ## Repo-Wide Doc Responsibilities
 
 - [`../README.md`](../README.md): user-facing front page and primary repo entrypoint
-- [`../AGENTS.md`](../AGENTS.md): canonical agent contract and current handoff
+- [`../CONTRIBUTING.md`](../CONTRIBUTING.md): public contribution workflow and validation expectations
 - [`reference/CODEX_HANDOVER.md`](reference/CODEX_HANDOVER.md): one-file architecture snapshot
 - [`reference/MODEL_NOTES.md`](reference/MODEL_NOTES.md): modeling assumptions and deferred upgrades

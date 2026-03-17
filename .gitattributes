@@ -1,0 +1,20 @@
+* text=auto
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.tif binary
+*.tiff binary
+*.nc binary
+*.grib binary
+*.grib2 binary
+*.grb binary
+*.uasset binary
+*.umap binary
+*.dll binary
+*.exe binary
+*.lib binary
+*.pdb binary

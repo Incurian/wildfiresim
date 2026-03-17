@@ -15,3 +15,6 @@ ue_client/Saved/
 # Archived docs stay in git history, but new archive-only scratch files should not
 # create routine status noise.
 docs/.archive/
+
+# Local-only agent workflow file; not part of the public release surface.
+AGENTS.md
