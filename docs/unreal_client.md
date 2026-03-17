@@ -6,6 +6,15 @@ Phase 4 adds the first repo-owned Unreal 5.7 demo client under `ue_client/`. The
 
 The validated Phase 4 surface is the editor target plus the headless smoke path. Unreal is not a second simulation authority.
 
+## Licensing Boundary
+
+The repo-owned source under `ue_client/` is maintained in this repository, but Unreal Engine itself is separate software from Epic.
+
+- this repository's top-level MIT [`../LICENSE`](../LICENSE) applies to repository-authored files unless noted otherwise
+- Unreal Engine binaries, source, editor tools, and packaged-runtime components are not included in this repository and are not relicensed by that MIT grant
+- building or running the Unreal client requires a separate Unreal Engine installation under Epic's terms
+- if you want a clean MIT release bundle, keep Unreal Engine and any Unreal-built packaged client outside that bundle
+
 ## Toolchain
 
 - Unreal engine root: pass `-EngineRoot <your-unreal-root>` to the managed scripts when your local install is not already aligned with the script default
@@ -87,3 +96,4 @@ The render actor uses `UInstancedStaticMeshComponent` with `/Engine/BasicShapes/
 - no production UI/HUD or operator workflow polish yet
 - no packaged-client validation requirement in Phase 4
 - no local simulation authority inside Unreal
+- Unreal Engine remains a separately licensed dependency outside the repo's MIT scope

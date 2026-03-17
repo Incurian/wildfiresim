@@ -247,6 +247,23 @@ Phase 4 adds the first repo-owned Unreal demo client:
 
 The validated Phase 4 surface is the editor target plus the headless smoke loop. `scripts\build_unreal_client.ps1` builds the editor target by default, and `scripts\smoke_unreal_client.ps1` proves bridge connect, frame consumption, render update, command acknowledgement, and clean self-exit. Optional standalone game-target builds remain deferred because they are not needed for the minimal demo loop and have shown an Unreal/toolchain-side compiler failure in this local environment.
 
+## License And Release Scope
+
+The repository now includes a top-level MIT [`LICENSE`](LICENSE) for repository-authored source code, scripts, and documentation unless a file or directory says otherwise.
+
+Third-party and separate-license boundaries are intentionally explicit:
+
+- third-party notices and optional-dependency guidance: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+- dependency and telemetry audit: [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
+- Unreal workflow and licensing boundary: [`docs/unreal_client.md`](docs/unreal_client.md)
+
+Important Unreal note:
+
+- the repo-owned source under [`ue_client/`](ue_client/) is part of this repository
+- Unreal Engine itself is not included in this repository and is not relicensed by this repository's MIT license
+- building or running the Unreal client requires a separate Unreal Engine installation from Epic under Epic's terms
+- if you want a clean MIT release bundle, keep Unreal Engine and any Unreal-built packaged client outside that bundle
+
 ## Project Layout
 
 - `include/wf/*.hpp`: public engine API, data structures, validation helpers, ingest interfaces, scenario-prep surfaces, and messaging/bridge surfaces
@@ -266,6 +283,8 @@ The validated Phase 4 surface is the editor target plus the headless smoke loop.
 - `data/fixtures/landfire_bundle_sample/`: checked-in provider-style LANDFIRE bundle archive for autodiscovery smoke coverage
 - `data/fixtures/landfire_lfps_sample/`: checked-in provider-style LFPS manifest plus multiband archive for remote-download smoke coverage
 - `requirements-gis.txt`: optional Python GIS dependency pinning for the raw landscape GeoTIFF, raster-weather, GRIB weather, GFS/NOMADS weather, HRRR/NOMADS weather, and LANDFIRE workflows
+- `LICENSE`: top-level MIT license for repository-authored materials
+- `THIRD_PARTY_NOTICES.md`: third-party dependency notices and release-scope boundaries
 - `docs/`: roadmap, planning SOP, toolchain notes, ingest contract notes, provenance notes, Unreal workflow notes, and focused phase plans
 - `ue_client/`: Unreal project, runtime module, and repo-owned demo client code
 - `MODEL_NOTES.md`: modeling assumptions, simplifications, and upgrade priorities

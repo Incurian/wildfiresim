@@ -364,6 +364,7 @@ For continuity on the current effort, start from:
 - Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
 - Code comment audit slice: [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
 - Dependency license and telemetry audit slice: [`docs/2026-03-17_dependency_license_telemetry_audit_plan.md`](docs/2026-03-17_dependency_license_telemetry_audit_plan.md)
+- MIT license and notices slice: [`docs/2026-03-17_mit_license_and_notices_plan.md`](docs/2026-03-17_mit_license_and_notices_plan.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -383,40 +384,38 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-17 - dependency license and telemetry audit recorded locally
+### 2026-03-17 - MIT license and third-party notices added locally
 
 - Branch: `master`
 - Active user instruction:
-  - audit all dependencies for MIT-end-product compatibility, license issues, and telemetry / phone-home concerns
+  - add what is needed to make most of the repo MIT
+  - add third-party notices
+  - make it clear that Unreal Engine is its own separate thing
 - Base head before this slice:
-  - `ac8bd5e` (`Refresh comment audit handoff`)
+  - `2b00b00` (`Refresh dependency audit handoff`)
 - Landed slice:
-  - audited the repo dependency surface across core CMake/native code, the optional Python GIS stack, Unreal, CI, and local toolchain assumptions
-  - recorded a stable dependency license and telemetry report with repo-local evidence plus official-source verification
-  - identified the current blockers for a clean whole-product MIT release: no top-level project `LICENSE` file yet, and Unreal remains EULA-governed if shipped as part of the product
+  - added a top-level MIT [`LICENSE`](LICENSE) for repository-authored materials
+  - added top-level [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the optional GIS stack, Unreal boundary, and external toolchain surfaces
+  - updated the root and Unreal docs so the repo-owned client code is clearly separated from Unreal Engine itself
+  - refreshed the earlier dependency audit to reflect the new repo state
 - Plan and reference docs:
-  - [`docs/2026-03-17_dependency_license_telemetry_audit_plan.md`](docs/2026-03-17_dependency_license_telemetry_audit_plan.md)
+  - [`docs/2026-03-17_mit_license_and_notices_plan.md`](docs/2026-03-17_mit_license_and_notices_plan.md)
   - [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
+  - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
-  - clean `master` at `fcf33e5` (`Add dependency license and telemetry audit`)
-  - the authored repo code has no hidden telemetry path; outbound network behavior is explicit and bounded to package install, opt-in live NOMADS/LFPS downloads, and point-to-point bridge sockets
-  - the optional GIS Python stack is broadly compatible with an MIT-licensed product, but it still needs third-party notices if redistributed, especially for `certifi` (`MPL-2.0`) and Rasterio's bundled native-library payload
-  - the Unreal client is the major MIT-compatibility blocker if included in the shipped product
-  - the repo still needs its own top-level `LICENSE` file before it can actually be released under MIT
+  - the repository now has an explicit MIT license plus a top-level third-party notices file
+  - the authored repo code still has no hidden telemetry path; outbound network behavior remains explicit and bounded to package install, opt-in live NOMADS/LFPS downloads, and point-to-point bridge sockets
+  - the optional GIS Python stack is now documented as an MIT-compatible-but-notice-bearing optional dependency surface
+  - Unreal Engine remains the primary separate-license boundary if the Unreal client is shipped as part of a product
 - Validation status:
   - docs-only slice; no runtime or build logic changed
-  - dependency inventory completed across local repo files and the active Windows Python GIS environment
-  - official docs consulted for Rasterio, GDAL, PROJ, NumPy, CMake, PowerShell, Visual Studio, and Unreal
   - `git diff --check`: passed
 - Next gate:
-  - decide whether to:
-    - add a top-level MIT `LICENSE` file for the repo itself
-    - keep `ue_client/` outside the MIT release scope or remove it from the release bundle
-    - add a `THIRD_PARTY_NOTICES` bundle for the optional redistributed GIS stack
+  - decide whether any release packaging should exclude `ue_client/` or keep it present but explicitly outside the MIT-only release claim
 
 ## Scratch Pad
 
-2026-03-17 16:19 CDT
-dependency license and telemetry audit committed in `fcf33e5`; MIT blockers remain missing repo `LICENSE` plus Unreal if shipped
+2026-03-17 16:41 CDT
+MIT license and third-party notices staged locally; Unreal remains the main separate-license boundary
 

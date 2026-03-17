@@ -11,7 +11,7 @@ The goal of this audit is narrower than "prove every downstream distribution is 
 - The core C++ engine, bridge, tests, examples, and managed scripts are clean from a dependency-license perspective. The repo does not vendor third-party C++ libraries, and the authored code has no hidden analytics or telemetry path.
 - The optional Python GIS stack is mostly permissive, but it is not "zero-obligation." The resolved Windows environment includes `certifi` under `MPL-2.0`, and the `rasterio` wheel bundles GDAL and other native libraries. That is still compatible with an MIT-licensed product in the usual case, but it requires third-party notices if redistributed.
 - The Unreal client is the major blocker for a "the entire shipped product is MIT" story. The repo-owned Unreal code can be yours, but the engine/toolchain dependency is governed by Epic's Unreal Engine EULA, not an MIT-compatible open-source license.
-- The repo itself does not currently have a top-level `LICENSE` file. Even if every dependency were acceptable, the project is not yet explicitly released under MIT or any other license.
+- The repo now has a top-level MIT [`../LICENSE`](../LICENSE) plus [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md), so the remaining release-scope issue is no longer "missing license" but keeping the Unreal boundary and optional GIS obligations explicit.
 - Repo-owned outbound network behavior is explicit and bounded:
   - `scripts/install_gis_deps.ps1` installs from the active Python package index
   - live weather prep talks to NOAA NOMADS only when the live download path is selected
@@ -67,7 +67,7 @@ Audit result:
 
 MIT compatibility:
 
-- Green, subject to your own project license being added.
+- Green.
 
 Telemetry / phone-home:
 
@@ -194,12 +194,11 @@ Important defaults:
 
 ## Blocking Findings For An MIT `v1`
 
-1. The repo currently has no top-level `LICENSE` file. The project is not yet explicitly released under MIT or any other license.
-2. Shipping the Unreal-based client as part of the end product is not compatible with a simple "the whole shipped product is MIT" claim because Unreal Engine is EULA-governed.
+1. Shipping the Unreal-based client as part of a product marketed as wholly MIT is still not clean because Unreal Engine is EULA-governed.
 
 ## Non-Blocking But Real Compliance Work
 
-1. If you redistribute the optional Python GIS environment or package those binaries into a release, add a third-party notices bundle covering at least the resolved Python packages plus Rasterio's bundled native-library notices.
+1. If you redistribute the optional Python GIS environment or package those binaries into a release, keep [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) with that bundle and include Rasterio's bundled wheel license files in the redistributed payload.
 2. Treat `certifi`'s `MPL-2.0` license as a real notice obligation.
 3. If you care about minimizing local-tool telemetry during development, document and use:
    - `POWERSHELL_TELEMETRY_OPTOUT=1`
@@ -213,7 +212,7 @@ If the goal is a clean MIT `v1`, the safest scope is:
 - core engine library
 - native bridge/protocol tools
 - tests, examples, docs, and data fixtures
-- optional Python GIS prep workflows only if accompanied by third-party notices
+- optional Python GIS prep workflows only if accompanied by [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) plus the relevant bundled wheel license files
 
 Keep this out of the MIT claim unless you are intentionally shipping under different terms:
 

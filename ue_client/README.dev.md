@@ -2,6 +2,12 @@
 
 This module is intentionally a thin client over the external bridge.
 
+Licensing boundary:
+
+- the repo-owned module code in `ue_client/` can be maintained as ordinary repository source
+- Unreal Engine itself is not part of this repository and is not relicensed by the repo's MIT [`../LICENSE`](../LICENSE)
+- any packaged Unreal-based product remains a separate licensing surface from the core MIT repo
+
 ## Structure
 
 - `WildfireUEClient.uproject`: Unreal project root

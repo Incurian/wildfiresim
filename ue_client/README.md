@@ -2,6 +2,12 @@
 
 `ue_client/` is the minimal Unreal 5.7 demo client for `wildfiresim`.
 
+Licensing boundary:
+
+- the repo-owned files under `ue_client/` are part of this repository
+- Unreal Engine itself is separate software from Epic and is not included or relicensed by this repo's MIT [`../LICENSE`](../LICENSE)
+- building or running this client requires a separate Unreal Engine installation under Epic's terms
+
 Use this module when you need:
 
 - the repo-owned visualization client
