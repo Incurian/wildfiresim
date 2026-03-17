@@ -14,7 +14,7 @@ Key C++ tools:
 
 Key Python prep tools:
 
-- landscape GeoTIFF and LANDFIRE adapters
+- landscape GeoTIFF, custom-bundle, and LANDFIRE adapters
 - weather GeoTIFF, raster, GRIB, GFS/NOMADS, and HRRR/NOMADS adapters
 
 Use this module when you need to trace how a managed script produces a package, runs a benchmark, or hosts the protocol bridge.

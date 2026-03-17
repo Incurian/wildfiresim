@@ -58,6 +58,7 @@ If you want the detailed architecture and current file map, use [CODEX_HANDOVER.
 
 The current data pipeline supports:
 
+- paired canonical-source and custom-data prep entrypoints for landscape and weather workflows
 - aligned Arc ASCII landscape packages
 - scalar weather CSV timelines
 - gridded weather manifests
@@ -73,6 +74,7 @@ The current downstream integration surfaces are:
 
 Start with these docs for deeper details:
 
+- ingest workflows: [ingest_workflows.md](/mnt/e/wildfiresim/docs/guides/ingest_workflows.md)
 - ingest contracts: [landscape_weather_ingest.md](/mnt/e/wildfiresim/docs/reference/landscape_weather_ingest.md)
 - protocol contract: [messaging_protocol.md](/mnt/e/wildfiresim/docs/reference/messaging_protocol.md)
 - Unreal workflow: [unreal_client.md](/mnt/e/wildfiresim/docs/reference/unreal_client.md)

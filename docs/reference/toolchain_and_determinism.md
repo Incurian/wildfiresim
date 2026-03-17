@@ -4,7 +4,7 @@
 
 - Primary compiler family: MSVC via Visual Studio 2022
 - Build system: CMake presets for the core engine and UnrealBuildTool for the UE client
-- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_weather_hrrr_nomads.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
+- Managed core commands: `scripts/configure.ps1`, `scripts/build.ps1`, `scripts/test.ps1`, `scripts/prepare_landscape.ps1`, `scripts/install_gis_deps.ps1`, `scripts/prepare_landscape_canonical.ps1`, `scripts/prepare_landscape_custom.ps1`, `scripts/prepare_landscape_geotiff.ps1`, `scripts/prepare_weather_canonical.ps1`, `scripts/prepare_weather_custom.ps1`, `scripts/prepare_weather_geotiff.ps1`, `scripts/prepare_weather_raster.ps1`, `scripts/prepare_weather_grib.ps1`, `scripts/prepare_weather_gfs_nomads.ps1`, `scripts/prepare_weather_hrrr_nomads.ps1`, `scripts/prepare_landscape_landfire.ps1`, `scripts/prepare_landscape_landfire_bundle.ps1`, `scripts/prepare_landscape_landfire_lfps.ps1`, `scripts/ingest_smoke.ps1`, `scripts/protocol_smoke.ps1`, `scripts/smoke_demo.ps1`, `scripts/benchmark.ps1`
 - Managed Unreal commands: `scripts/build_unreal_client.ps1`, `scripts/smoke_unreal_client.ps1`
 - Language level: C++20 in the core engine, Unreal 5.7 C++ targets for the client
 

@@ -15,6 +15,7 @@ Primary surfaces:
 - `tools/prepare_landscape_landfire.py`
 - `tools/prepare_landscape_landfire_bundle.py`
 - `tools/prepare_landscape_landfire_lfps.py`
+- `tools/prepare_landscape_custom_bundle.py`
 - `tools/prepare_landscape_geotiff.py`
 - `tools/prepare_weather_geotiff.py`
 - `tools/prepare_weather_raster.py`
@@ -26,12 +27,24 @@ Primary surfaces:
 - `scripts/prepare_landscape_landfire.ps1`
 - `scripts/prepare_landscape_landfire_bundle.ps1`
 - `scripts/prepare_landscape_landfire_lfps.ps1`
+- `scripts/prepare_landscape_canonical.ps1`
+- `scripts/prepare_landscape_custom.ps1`
 - `scripts/prepare_landscape_geotiff.ps1`
+- `scripts/prepare_weather_canonical.ps1`
+- `scripts/prepare_weather_custom.ps1`
 - `scripts/prepare_weather_geotiff.ps1`
 - `scripts/prepare_weather_raster.ps1`
 - `scripts/prepare_weather_grib.ps1`
 - `scripts/prepare_weather_gfs_nomads.ps1`
 - `scripts/prepare_weather_hrrr_nomads.ps1`
+
+User-facing workflow split:
+
+- use `scripts/prepare_landscape_canonical.ps1` for canonical landscape sources such as LANDFIRE-style bundles, explicit LANDFIRE rasters, and LFPS
+- use `scripts/prepare_landscape_custom.ps1` for user-supplied local landscape bundles, generic GeoTIFF source manifests, or already aligned Arc ASCII source manifests
+- use `scripts/prepare_weather_canonical.ps1` for canonical provider-backed weather sources such as GFS/NOMADS and HRRR/NOMADS
+- use `scripts/prepare_weather_custom.ps1` for user-supplied local weather data through CSV, gridded weather manifests, GeoTIFF weather sources, generalized raster-weather sources, or local GRIB sources
+- terrain is part of the landscape package workflow in both the canonical and custom paths; it is not a separate runtime ingest product
 
 ## Supported Inputs
 
@@ -675,6 +688,14 @@ The managed LANDFIRE prep script first runs `tools\prepare_landscape_landfire.py
 The managed LANDFIRE bundle prep script first runs `tools\prepare_landscape_landfire_bundle.py` to extract and autodiscover a local bundle archive under `out\prepared_landscape_landfire_bundle\<Configuration>\ingest_sample\autodiscovered`, emits a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
 
 The managed LFPS prep script first runs `tools\prepare_landscape_landfire_lfps.py` to either submit/poll/download a live LFPS job or replay a local LFPS-style archive under `out\prepared_landscape_landfire_lfps\<Configuration>\ingest_sample\lfps`, emits `lfps_run.json` plus a generated `landfire_source.manifest`, then reuses the existing LANDFIRE, GeoTIFF, and landscape-package tools to emit the final runtime package under `...\landscape`.
+
+The managed landscape custom wrapper runs `tools\prepare_landscape_custom_bundle.py` when `-SourceType Bundle` is selected, emits a generated `wf_geotiff_landscape_source_v1` manifest plus either a copied or generated mapping CSV under `out\prepared_landscape_custom\<Configuration>\ingest_sample\generated`, then reuses `scripts\prepare_landscape_geotiff.ps1` to emit the final runtime package under `...\landscape`. The same wrapper can also dispatch directly to the existing aligned Arc ASCII and explicit GeoTIFF source-manifest paths.
+
+The managed landscape canonical wrapper dispatches to the existing LANDFIRE bundle, explicit LANDFIRE, or LFPS workflows and emits the final runtime package under `out\prepared_landscape_canonical\<Configuration>\ingest_sample\landscape`.
+
+The managed weather custom wrapper dispatches to the existing CSV, gridded manifest, GeoTIFF, raster-weather, or GRIB workflows and returns either the direct runtime weather path or the emitted package under `out\prepared_weather_custom\<Configuration>\ingest_sample\weather`.
+
+The managed weather canonical wrapper dispatches to the existing GFS/NOMADS or HRRR/NOMADS workflows and emits the final runtime weather package under `out\prepared_weather_canonical\<Configuration>\ingest_sample\weather`.
 
 The same smoke path can also run the checked-in gridded weather fixture:
 

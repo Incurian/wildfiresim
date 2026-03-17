@@ -5,6 +5,7 @@
 Start here depending on what you need:
 
 - first-time setup and onboarding: [`guides/first_time_setup.md`](guides/first_time_setup.md)
+- ingest workflow entrypoints and real-data bring-up: [`guides/ingest_workflows.md`](guides/ingest_workflows.md)
 - stable technical references: [`reference/`](reference/)
 - preserved detailed repo status and validation snapshot: [`reference/project_snapshot.md`](reference/project_snapshot.md)
 - roadmap and priorities: [`roadmap/wildfire_sim_development_plan.md`](roadmap/wildfire_sim_development_plan.md)

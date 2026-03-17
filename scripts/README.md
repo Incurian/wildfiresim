@@ -25,8 +25,10 @@ Common entrypoints:
 
 Optional data-prep entrypoints:
 
-- landscape: [`prepare_landscape.ps1`](prepare_landscape.ps1), [`prepare_landscape_geotiff.ps1`](prepare_landscape_geotiff.ps1), [`prepare_landscape_landfire.ps1`](prepare_landscape_landfire.ps1), [`prepare_landscape_landfire_bundle.ps1`](prepare_landscape_landfire_bundle.ps1), [`prepare_landscape_landfire_lfps.ps1`](prepare_landscape_landfire_lfps.ps1)
-- weather: [`prepare_weather_geotiff.ps1`](prepare_weather_geotiff.ps1), [`prepare_weather_raster.ps1`](prepare_weather_raster.ps1), [`prepare_weather_grib.ps1`](prepare_weather_grib.ps1), [`prepare_weather_gfs_nomads.ps1`](prepare_weather_gfs_nomads.ps1), [`prepare_weather_hrrr_nomads.ps1`](prepare_weather_hrrr_nomads.ps1)
+- landscape wrappers: [`prepare_landscape_canonical.ps1`](prepare_landscape_canonical.ps1), [`prepare_landscape_custom.ps1`](prepare_landscape_custom.ps1)
+- landscape lower-level scripts: [`prepare_landscape.ps1`](prepare_landscape.ps1), [`prepare_landscape_geotiff.ps1`](prepare_landscape_geotiff.ps1), [`prepare_landscape_landfire.ps1`](prepare_landscape_landfire.ps1), [`prepare_landscape_landfire_bundle.ps1`](prepare_landscape_landfire_bundle.ps1), [`prepare_landscape_landfire_lfps.ps1`](prepare_landscape_landfire_lfps.ps1)
+- weather wrappers: [`prepare_weather_canonical.ps1`](prepare_weather_canonical.ps1), [`prepare_weather_custom.ps1`](prepare_weather_custom.ps1)
+- weather lower-level scripts: [`prepare_weather_geotiff.ps1`](prepare_weather_geotiff.ps1), [`prepare_weather_raster.ps1`](prepare_weather_raster.ps1), [`prepare_weather_grib.ps1`](prepare_weather_grib.ps1), [`prepare_weather_gfs_nomads.ps1`](prepare_weather_gfs_nomads.ps1), [`prepare_weather_hrrr_nomads.ps1`](prepare_weather_hrrr_nomads.ps1)
 
 From WSL, the validated pattern is still to invoke these through Windows PowerShell so Visual Studio tool discovery stays aligned:
 

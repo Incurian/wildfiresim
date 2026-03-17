@@ -299,12 +299,13 @@ That proves the generalized weather-raster seam is working.
 
 Once the simple GIS checks are green, use the shorter command reference in [`../README.md`](../README.md) plus the contract notes in [`landscape_weather_ingest.md`](../reference/landscape_weather_ingest.md) for:
 
-- GRIB weather
-- GFS/NOMADS weather
-- HRRR/NOMADS weather
-- explicit LANDFIRE manifests
-- local LANDFIRE bundles
-- LFPS archive replay or live LFPS submission
+- the paired canonical and custom entrypoints in [`ingest_workflows.md`](ingest_workflows.md)
+- canonical provider-backed landscape prep
+- canonical provider-backed weather prep
+- custom local landscape fuelmap plus terrain prep
+- custom local weather prep
+
+Drop down to the lower-level contract notes only when you need a provider-specific or format-specific option beyond the wrappers.
 
 For first-time setup, do not start there. Get the core loop and at least one simple GIS path green first.
 
