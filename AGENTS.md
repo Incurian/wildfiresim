@@ -398,16 +398,17 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
-  - comment-only cleanup is validated locally in the worktree
+  - clean `master` at `32c30e2` (`Audit and tighten code comments`)
+  - comment-only cleanup is committed locally
   - no engine, protocol, importer, or Unreal behavior changed in this slice
 - Validation status:
   - comment-only slice; no runtime or build logic changed
   - `git diff --check`: passed
 - Next gate:
-  - commit the comment-audit cleanup slice
+  - user review on whether any other release-polish cleanup is still needed before a `v1` call
 
 ## Scratch Pad
 
-2026-03-17 00:44 CDT
-comment audit cleanup is validated locally in the worktree; next step is committing the slice and refreshing this handoff to the resulting head
+2026-03-17 00:49 CDT
+comment audit cleanup committed in `32c30e2`; worktree is clean
 
