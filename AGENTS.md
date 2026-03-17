@@ -335,39 +335,43 @@ Current major open buckets:
 
 ## Current Handoff
 
-### 2026-03-17 - MIT license and third-party notices added locally
+### 2026-03-17 - repo docs reorganized and archived
 
 - Branch: `master`
 - Active user instruction:
-  - add what is needed to make most of the repo MIT
-  - add third-party notices
-  - make it clear that Unreal Engine is its own separate thing
+  - clean up the repo layout
+  - move non-root docs out of the root
+  - move completed plans and older dated docs into `docs/.archive/`
+  - keep remaining docs under purpose-specific folders inside `docs/`
 - Base head before this slice:
-  - `2b00b00` (`Refresh dependency audit handoff`)
+  - `4177346` (`Refresh MIT license handoff`)
 - Landed slice:
-  - added a top-level MIT [`LICENSE`](LICENSE) for repository-authored materials
-  - added top-level [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the optional GIS stack, Unreal boundary, and external toolchain surfaces
-  - updated the root and Unreal docs so the repo-owned client code is clearly separated from Unreal Engine itself
-  - refreshed the earlier dependency audit to reflect the new repo state
+  - moved root architecture/model notes into [`docs/reference/`](docs/reference/)
+  - split active docs into [`docs/guides/`](docs/guides/), [`docs/reference/`](docs/reference/), [`docs/roadmap/`](docs/roadmap/), [`docs/process/`](docs/process/), and [`docs/plans/`](docs/plans/)
+  - moved completed plans and older dated records into [`docs/.archive/`](docs/.archive/)
+  - updated repo navigation, planning guidance, and module docs to use the new structure
+  - added an archive ignore rule while keeping archived tracked history in git
 - Plan and reference docs:
-  - [`docs/2026-03-17_mit_license_and_notices_plan.md`](docs/2026-03-17_mit_license_and_notices_plan.md)
-  - [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
-  - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+  - [`docs/.archive/2026-03-17_repo_docs_cleanup_plan.md`](docs/.archive/2026-03-17_repo_docs_cleanup_plan.md)
+  - [`docs/README.md`](docs/README.md)
+  - [`docs/process/planning_sop.md`](docs/process/planning_sop.md)
+  - [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md)
+  - [`README.md`](README.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
-  - clean `master` at `f387d08` (`Add MIT license and third-party notices`)
-  - the repository now has an explicit MIT license plus a top-level third-party notices file
-  - the authored repo code still has no hidden telemetry path; outbound network behavior remains explicit and bounded to package install, opt-in live NOMADS/LFPS downloads, and point-to-point bridge sockets
-  - the optional GIS Python stack is now documented as an MIT-compatible-but-notice-bearing optional dependency surface
-  - Unreal Engine remains the primary separate-license boundary if the Unreal client is shipped as part of a product
+  - docs restructure landed in `c98da54` (`Reorganize docs and archive completed plans`)
+  - the current handoff refresh sits on top of that restructure and treats the new docs layout as canonical
+  - the repo root now keeps only root-level docs and release files; detailed architecture and model notes live under `docs/reference/`
+  - active plan creation now routes through `docs/plans/`, and completed or superseded dated docs belong under `docs/.archive/`
+  - `docs/.archive/` is gitignored for new archive-only scratch/history files, so intentional archival should happen by moving tracked docs there
 - Validation status:
   - docs-only slice; no runtime or build logic changed
-  - `git diff --check`: passed
+  - `git diff --check`: passed before the commit
 - Next gate:
-  - decide whether any release packaging should exclude `ue_client/` or keep it present but explicitly outside the MIT-only release claim
+  - none for this slice; the repo is in the new docs layout and ready for the next task
 
 ## Scratch Pad
 
-2026-03-17 16:49 CDT
-MIT license and third-party notices committed in `f387d08`; Unreal remains the main separate-license boundary
+2026-03-17 19:28 CDT
+Docs reorganization landed in `c98da54`; this handoff now treats the new docs layout as the canonical repo contract
 
