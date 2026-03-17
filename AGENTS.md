@@ -360,6 +360,7 @@ Current major open buckets:
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
   - substantive README refresh landed in `df299a1` (`Refresh README front page and preserve technical snapshot`)
+  - plan archival and handoff refresh landed in `0d8e1b5` (`Archive README refresh plan and handoff`)
   - the root README now behaves as the repo front page instead of an internal runbook
   - the deeper repo status and validation snapshot now lives under `docs/reference/`
   - the repo continues to use `docs/guides/first_time_setup.md` for detailed bring-up and `docs/reference/toolchain_and_determinism.md` for deeper validation notes
@@ -371,6 +372,6 @@ Current major open buckets:
 
 ## Scratch Pad
 
-2026-03-17 20:06 CDT
-README front page refresh landed in `df299a1`; archived plan and handoff refresh are the remaining bookkeeping
+2026-03-17 20:11 CDT
+README front page refresh is fully closed through `df299a1` and `0d8e1b5`; repo front page and preserved technical snapshot are now split cleanly
 
