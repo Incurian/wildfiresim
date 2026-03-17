@@ -67,8 +67,9 @@ Use this as the compressed execution order:
 4. messaging contract, bridge runtime, and reference client
 5. minimal Unreal demo client
 6. performance scaling and operational hardening
-7. optional planning and ensemble backends
-8. deferred fire-physics improvements, calibration, and validation
+7. shared ingest-to-Unreal world pipeline
+8. optional planning and ensemble backends
+9. deferred fire-physics improvements, calibration, and validation
 
 Historical focused-plan filenames preserve the original phase numbering that was active when those slices landed. The roadmap order below reflects the current priority order rather than retroactively renaming completed slice records.
 
@@ -263,7 +264,48 @@ Make the realtime path robust for larger scenarios, longer runs, and demo stabil
 
 These should wait until the main realtime path is trustworthy.
 
-## Phase 6 - Optional Planning And Ensemble Backends
+## Phase 6 - Shared Ingest-To-Unreal World Pipeline
+
+### Goal
+
+Build the next Unreal-facing milestone on top of the same normalized ingest pipeline that already feeds the simulation.
+
+The intent is to keep one data-preparation path, then derive both:
+
+- simulation runtime packages
+- Unreal world-building artifacts
+
+### Intended Outputs
+
+- terrain export derived from normalized elevation and landscape metadata
+- vegetation and biome-driving masks derived from normalized fuel, canopy, and burnability data
+- bounded weather-visual adaptation inputs derived from the same normalized weather timeline family used by the sim
+
+### Architectural Rule
+
+Do not let Unreal parse raw provider formats directly.
+
+The desired shape is:
+
+- provider or GIS source
+- offline normalization
+- versioned normalized package family
+- simulation runtime plus Unreal export products
+
+That keeps the wildfire engine authoritative and avoids long-term data drift between the sim and the Unreal level.
+
+### Exit Criteria
+
+- the same normalized landscape package family can drive both the sim and Unreal terrain generation
+- the same normalized fuel and canopy package family can drive both the sim and Unreal vegetation or biome placement
+- the same normalized weather timeline family can drive both the sim and a bounded Unreal visual-weather layer
+- spatial alignment between the simulation grid and Unreal world is explicit and validated
+
+### Reference
+
+See [`v2_unreal_world_pipeline.md`](v2_unreal_world_pipeline.md) for the focused design direction.
+
+## Phase 7 - Optional Planning And Ensemble Backends
 
 ### Goal
 
@@ -280,7 +322,7 @@ Add planning-oriented capabilities that may run slower or use different assumpti
 
 Do not let planning or offline backends pollute the core realtime execution path. They can share data formats and validation fixtures, but they should not force the live loop to pay their runtime cost.
 
-## Phase 7 - Deferred Fire-Physics Improvements, Calibration, And Validation
+## Phase 8 - Deferred Fire-Physics Improvements, Calibration, And Validation
 
 ### Objective
 

@@ -97,3 +97,13 @@ The render actor uses `UInstancedStaticMeshComponent` with `/Engine/BasicShapes/
 - no packaged-client validation requirement in Phase 4
 - no local simulation authority inside Unreal
 - Unreal Engine remains a separately licensed dependency outside the repo's MIT scope
+
+## V2 Direction
+
+The intended `v2` direction is to keep the current thin-client authority model, but have the same normalized ingest pipeline also feed Unreal world-building artifacts for:
+
+- terrain through Unreal Landscape inputs derived from the normalized elevation package
+- vegetation through PCG or PCG Biome inputs derived from normalized fuel and canopy data
+- bounded weather-driven visuals derived from the same normalized weather timeline family used by the sim
+
+That work should branch after normalization, not by teaching Unreal to parse provider data directly. See [`../roadmap/v2_unreal_world_pipeline.md`](../roadmap/v2_unreal_world_pipeline.md).

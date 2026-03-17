@@ -9,6 +9,7 @@ Start here depending on what you need:
 - stable technical references: [`reference/`](reference/)
 - preserved detailed repo status and validation snapshot: [`reference/project_snapshot.md`](reference/project_snapshot.md)
 - roadmap and priorities: [`roadmap/wildfire_sim_development_plan.md`](roadmap/wildfire_sim_development_plan.md)
+- focused `v2` Unreal world direction: [`roadmap/v2_unreal_world_pipeline.md`](roadmap/v2_unreal_world_pipeline.md)
 - planning and documentation process: [`process/planning_sop.md`](process/planning_sop.md)
 - active in-progress slice plans: [`plans/README.md`](plans/README.md)
 - archived slice history and older dated records: `docs/.archive/`
