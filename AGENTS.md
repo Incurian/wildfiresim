@@ -323,7 +323,7 @@ For continuity on the current repo state, start from:
 - First-time setup: [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md)
 - Planning workflow: [`docs/process/planning_sop.md`](docs/process/planning_sop.md)
 - Active focused plans: [`docs/plans/README.md`](docs/plans/README.md)
-- Current README refresh slice: [`docs/plans/2026-03-17_readme_frontpage_refresh_plan.md`](docs/plans/2026-03-17_readme_frontpage_refresh_plan.md)
+- Most recent README refresh slice: [`docs/.archive/2026-03-17_readme_frontpage_refresh_plan.md`](docs/.archive/2026-03-17_readme_frontpage_refresh_plan.md)
 - Archived slice history: [`docs/.archive/`](docs/.archive/)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
 
@@ -337,43 +337,40 @@ Current major open buckets:
 
 ## Current Handoff
 
-### 2026-03-17 - repo docs reorganized and archived
+### 2026-03-17 - README front page refreshed and detailed snapshot preserved
 
 - Branch: `master`
 - Active user instruction:
-  - clean up the repo layout
-  - move non-root docs out of the root
-  - move completed plans and older dated docs into `docs/.archive/`
-  - keep remaining docs under purpose-specific folders inside `docs/`
+  - review the top-level README
+  - save anything worth preserving from it in a separate doc
+  - rewrite the root README to be more user-facing, like the front page of the GitHub repo
 - Base head before this slice:
-  - `4177346` (`Refresh MIT license handoff`)
+  - `010aadd` (`Refresh docs cleanup handoff`)
 - Landed slice:
-  - moved root architecture/model notes into [`docs/reference/`](docs/reference/)
-  - split active docs into [`docs/guides/`](docs/guides/), [`docs/reference/`](docs/reference/), [`docs/roadmap/`](docs/roadmap/), [`docs/process/`](docs/process/), and [`docs/plans/`](docs/plans/)
-  - moved completed plans and older dated records into [`docs/.archive/`](docs/.archive/)
-  - updated repo navigation, planning guidance, and module docs to use the new structure
-  - added an archive ignore rule while keeping archived tracked history in git
+  - rewrote [`README.md`](README.md) as a shorter user-facing front page focused on orientation, capabilities, quick start, architecture, docs navigation, and license boundaries
+  - preserved the heavier technical status, workflow, module, and validation material in [`docs/reference/project_snapshot.md`](docs/reference/project_snapshot.md)
+  - updated the docs indexes so the new reference doc is discoverable
+  - archived the slice plan after completion
 - Plan and reference docs:
-  - [`docs/.archive/2026-03-17_repo_docs_cleanup_plan.md`](docs/.archive/2026-03-17_repo_docs_cleanup_plan.md)
-  - [`docs/README.md`](docs/README.md)
-  - [`docs/process/planning_sop.md`](docs/process/planning_sop.md)
-  - [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md)
+  - [`docs/.archive/2026-03-17_readme_frontpage_refresh_plan.md`](docs/.archive/2026-03-17_readme_frontpage_refresh_plan.md)
   - [`README.md`](README.md)
+  - [`docs/reference/project_snapshot.md`](docs/reference/project_snapshot.md)
+  - [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md)
+  - [`docs/README.md`](docs/README.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
-  - docs restructure landed in `c98da54` (`Reorganize docs and archive completed plans`)
-  - the current handoff refresh sits on top of that restructure and treats the new docs layout as canonical
-  - the repo root now keeps only root-level docs and release files; detailed architecture and model notes live under `docs/reference/`
-  - active plan creation now routes through `docs/plans/`, and completed or superseded dated docs belong under `docs/.archive/`
-  - `docs/.archive/` is gitignored for new archive-only scratch/history files, so intentional archival should happen by moving tracked docs there
+  - substantive README refresh landed in `df299a1` (`Refresh README front page and preserve technical snapshot`)
+  - the root README now behaves as the repo front page instead of an internal runbook
+  - the deeper repo status and validation snapshot now lives under `docs/reference/`
+  - the repo continues to use `docs/guides/first_time_setup.md` for detailed bring-up and `docs/reference/toolchain_and_determinism.md` for deeper validation notes
 - Validation status:
   - docs-only slice; no runtime or build logic changed
-  - `git diff --check`: passed before the commit
+  - `git diff --check`: passed
 - Next gate:
-  - none for this slice; the repo is in the new docs layout and ready for the next task
+  - none for this slice; the front page and deeper reference material are now split cleanly
 
 ## Scratch Pad
 
-2026-03-17 19:28 CDT
-Docs reorganization landed in `c98da54`; this handoff now treats the new docs layout as the canonical repo contract
+2026-03-17 20:06 CDT
+README front page refresh landed in `df299a1`; archived plan and handoff refresh are the remaining bookkeeping
 

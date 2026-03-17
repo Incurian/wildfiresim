@@ -49,7 +49,7 @@ Excluded:
 - [x] Capture the heavy technical README content in a separate reference doc
 - [x] Rewrite the root README as a user-facing GitHub front page
 - [x] Update docs indexes and agent references
-- [ ] Validate doc hygiene and commit
+- [x] Validate doc hygiene and commit
 
 ## Documentation Updates
 
@@ -60,4 +60,4 @@ Excluded:
 
 ## Current Status
 
-Content split is in place; validation, archival, and handoff refresh remain.
+Completed and ready to archive.
