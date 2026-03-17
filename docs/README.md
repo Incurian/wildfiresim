@@ -5,6 +5,7 @@
 Start here depending on what you need:
 
 - first-time setup and onboarding: [`first_time_setup.md`](first_time_setup.md)
+- dependency license and telemetry audit: [`dependency_license_and_telemetry_audit.md`](dependency_license_and_telemetry_audit.md)
 - roadmap and priorities: [`wildfire_sim_development_plan.md`](wildfire_sim_development_plan.md)
 - build and validation workflow: [`toolchain_and_determinism.md`](toolchain_and_determinism.md)
 - landscape and weather ingest contracts: [`landscape_weather_ingest.md`](landscape_weather_ingest.md)

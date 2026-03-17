@@ -363,6 +363,7 @@ For continuity on the current effort, start from:
 - Release-readiness review: [`docs/2026-03-16_release_readiness_review.md`](docs/2026-03-16_release_readiness_review.md)
 - Release-readiness cleanup slice: [`docs/2026-03-16_release_readiness_cleanup_plan.md`](docs/2026-03-16_release_readiness_cleanup_plan.md)
 - Code comment audit slice: [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
+- Dependency license and telemetry audit slice: [`docs/2026-03-17_dependency_license_telemetry_audit_plan.md`](docs/2026-03-17_dependency_license_telemetry_audit_plan.md)
 - Completed Phase 0 baseline: [`docs/2026-03-15_phase0_engineering_guardrails_plan.md`](docs/2026-03-15_phase0_engineering_guardrails_plan.md)
 - Planning workflow: [`docs/planning_sop.md`](docs/planning_sop.md)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
@@ -382,33 +383,39 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Current Handoff
 
-### 2026-03-17 - code comment audit cleanup validated locally
+### 2026-03-17 - dependency license and telemetry audit recorded locally
 
 - Branch: `master`
 - Active user instruction:
-  - audit all authored code for comment quality and correctness
-  - fix stale comments, low-value comments, and missing explanations where behavior is easy to misread
+  - audit all dependencies for MIT-end-product compatibility, license issues, and telemetry / phone-home concerns
 - Base head before this slice:
-  - `50dff1d` (`Refresh path genericization handoff`)
+  - `ac8bd5e` (`Refresh comment audit handoff`)
 - Landed slice:
-  - audited the authored code comment surface across core C++, bridge/protocol, tools/scripts, tests, and Unreal code
-  - added concise comments for consumptive frame semantics, latest-only delivery, deterministic spotting, Arc ASCII origin flips, provider fallbacks, and Unreal handshake/smoke behavior
-  - removed one low-value trivial test comment
+  - audited the repo dependency surface across core CMake/native code, the optional Python GIS stack, Unreal, CI, and local toolchain assumptions
+  - recorded a stable dependency license and telemetry report with repo-local evidence plus official-source verification
+  - identified the current blockers for a clean whole-product MIT release: no top-level project `LICENSE` file yet, and Unreal remains EULA-governed if shipped as part of the product
 - Plan and reference docs:
-  - [`docs/2026-03-17_code_comment_audit_plan.md`](docs/2026-03-17_code_comment_audit_plan.md)
+  - [`docs/2026-03-17_dependency_license_telemetry_audit_plan.md`](docs/2026-03-17_dependency_license_telemetry_audit_plan.md)
+  - [`docs/dependency_license_and_telemetry_audit.md`](docs/dependency_license_and_telemetry_audit.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
-  - clean `master` at `32c30e2` (`Audit and tighten code comments`)
-  - comment-only cleanup is committed locally
-  - no engine, protocol, importer, or Unreal behavior changed in this slice
+  - the authored repo code has no hidden telemetry path; outbound network behavior is explicit and bounded to package install, opt-in live NOMADS/LFPS downloads, and point-to-point bridge sockets
+  - the optional GIS Python stack is broadly compatible with an MIT-licensed product, but it still needs third-party notices if redistributed, especially for `certifi` (`MPL-2.0`) and Rasterio's bundled native-library payload
+  - the Unreal client is the major MIT-compatibility blocker if included in the shipped product
+  - the repo still needs its own top-level `LICENSE` file before it can actually be released under MIT
 - Validation status:
-  - comment-only slice; no runtime or build logic changed
+  - docs-only slice; no runtime or build logic changed
+  - dependency inventory completed across local repo files and the active Windows Python GIS environment
+  - official docs consulted for Rasterio, GDAL, PROJ, NumPy, CMake, PowerShell, Visual Studio, and Unreal
   - `git diff --check`: passed
 - Next gate:
-  - user review on whether any other release-polish cleanup is still needed before a `v1` call
+  - decide whether to:
+    - add a top-level MIT `LICENSE` file for the repo itself
+    - keep `ue_client/` outside the MIT release scope or remove it from the release bundle
+    - add a `THIRD_PARTY_NOTICES` bundle for the optional redistributed GIS stack
 
 ## Scratch Pad
 
-2026-03-17 00:49 CDT
-comment audit cleanup committed in `32c30e2`; worktree is clean
+2026-03-17 16:00 CDT
+dependency license and telemetry audit recorded; likely MIT blockers are missing repo `LICENSE` plus Unreal if shipped
 
