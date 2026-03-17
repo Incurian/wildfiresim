@@ -15,6 +15,7 @@
 
 Keep these current when behavior or workflow changes:
 
+- front-page overflow snapshot: [`reference/project_snapshot.md`](reference/project_snapshot.md)
 - roadmap: [`roadmap/wildfire_sim_development_plan.md`](roadmap/wildfire_sim_development_plan.md)
 - toolchain and validation notes: [`reference/toolchain_and_determinism.md`](reference/toolchain_and_determinism.md)
 - ingest contracts: [`reference/landscape_weather_ingest.md`](reference/landscape_weather_ingest.md)
@@ -33,7 +34,7 @@ Keep these current when behavior or workflow changes:
 
 ## Repo-Wide Doc Responsibilities
 
-- [`../README.md`](../README.md): developer-facing overview and workflow
+- [`../README.md`](../README.md): user-facing front page and primary repo entrypoint
 - [`../AGENTS.md`](../AGENTS.md): canonical agent contract and current handoff
 - [`reference/CODEX_HANDOVER.md`](reference/CODEX_HANDOVER.md): one-file architecture snapshot
 - [`reference/MODEL_NOTES.md`](reference/MODEL_NOTES.md): modeling assumptions and deferred upgrades

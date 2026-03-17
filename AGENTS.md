@@ -41,7 +41,7 @@ The repository currently contains:
 - `examples/`: the `wildfire_demo` sanity-check executable
 - [`data/`](data/): checked-in verified fuel tables plus aligned-raster, raw-GeoTIFF, raw-weather GeoTIFF, broader raster-weather, GRIB weather, GFS/NOMADS weather, HRRR/NOMADS weather, LANDFIRE-style importer sample fixtures, an LFPS-style sample fixture, and a LANDFIRE bundle archive fixture
 - [`.github/workflows/windows-cmake.yml`](.github/workflows/windows-cmake.yml): baseline configure/build/test CI
-- [`README.md`](README.md): developer-facing project overview and workflow
+- [`README.md`](README.md): user-facing repo front page and primary entrypoint
 - top-level module directories now carry paired user-facing `README.md` and developer-facing `README.dev.md` entrypoints
 - [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md): modeling assumptions, simplifications, and recommended upgrades
 - [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md): full one-file architecture and source snapshot for continuity
@@ -102,11 +102,12 @@ Detailed references currently live here:
 - [`docs/reference/landscape_weather_ingest.md`](docs/reference/landscape_weather_ingest.md): manifest schema, supported raster/weather inputs, normalization rules, and sample ingest workflow
 - [`docs/reference/fuel_catalog_provenance.md`](docs/reference/fuel_catalog_provenance.md): source citation, field mapping, transforms, and nonburnable alias notes for the verified catalog
 - [`docs/reference/messaging_protocol.md`](docs/reference/messaging_protocol.md): protocol semantics, envelope schema, and delivery guarantees
+- [`docs/reference/project_snapshot.md`](docs/reference/project_snapshot.md): preserved detailed repo status, validation surface, and module snapshot that no longer belongs on the front page
 - [`docs/reference/toolchain_and_determinism.md`](docs/reference/toolchain_and_determinism.md): MSVC/CMake workflow, compile defaults, and benchmark snapshot
 - [`docs/process/planning_sop.md`](docs/process/planning_sop.md): repo standard for roadmap and focused slice plans
 - [`docs/plans/README.md`](docs/plans/README.md): active in-progress slice plans
 - [`docs/.archive/`](docs/.archive/): completed and superseded dated slice history
-- [`README.md`](README.md): build workflow and high-level module map
+- [`README.md`](README.md): user-facing repo front page and docs entrypoint
 
 When in doubt, prefer the handover for architecture semantics, `docs/reference/MODEL_NOTES.md` for scientific caveats, `docs/roadmap/wildfire_sim_development_plan.md` for sequencing and milestone intent, `docs/reference/toolchain_and_determinism.md` for workflow and baseline measurements, and `docs/process/planning_sop.md` for planning shape.
 
@@ -168,7 +169,7 @@ Operational notes:
 When changing behavior or project direction:
 
 - Update [`AGENTS.md`](AGENTS.md) when workflow, repo structure, planning conventions, or validation expectations change.
-- Update [`README.md`](README.md) when the developer workflow or project layout changes.
+- Update [`README.md`](README.md) when the repo front page, primary onboarding entrypoint, or top-level project layout changes.
 - Update a top-level module's `README.md` and `README.dev.md` when that module's role, entrypoints, or maintenance expectations materially change.
 - Update [`docs/reference/MODEL_NOTES.md`](docs/reference/MODEL_NOTES.md) when modeling assumptions, simplifications, calibration status, or next-upgrade guidance change.
 - Update [`docs/reference/CODEX_HANDOVER.md`](docs/reference/CODEX_HANDOVER.md) when architecture contracts, public engine surfaces, or the high-level roadmap materially drift from the current snapshot.
@@ -322,6 +323,7 @@ For continuity on the current repo state, start from:
 - First-time setup: [`docs/guides/first_time_setup.md`](docs/guides/first_time_setup.md)
 - Planning workflow: [`docs/process/planning_sop.md`](docs/process/planning_sop.md)
 - Active focused plans: [`docs/plans/README.md`](docs/plans/README.md)
+- Current README refresh slice: [`docs/plans/2026-03-17_readme_frontpage_refresh_plan.md`](docs/plans/2026-03-17_readme_frontpage_refresh_plan.md)
 - Archived slice history: [`docs/.archive/`](docs/.archive/)
 - Canonical repo contract: [`AGENTS.md`](AGENTS.md)
 

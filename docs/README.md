@@ -6,6 +6,7 @@ Start here depending on what you need:
 
 - first-time setup and onboarding: [`guides/first_time_setup.md`](guides/first_time_setup.md)
 - stable technical references: [`reference/`](reference/)
+- preserved detailed repo status and validation snapshot: [`reference/project_snapshot.md`](reference/project_snapshot.md)
 - roadmap and priorities: [`roadmap/wildfire_sim_development_plan.md`](roadmap/wildfire_sim_development_plan.md)
 - planning and documentation process: [`process/planning_sop.md`](process/planning_sop.md)
 - active in-progress slice plans: [`plans/README.md`](plans/README.md)
