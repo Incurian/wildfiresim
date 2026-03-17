@@ -86,6 +86,10 @@ Expected phase outputs:
 - `unreal_vegetation_smoke_validation`: verify stable spawn counts, class distribution, and bounds
 - `unreal_pcg_biome_follow_on`: optional experimental extension after the baseline is validated
 
+Current active focused plan for fire playback across PCG foliage:
+
+- [`../../plans/2026-03-17_unreal_fire_representation_plan.md`](../../plans/2026-03-17_unreal_fire_representation_plan.md)
+
 ## Phase Exit Criteria
 
 - the repo exports vegetation-facing data from the normalized landscape package family
