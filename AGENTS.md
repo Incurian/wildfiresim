@@ -404,6 +404,7 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
   - [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - [`AGENTS.md`](AGENTS.md)
 - Current status:
+  - clean `master` at `f387d08` (`Add MIT license and third-party notices`)
   - the repository now has an explicit MIT license plus a top-level third-party notices file
   - the authored repo code still has no hidden telemetry path; outbound network behavior remains explicit and bounded to package install, opt-in live NOMADS/LFPS downloads, and point-to-point bridge sockets
   - the optional GIS Python stack is now documented as an MIT-compatible-but-notice-bearing optional dependency surface
@@ -416,6 +417,6 @@ Phase 4 is complete locally, the first bounded Phase 5 terrain wind correction s
 
 ## Scratch Pad
 
-2026-03-17 16:41 CDT
-MIT license and third-party notices staged locally; Unreal remains the main separate-license boundary
+2026-03-17 16:49 CDT
+MIT license and third-party notices committed in `f387d08`; Unreal remains the main separate-license boundary
 

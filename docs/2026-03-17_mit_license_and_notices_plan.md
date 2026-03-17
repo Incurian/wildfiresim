@@ -75,8 +75,12 @@ Excluded:
 
 ## Current Status
 
-In progress.
+Completed as a docs-and-licensing slice.
+
+Checkpoint commit:
+
+- `f387d08` (`Add MIT license and third-party notices`)
 
 ## Validation Evidence
 
-- `git diff --check` pending after edits land
+- `git diff --check`: passed
